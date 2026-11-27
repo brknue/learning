@@ -14,7 +14,7 @@
  { "id": "flags", "title": "World Flags", "tag": "Geography", "desc": "The flag of every country, and where that country is on the map." },
  { "id": "states", "title": "States & Provinces", "tag": "Geography", "desc": "Capitals of the US, Canada, Germany, Australia and India, one country at a time." },
  { "id": "nightsky", "title": "Night Sky", "tag": "Nature", "desc": "Stars and all 88 constellations, with navigator tips for finding north and south." },
- { "id": "birds", "title": "Bird Sounds", "tag": "Nature", "desc": "Recognise 30 common birds of Europe and North America by song and call." },
+ { "id": "birds", "title": "Bird Sounds", "tag": "Nature", "desc": "Recognise 27 common birds of Europe and North America by song and call." },
  { "id": "trees", "title": "Trees", "tag": "Nature", "desc": "Recognise broadleaf, conifer and warm-climate trees from photos." },
  { "id": "plants", "title": "Plants", "tag": "Nature", "desc": "Dangerous plants and their look-alikes, crops and houseplants." },
  { "id": "dogs", "title": "Dog Breeds", "tag": "Nature", "desc": "Recognise 50 dog breeds from real photos." },
