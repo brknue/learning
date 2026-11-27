@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Tooth Atlas — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=1">
+<script src="../assets/kit.js?v=1"></script>
+<style>
+#mouth{width:100%;max-width:520px;display:block;margin:0 auto;touch-action:manipulation}
+#mouth .t{fill:var(--bg);stroke:var(--fg);stroke-width:1.5;cursor:pointer;transition:fill .15s}
+#mouth .t:hover{fill:var(--hover)}
+#mouth .t.sel{fill:#5b8def}
+#mouth .t.ok{fill:#4ac26b}
+#mouth .t.bad{fill:#ff7b72}
+#mouth .t.dim{opacity:.35}
+#mouth text{font-size:10px;fill:var(--mut);pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+#mouth .side{font-size:11px;fill:var(--mut)}
+.info{text-align:center;min-height:72px}
+.info h3{margin:4px 0}
+.info p{margin:2px 0;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body data-title="Tooth Atlas">
+<main>
+<p class="lead">The 32 adult teeth by name and number, in all three numbering systems dentists use. The chart is drawn as if you are facing the patient: their right is on your left.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore" aria-pressed="true">Explore</button><button data-v="find">Find it</button><button data-v="name">Name it</button><button data-v="convert">Convert</button></div></label>
+  <label>Numbering<select id="sys"><option value="uni">Universal (1–32, USA)</option><option value="fdi">FDI (11–48, most of the world)</option><option value="pal">Palmer (quadrant + 1–8)</option></select></label>
+  <label class="t-opt">Questions<select id="count"><option>10</option><option>20</option><option value="0">All 32</option></select></label>
+</div>
+<div class="stage">
+  <div class="info" id="info"></div>
+  <svg id="mouth" viewBox="0 0 400 470" role="img" aria-label="Chart of the adult teeth"></svg>
+  <div id="ctrl"></div>
+</div>
+<div class="how"><h2>How it works</h2><ul>
+<li><b>Explore</b>: tap a tooth to see its name, its number in every system, how many roots it usually has and when it comes in.</li>
+<li><b>Find it</b>: you get a tooth by name or number; tap it on the chart. <b>Name it</b>: a tooth lights up; pick its name. <b>Convert</b>: translate a number from one system to another.</li>
+<li><b>Universal</b> counts 1–32 starting at the upper right third molar, across the top, then back along the bottom. <b>FDI</b> uses two digits: quadrant (1 upper right, 2 upper left, 3 lower left, 4 lower right) then tooth 1–8 from the middle. <b>Palmer</b> draws the quadrant as a corner symbol around 1–8; here it is written as UR6, LL3 and so on.</li>
+<li>Eruption ages are typical ranges; every child is different.</li>
+</ul></div>
+</main>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+var TYPES = [
+  null,
+  { n: 'central incisor', w: 1.0, roots: [1, 1], age: ['7–8', '6–7'] },
+  { n: 'lateral incisor', w: 0.85, roots: [1, 1], age: ['8–9', '7–8'] },
+  { n: 'canine', w: 0.95, roots: [1, 1], age: ['11–12', '9–10'] },
+  { n: 'first premolar', w: 0.95, roots: [2, 1], age: ['10–11', '10–12'] },
+  { n: 'second premolar', w: 0.95, roots: [1, 1], age: ['10–12', '11–12'] },
+  { n: 'first molar', w: 1.35, roots: [3, 2], age: ['6–7', '6–7'] },
+  { n: 'second molar', w: 1.25, roots: [3, 2], age: ['12–13', '11–13'] },
+  { n: 'third molar', w: 1.15, roots: [3, 2], age: ['17–21', '17–21'] }
+];
+/* quadrants: 1 upper right, 2 upper left, 3 lower left, 4 lower right (patient's view) */
+var TEETH = [];
+[1, 2, 3, 4].forEach(function (q) {
+  for (var k = 1; k <= 8; k++) {
+    var uni = q === 1 ? 9 - k : q === 2 ? 8 + k : q === 3 ? 25 - k : 24 + k;
+    TEETH.push({ q: q, k: k, uni: uni, fdi: '' + q + k, upper: q <= 2, right: q === 1 || q === 4, type: TYPES[k] });
+  }
+});
+function fullName(t) { return (t.upper ? 'upper ' : 'lower ') + (t.right ? 'right ' : 'left ') + t.type.n; }
+function pal(t) { return (t.upper ? 'U' : 'L') + (t.right ? 'R' : 'L') + t.k; }
+function num(t, sys) { sys = sys || $('#sys').value; return sys === 'uni' ? '#' + t.uni : sys === 'fdi' ? t.fdi : pal(t); }
+function sysName(s) { return { uni: 'Universal', fdi: 'FDI', pal: 'Palmer' }[s]; }
+
+/* ---- draw ---- */
+var svg = $('#mouth'), NS = 'http://www.w3.org/2000/svg';
+function arch(upper) {
+  var cx = 200, cy = upper ? 222 : 248, a = 140, b = 175;
+  /* walk from patient's right back molar (viewer left) to patient's left back molar */
+  var order = upper ? [1, 2] : [4, 3];
+  var list = [];
+  for (var k = 8; k >= 1; k--) list.push(TEETH.filter(function (t) { return t.q === order[0] && t.k === k; })[0]);
+  for (k = 1; k <= 8; k++) list.push(TEETH.filter(function (t) { return t.q === order[1] && t.k === k; })[0]);
+  var total = list.reduce(function (s, t) { return s + t.type.w; }, 0);
+  var span = Math.PI * 0.94, start = Math.PI - (Math.PI - span) / 2, acc = 0;
+  list.forEach(function (t) {
+    var mid = start - (acc + t.type.w / 2) / total * span; acc += t.type.w;
+    var x = cx + a * Math.cos(mid), y = cy + (upper ? -1 : 1) * b * Math.sin(mid);
+    var size = 19 * t.type.w + 4, rot = (upper ? -1 : 1) * (90 - mid * 180 / Math.PI);
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + rot.toFixed(1) + ')');
+    var shape = document.createElementNS(NS, 'rect');
+    var w = size, h = t.k <= 3 ? size * 0.75 : size;
+    shape.setAttribute('x', -w / 2); shape.setAttribute('y', -h / 2); shape.setAttribute('width', w); shape.setAttribute('height', h);
+    shape.setAttribute('rx', t.k <= 2 ? 4 : t.k === 3 ? w / 2.2 : 7);
+    shape.setAttribute('class', 't'); shape.setAttribute('data-id', t.fdi);
+    shape.setAttribute('tabindex', '0'); shape.setAttribute('role', 'button');
+    g.appendChild(shape);
+    svg.appendChild(g);
+    var lx = cx + (a + 34) * Math.cos(mid), ly = cy + (upper ? -1 : 1) * (b + 30) * Math.sin(mid);
+    var tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', lx.toFixed(1)); tx.setAttribute('y', ly.toFixed(1)); tx.setAttribute('data-l', t.fdi);
+    svg.appendChild(tx);
+    t.el = shape;
+  });
+}
+arch(true); arch(false);
+[['← Patient\'s right', 130], ['Patient\'s left →', 270]].forEach(function (p) {
+  var tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', p[1]); tx.setAttribute('y', 235); tx.setAttribute('class', 'side'); tx.textContent = p[0]; svg.appendChild(tx);
+});
+['Upper (maxilla)', 'Lower (mandible)'].forEach(function (s, i) {
+  var tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', 200); tx.setAttribute('y', i ? 365 : 105); tx.setAttribute('class', 'side'); tx.textContent = s; svg.appendChild(tx);
+});
+svg.setAttribute('viewBox', '0 0 400 470');
+var labelsOn = true;
+function labels(on) {
+  labelsOn = on;
+  svg.querySelectorAll('[data-l]').forEach(function (e) { var t = byFdi(e.getAttribute('data-l')); e.textContent = on ? num(t).replace('#', '') : ''; });
+}
+function byFdi(f) { return TEETH.filter(function (t) { return t.fdi === f; })[0]; }
+function clear() { TEETH.forEach(function (t) { t.el.setAttribute('class', 't'); }); }
+
+var stats = new Kit.Stats($('#stats')), info = $('#info'), ctrl = $('#ctrl');
+var saved = Kit.store.get('teeth.settings', {});
+['sys', 'count'].forEach(function (id) { if (saved[id]) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed); if (saved.mode) mode.set(saved.mode);
+var boxes = new Kit.Boxes('teeth');
+var onTap = null;
+svg.addEventListener('click', function (e) { var id = e.target.getAttribute && e.target.getAttribute('data-id'); if (id && onTap) onTap(byFdi(id)); });
+svg.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var id = e.target.getAttribute('data-id'); if (id && onTap) { e.preventDefault(); onTap(byFdi(id)); } } });
+
+function describe(t) {
+  var i = t.upper ? 0 : 1;
+  return '<h3>' + esc(fullName(t).replace(/^./, function (c) { return c.toUpperCase(); })) + '</h3>' +
+    '<p>Universal <b>' + t.uni + '</b> · FDI <b>' + t.fdi + '</b> · Palmer <b>' + pal(t) + '</b></p>' +
+    '<p>Usually ' + t.type.roots[i] + ' root' + (t.type.roots[i] > 1 ? 's' : '') + ' · comes in at age ' + t.type.age[i] + '</p>';
+}
+function explore() {
+  stats.reset(); clear(); labels(true); ctrl.innerHTML = '';
+  info.innerHTML = '<p>Tap any tooth.</p>';
+  onTap = function (t) { clear(); t.el.setAttribute('class', 't sel'); info.innerHTML = describe(t); };
+}
+
+/* question loop shared by find / name / convert */
+var order = [], idx = 0, cur = null, answered = false, misses = [];
+function startQuiz() {
+  var n = +$('#count').value;
+  order = Kit.shuffle(TEETH); if (n) order = order.slice(0, n);
+  idx = 0; misses = []; stats.reset(order.length); ask();
+}
+function ask() {
+  clear(); answered = false; ctrl.innerHTML = '';
+  if (idx >= order.length) return finish();
+  cur = order[idx++];
+  var m = mode.value;
+  if (m === 'find') {
+    labels(false);
+    var byNumber = Math.random() < 0.5;
+    info.innerHTML = '<p>Tap the tooth</p><h3>' + (byNumber ? sysName($('#sys').value) + ' ' + esc(num(cur)) : esc(fullName(cur))) + '</h3>';
+    onTap = function (t) {
+      if (answered) return;
+      answered = true;
+      var ok = t === cur; mark(ok);
+      cur.el.setAttribute('class', 't ok'); if (!ok) t.el.setAttribute('class', 't bad');
+      feedback(ok, ok ? '' : 'That was the ' + fullName(t) + ' (' + num(t) + ').');
+    };
+  } else if (m === 'name') {
+    labels(false);
+    cur.el.setAttribute('class', 't sel');
+    var names = Kit.uniq(TEETH.map(fullName));
+    var same = TEETH.filter(function (t) { return t !== cur && (t.k === cur.k || (t.upper === cur.upper && t.right === cur.right)); }).map(fullName);
+    var opts = Kit.options(fullName(cur), same.length >= 3 ? same : names, 4);
+    info.innerHTML = '<p>What is the highlighted tooth called?</p>';
+    ctrl.innerHTML = '<div class="choices">' + opts.map(function (o, i) { return '<button type="button" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + esc(o) + '</span></button>'; }).join('') + '</div>';
+    var pick = function (i) {
+      if (answered) return; answered = true;
+      var ok = opts[i] === fullName(cur); mark(ok);
+      ctrl.querySelectorAll('button').forEach(function (b) { var o = opts[+b.getAttribute('data-i')]; b.disabled = true; if (o === fullName(cur)) b.classList.add('right'); else if (+b.getAttribute('data-i') === i) b.classList.add('wrong'); });
+      cur.el.setAttribute('class', 't ' + (ok ? 'ok' : 'bad'));
+      feedback(ok, '');
+    };
+    ctrl.querySelectorAll('button').forEach(function (b) { b.onclick = function () { pick(+b.getAttribute('data-i')); }; });
+    keyPick = pick;
+  } else {
+    labels(false);
+    var systems = ['uni', 'fdi', 'pal'], from = $('#sys').value, to = Kit.pick(systems.filter(function (s) { return s !== from; }));
+    info.innerHTML = '<p>' + sysName(from) + ' <b style="font-size:22px">' + esc(num(cur, from)) + '</b> is which number in <b>' + sysName(to) + '</b>?</p>';
+    ctrl.innerHTML = '<form class="answer" autocomplete="off"><input id="cv" placeholder="' + (to === 'pal' ? 'e.g. UR6' : to === 'fdi' ? 'e.g. 36' : 'e.g. 19') + '"><button class="btn primary">Check</button></form>';
+    var inp = $('#cv'); if (!('ontouchstart' in window)) inp.focus();
+    ctrl.querySelector('form').onsubmit = function (e) {
+      e.preventDefault();
+      if (answered) return ask();
+      answered = true; inp.readOnly = true;
+      var want = num(cur, to).replace('#', '').toUpperCase(), got = inp.value.trim().replace('#', '').toUpperCase().replace(/\s+/g, '');
+      var ok = got === want; mark(ok);
+      cur.el.setAttribute('class', 't ' + (ok ? 'ok' : 'bad'));
+      feedback(ok, 'Answer: ' + sysName(to) + ' ' + want + '.');
+    };
+  }
+}
+var keyPick = null;
+function mark(ok) { stats.add(ok ? 'right' : 'wrong'); boxes.mark(mode.value + cur.fdi, ok); if (!ok) misses.push(cur); }
+function feedback(ok, extra) {
+  labels(true);
+  var d = Kit.el('div', { class: 'fb ' + (ok ? 'ok' : 'bad') }, (ok ? 'Correct. ' : '') + esc(extra) + '<span class="more">' + describe(cur).replace(/<h3>/, '<b>').replace(/<\/h3>/, '</b><br>').replace(/<\/?p>/g, ' ') + '</span>');
+  ctrl.appendChild(d);
+  var row = Kit.el('div', { class: 'row' }), b = Kit.el('button', { class: 'btn primary', type: 'button', text: 'Next ⏎' });
+  b.onclick = ask; row.appendChild(b); ctrl.appendChild(row);
+  if (mode.value !== 'convert') b.focus();
+}
+function finish() {
+  stats.stop(); labels(true); onTap = null;
+  info.innerHTML = '<h3>Finished: ' + stats.score() + ' / ' + stats.done + '</h3><p>' + stats.time() + '</p>';
+  misses.forEach(function (t) { t.el.setAttribute('class', 't bad'); });
+  ctrl.innerHTML = '<div class="row"><button class="btn primary" id="again">Go again</button>' + (misses.length ? '<button class="btn" id="miss">Practise the ' + misses.length + ' miss' + (misses.length > 1 ? 'es' : '') + '</button>' : '') + '</div>';
+  $('#again').onclick = startQuiz;
+  if (misses.length) $('#miss').onclick = function () { order = Kit.shuffle(misses); misses = []; idx = 0; stats.reset(order.length); ask(); };
+}
+document.addEventListener('keydown', function (e) {
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (mode.value === 'name' && !answered && keyPick && /^[1-4]$/.test(e.key)) { keyPick(+e.key - 1); return; }
+});
+function changed() {
+  Kit.store.set('teeth.settings', { mode: mode.value, sys: $('#sys').value, count: $('#count').value });
+  document.querySelectorAll('.t-opt').forEach(function (e) { e.classList.toggle('hide', mode.value === 'explore'); });
+  keyPick = null; onTap = null;
+  if (mode.value === 'explore') explore(); else startQuiz();
+}
+changed();
+})();
+</script>
+</body>
+</html>

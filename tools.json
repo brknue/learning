@@ -1,0 +1,11 @@
+[
+  { "title": "World Capitals", "path": "capitals/", "topic": "Capital of all 195 countries, by region. Choose or type.", "tag": "Geography" },
+  { "title": "States & Provinces", "path": "states/", "topic": "Capitals of US states, Canadian provinces, German Länder, Australian and Indian states.", "tag": "Geography" },
+  { "title": "Language ID", "path": "languages/", "topic": "Tell 30 languages apart by sight or by ear, with the clue for each.", "tag": "Languages" },
+  { "title": "Writing Systems", "path": "writing/", "topic": "Greek, Cyrillic, Hebrew, Arabic, hiragana, katakana, hangul, Georgian — letter by letter.", "tag": "Languages" },
+  { "title": "Morse Code", "path": "morse/", "topic": "Learn Morse by ear at real speed (Koch method), copy words, and send with a key.", "tag": "Skills" },
+  { "title": "Tooth Atlas", "path": "teeth/", "topic": "All 32 adult teeth by name and number: Universal, FDI and Palmer.", "tag": "Anatomy" },
+  { "title": "Blackjack Trainer", "path": "blackjack/", "topic": "Basic strategy for your table rules, card counting, true count, index plays, full table.", "tag": "Games" },
+  { "title": "Poker Trainer", "path": "poker/", "topic": "Hand ranks, starting hands by seat, outs, odds and pot odds.", "tag": "Games" },
+  { "title": "Chess Openings", "path": "chess/", "topic": "Play 12 famous openings against the book; it stops you at your first mistake.", "tag": "Games" }
+]

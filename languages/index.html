@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Language ID — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=1">
+<script src="../assets/kit.js?v=1"></script>
+<style>.sent{font-size:28px;line-height:1.4;display:block;font-weight:500;margin:6px 0}</style>
+</head>
+<body data-title="Language ID">
+<main>
+<p class="lead">Tell 30 languages apart by how they look and sound. Every answer comes with the clue that gives the language away, so you learn to spot it next time.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button></div></label>
+  <label>Show<select id="show"><option value="read">Written sentence</option><option value="listen">Spoken only (device voice)</option></select></label>
+  <label>Languages<select id="fam"><option value="">All</option></select></label>
+  <label>Difficulty<select id="diff"><option value="easy">Easy (mixed options)</option><option value="hard">Hard (related languages)</option></select></label>
+  <label class="t-only">Questions<select id="count"><option>10</option><option>25</option><option value="0">All</option></select></label>
+</div>
+<div class="stage" id="stage"></div>
+<p class="mastery" id="voiceNote"></p>
+<div class="how"><h2>How it works</h2><ul>
+<li>Each language has two everyday sentences: asking for the train station, and saying thanks and goodbye. Same meaning everywhere, so only the language changes.</li>
+<li><b>Spoken only</b> uses the voices built into your device. Only languages your device has a voice for are asked; the count shows under the quiz.</li>
+<li><b>Hard</b> mode only offers languages from the same family, like Danish vs Norwegian vs Swedish.</li>
+</ul></div>
+</main>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+/* name | BCP-47 | family | clue | sentence 1 | sentence 2 */
+var L = `Spanish|es-ES|Romance|Upside-down ¿ ¡ at the start of questions, and ñ.|¿Dónde está la estación de tren?|Muchas gracias, hasta mañana.
+Portuguese|pt-BR|Romance|ã and õ with a tilde, ç, and lots of -ção endings.|Onde fica a estação de trem?|Muito obrigado, até amanhã.
+French|fr-FR|Romance|Many accents (é è ê à), silent endings, a space before ? and !.|Où est la gare ?|Merci beaucoup, à demain.
+Italian|it-IT|Romance|Words end in vowels, double consonants (mille), apostrophes like dov'è.|Dov'è la stazione dei treni?|Grazie mille, a domani.
+Romanian|ro-RO|Romance|ș ț ă â î — a Romance language with Slavic-looking letters.|Unde este gara?|Mulțumesc mult, pe mâine.
+Catalan|ca-ES|Romance|Looks like Spanish but uses à è ò, -ció endings and words like moltes, fins.|On és l'estació de tren?|Moltes gràcies, fins demà.
+German|de-DE|Germanic|Capitalised nouns, ß, ä ö ü, long compound words.|Wo ist der Bahnhof?|Vielen Dank, bis morgen.
+Dutch|nl-NL|Germanic|ij, double vowels (aa, ee), words like het, tot, bedankt.|Waar is het station?|Hartelijk bedankt, tot morgen.
+Swedish|sv-SE|Germanic|å ä ö (not æ ø). "Tack så mycket".|Var ligger tågstationen?|Tack så mycket, vi ses i morgon.
+Norwegian|nb-NO|Germanic|æ ø å. Closer to Danish in writing; "tusen takk".|Hvor er togstasjonen?|Tusen takk, vi ses i morgen.
+Danish|da-DK|Germanic|æ ø å like Norwegian, but softer spellings (togstationen not togstasjonen) and "mange tak".|Hvor er togstationen?|Mange tak, vi ses i morgen.
+Polish|pl-PL|Slavic|ł ą ę ś ź ż, and clusters like rz, sz, cz.|Gdzie jest dworzec kolejowy?|Dziękuję bardzo, do jutra.
+Czech|cs-CZ|Slavic|ě ř ů and háčeks (č š ž).|Kde je nádraží?|Děkuji moc, uvidíme se zítra.
+Croatian|hr-HR|Slavic|č ć đ š ž, but no ě or ř.|Gdje je željeznički kolodvor?|Hvala puno, vidimo se sutra.
+Russian|ru-RU|Slavic|Cyrillic with ы and э; no і or ї.|Где находится вокзал?|Большое спасибо, до завтра.
+Ukrainian|uk-UA|Slavic|Cyrillic with і, ї and є; no ы or э.|Де знаходиться вокзал?|Щиро дякую, до завтра.
+Greek|el-GR|Greek|Greek alphabet, and ; is the question mark.|Πού είναι ο σιδηροδρομικός σταθμός;|Ευχαριστώ πολύ, τα λέμε αύριο.
+Turkish|tr-TR|Turkic|Dotless ı, ğ, ş, and long words built from suffixes.|Tren istasyonu nerede?|Çok teşekkürler, yarın görüşürüz.
+Finnish|fi-FI|Uralic|Lots of double letters (aa, kk) and ä ö, no b, d or g in most words.|Missä on rautatieasema?|Kiitos paljon, nähdään huomenna.
+Hungarian|hu-HU|Uralic|ő and ű (double acute accents), sz and gy.|Hol van a vasútállomás?|Köszönöm szépen, holnap találkozunk.
+Indonesian|id-ID|Austronesian|Plain Latin letters, no accents, words like di mana, terima kasih.|Di mana stasiun kereta api?|Terima kasih banyak, sampai jumpa besok.
+Vietnamese|vi-VN|Austroasiatic|Latin letters stacked with tone marks (ạ ở ề), short one-syllable words.|Ga tàu ở đâu?|Cảm ơn rất nhiều, hẹn gặp lại ngày mai.
+Swahili|sw-KE|Bantu|Plain Latin, words start with prefixes like ki-, tu-, and "asante".|Kituo cha treni kiko wapi?|Asante sana, tutaonana kesho.
+Arabic|ar-SA|Semitic|Joined-up letters written right to left, many dots.|أين محطة القطار؟|شكرا جزيلا، أراك غدا.
+Hebrew|he-IL|Semitic|Square, separate letters written right to left; few dots.|איפה תחנת הרכבת?|תודה רבה, נתראה מחר.
+Hindi|hi-IN|Indic|Devanagari: a line along the top joins the letters.|रेलवे स्टेशन कहाँ है?|बहुत धन्यवाद, कल मिलते हैं।
+Japanese|ja-JP|East Asian|Mix of round hiragana (の, す) and complex kanji; no spaces.|駅はどこですか？|どうもありがとう、また明日。
+Chinese|zh-CN|East Asian|Only Chinese characters, no kana, no circles.|火车站在哪里？|非常感谢，明天见。
+Korean|ko-KR|East Asian|Hangul: letters packed into square blocks with circles and lines, with spaces.|기차역이 어디에 있어요?|정말 감사합니다, 내일 봐요.
+Thai|th-TH|Tai|Curly letters with small loops, no spaces between words.|สถานีรถไฟอยู่ที่ไหน|ขอบคุณมาก แล้วพบกันพรุ่งนี้`.split('\n').map(function (l) {
+  var p = l.split('|'); return { name: p[0], lang: p[1], fam: p[2], clue: p[3], s: [p[4], p[5]] };
+});
+var ITEMS = [];
+L.forEach(function (l) { l.s.forEach(function (s, i) { ITEMS.push({ id: l.name + i, l: l, text: s }); }); });
+var fams = Kit.uniq(L.map(function (l) { return l.fam; }));
+var groups = { 'Romance': 'Romance', 'Germanic': 'Germanic', 'Slavic': 'Slavic' };
+$('#fam').innerHTML += '<option value="Romance">Romance</option><option value="Germanic">Germanic</option><option value="Slavic">Slavic</option><option value="script">Other scripts (Greek, Arabic, Asian…)</option><option value="latin-other">Other Latin-script</option>';
+var saved = Kit.store.get('lang.settings', {});
+['show', 'fam', 'diff', 'count'].forEach(function (id) { if (saved[id] != null) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed); if (saved.mode) mode.set(saved.mode);
+var stats = new Kit.Stats($('#stats')), stage = $('#stage');
+var SCRIPT = ['Greek', 'Semitic', 'Indic', 'East Asian', 'Tai'];
+var voices = [];
+function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+function voiceFor(lang) {
+  var l = lang.toLowerCase(), base = l.slice(0, 2);
+  return voices.filter(function (v) { return v.lang && v.lang.toLowerCase().replace('_', '-') === l; })[0] ||
+    voices.filter(function (v) { return v.lang && v.lang.toLowerCase().slice(0, 2) === base && !(base === 'nb' ? false : false); })[0] ||
+    (base === 'nb' ? voices.filter(function (v) { return /^no/i.test(v.lang); })[0] : null);
+}
+function speak(it) {
+  if (!window.speechSynthesis) return;
+  var u = new SpeechSynthesisUtterance(it.text), v = voiceFor(it.l.lang);
+  u.lang = it.l.lang; if (v) u.voice = v; u.rate = 0.9;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function inFam(l) {
+  var f = $('#fam').value;
+  if (!f) return true;
+  if (f === 'script') return SCRIPT.indexOf(l.fam) >= 0;
+  if (f === 'latin-other') return SCRIPT.indexOf(l.fam) < 0 && !groups[l.fam];
+  return l.fam === f;
+}
+function pool() {
+  var listen = $('#show').value === 'listen';
+  return ITEMS.filter(function (it) { return inFam(it.l) && (!listen || voiceFor(it.l.lang)); });
+}
+var quiz = new Kit.Quiz({
+  stage: stage, stats: stats, key: 'lang',
+  pool: pool, id: function (it) { return it.id; },
+  mode: function () { return mode.value; }, count: function () { return +$('#count').value; },
+  ask: function (it, p) {
+    var listen = $('#show').value === 'listen';
+    var cands = L.filter(function (l) { return l !== it.l; });
+    if ($('#diff').value === 'hard') {
+      var same = cands.filter(function (l) { return l.fam === it.l.fam || (SCRIPT.indexOf(it.l.fam) >= 0 && SCRIPT.indexOf(l.fam) >= 0) || (it.l.fam === 'Uralic' && l.fam === 'Turkic') || (it.l.fam === 'Turkic' && l.fam === 'Uralic'); });
+      if (same.length >= 3) cands = same;
+    }
+    return {
+      type: 'choice',
+      prompt: listen ? '<small>Which language is this?</small><button class="btn" type="button" id="replay" style="margin-top:8px">🔊 Play again</button>'
+        : '<small>Which language is this?</small><span class="sent" lang="' + it.l.lang + '">' + esc(it.text) + '</span>',
+      label: listen ? esc(it.text) : esc(it.text),
+      answer: esc(it.l.name),
+      choices: Kit.options(esc(it.l.name), cands.map(function (l) { return esc(l.name); }), 4),
+      explain: (listen ? '“' + esc(it.text) + '” — ' : '') + '<b>Clue:</b> ' + esc(it.l.clue),
+      after: function (st) {
+        if (listen) { speak(it); var b = st.querySelector('#replay'); if (b) b.onclick = function () { speak(it); }; }
+      }
+    };
+  }
+});
+function explore() {
+  stats.reset();
+  var ls = L.filter(inFam);
+  stage.innerHTML = '<ul class="misslist">' + ls.map(function (l, i) {
+    return '<li><span><b>' + esc(l.name) + '</b> <small style="color:var(--mut)">' + esc(l.fam) + (voiceFor(l.lang) ? ' · <button class="btn" style="min-height:28px;padding:0 8px" data-i="' + i + '">🔊</button>' : '') + '</small><br><span lang="' + l.lang + '">' + esc(l.s[0]) + '<br>' + esc(l.s[1]) + '</span></span><span style="max-width:45%">' + esc(l.clue) + '</span></li>';
+  }).join('') + '</ul>';
+  stage.querySelectorAll('[data-i]').forEach(function (b) { b.onclick = function () { var l = ls[+b.getAttribute('data-i')]; speak({ l: l, text: l.s.join(' ') }); }; });
+}
+function changed() {
+  var s = { mode: mode.value }; ['show', 'fam', 'diff', 'count'].forEach(function (id) { s[id] = $('#' + id).value; });
+  Kit.store.set('lang.settings', s);
+  document.querySelectorAll('.t-only').forEach(function (e) { e.classList.toggle('hide', mode.value !== 'test'); });
+  var n = L.filter(function (l) { return voiceFor(l.lang); }).length;
+  $('#voiceNote').textContent = window.speechSynthesis ? 'Your device has voices for ' + n + ' of these ' + L.length + ' languages.' : 'This browser has no speech voices, so Spoken mode is not available.';
+  if (mode.value === 'explore') return explore();
+  if (!pool().length) { stats.reset(); stage.innerHTML = '<p>No languages to ask: your device has no voices for this group. Switch to “Written sentence”, or install more voices in your system settings.</p>'; return; }
+  quiz.start();
+}
+loadVoices();
+if (window.speechSynthesis) speechSynthesis.addEventListener('voiceschanged', function () { var had = voices.length; loadVoices(); if (!had && voices.length) changed(); });
+changed();
+})();
+</script>
+</body>
+</html>

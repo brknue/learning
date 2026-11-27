@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Chess Openings — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=1">
+<script src="../assets/kit.js?v=1"></script>
+<style>
+.wrapb{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px;align-items:start}
+@media (max-width:720px){.wrapb{grid-template-columns:1fr}}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;max-width:480px;aspect-ratio:1;margin:0 auto;border:2px solid #6b4f36;border-radius:4px;overflow:hidden;user-select:none;-webkit-user-select:none}
+.sq{position:relative;display:flex;align-items:center;justify-content:center;border:0;padding:0;cursor:pointer;font-size:clamp(26px,7.5vw,48px);line-height:1;background:#f0d9b5}
+.sq.dk{background:#b58863}
+.sq.sel{box-shadow:inset 0 0 0 4px #3b82f6}
+.sq.from,.sq.to{background:#cdd26a}.sq.dk.from,.sq.dk.to{background:#aaa23a}
+.sq.hint{box-shadow:inset 0 0 0 4px #16a34a}
+.sq.bad{box-shadow:inset 0 0 0 4px #dc2626}
+.sq .c{position:absolute;font-size:10px;color:rgba(0,0,0,.45);font-weight:600;pointer-events:none}
+.sq .c.f{bottom:1px;right:3px}.sq .c.r{top:1px;left:3px}
+.pc{pointer-events:none;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","DejaVu Sans",sans-serif}
+.pc.w{color:#fff;text-shadow:0 0 1px #000,0 0 1px #000,1px 1px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000}
+.pc.b{color:#111;text-shadow:0 0 1px #fff}
+.side h3{margin:0 0 4px;font-size:17px}
+.side p{margin:4px 0;font-size:14px;color:var(--mut)}
+.moves{font:14px/1.7 ui-monospace,Consolas,monospace;margin:8px 0;min-height:60px}
+.moves .cur{background:var(--fg);color:var(--bg);border-radius:3px;padding:0 3px}
+.moves .miss{color:var(--bad);text-decoration:underline}
+</style>
+</head>
+<body data-title="Chess Openings">
+<main>
+<p class="lead">Play the main line of a famous opening against the book. The trainer answers with the book move and stops you at your first mistake, then shows what the book plays.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button></div></label>
+  <label>Opening<select id="op"></select></label>
+  <label>Play as<select id="side"><option value="auto">The opening's side</option><option value="w">White</option><option value="b">Black</option></select></label>
+</div>
+<div class="wrapb">
+  <div class="board" id="board" role="grid" aria-label="Chess board"></div>
+  <div class="side">
+    <h3 id="opName"></h3>
+    <p id="opDesc"></p>
+    <div class="moves" id="moves"></div>
+    <div id="msg"></div>
+    <div class="row" id="btns" style="justify-content:flex-start"></div>
+  </div>
+</div>
+<div class="how"><h2>How it works</h2><ul>
+<li>Tap a piece, then tap where it should go. To castle, move the king two squares.</li>
+<li><b>Learn</b> highlights the next book move in green whenever you are seeing a position for the first time, and lets you retry after a mistake.</li>
+<li><b>Test</b> gives no hints. One mistake ends the line; your score is the number of book moves you got right.</li>
+<li><b>Explore</b> steps through the line with the arrow keys or the buttons.</li>
+<li>A move that is not the book move is not always bad. The trainer follows one well-known main line so you learn it by heart.</li>
+</ul></div>
+</main>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+var OPENINGS = [
+  { n: 'Italian Game (Giuoco Piano)', side: 'w', d: 'White develops fast and aims the bishop at f7, the weakest square in Black\'s camp. A calm, classical start.', m: 'e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6 d2d3 d7d6 e1g1 e8g8' },
+  { n: 'Ruy López (Closed)', side: 'w', d: 'White pressures the knight that defends e5. One of the oldest and most studied openings.', m: 'e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7 f1e1 b7b5 a4b3 d7d6 c2c3 e8g8' },
+  { n: 'London System', side: 'w', d: 'A solid setup White can play against almost anything: bishop to f4, pawns on d4–e3–c3.', m: 'd2d4 d7d5 c1f4 g8f6 e2e3 e7e6 g1f3 c7c5 c2c3 b8c6 b1d2 f8d6 f4g3 e8g8' },
+  { n: 'English Opening', side: 'w', d: 'White starts on the flank with c4, a Sicilian with an extra move.', m: 'c2c4 e7e5 b1c3 g8f6 g1f3 b8c6 g2g3 d7d5 c4d5 f6d5 f1g2 d5b6 e1g1 f8e7' },
+  { n: 'Queen\'s Gambit Declined', side: 'b', d: 'Black keeps a pawn on d5 and builds a rock-solid position.', m: 'd2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 f8e7 e2e3 e8g8 g1f3 b8d7' },
+  { n: 'Slav Defence', side: 'b', d: 'Black supports d5 with c6 and keeps the light-squared bishop free to come out.', m: 'd2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4 a2a4 c8f5 e2e3 e7e6 f1c4 f8b4' },
+  { n: 'Sicilian Najdorf', side: 'b', d: 'The sharpest answer to 1.e4. Black fights for the centre from the side and plays …a6.', m: 'e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6 c1e3 e7e5 d4b3 c8e6' },
+  { n: 'Sicilian Dragon', side: 'b', d: 'Black puts the bishop on g7 like a dragon breathing down the long diagonal.', m: 'e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6 c1e3 f8g7 f2f3 e8g8 d1d2 b8c6' },
+  { n: 'French Defence (Winawer)', side: 'b', d: 'Black answers e4 with e6 and d5, then pins the c3 knight.', m: 'e2e4 e7e6 d2d4 d7d5 b1c3 f8b4 e4e5 c7c5 a2a3 b4c3 b2c3 g8e7' },
+  { n: 'Caro-Kann (Classical)', side: 'b', d: 'A solid defence: …c6 and …d5, then the bishop comes out before …e6.', m: 'e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 c8f5 e4g3 f5g6 h2h4 h7h6 g1f3 b8d7' },
+  { n: 'Scandinavian Defence', side: 'b', d: 'Black hits e4 at once with …d5 and brings the queen out early.', m: 'e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 d2d4 g8f6 g1f3 c7c6 f1c4 c8f5' },
+  { n: 'King\'s Indian Defence', side: 'b', d: 'Black lets White build a big centre, then strikes back with …e5.', m: 'd2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 b8c6' }
+];
+OPENINGS.forEach(function (o, i) { o.moves = o.m.split(' '); o.id = i; });
+var GLYPH = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
+var stats = new Kit.Stats($('#stats'));
+var opSel = $('#op');
+opSel.innerHTML = OPENINGS.map(function (o, i) { return '<option value="' + i + '">' + esc(o.n) + ' (' + (o.side === 'w' ? 'White' : 'Black') + ')</option>'; }).join('');
+var saved = Kit.store.get('chess.settings', {});
+['op', 'side'].forEach(function (id) { if (saved[id] != null) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed); if (saved.mode) mode.set(saved.mode);
+var seen = Kit.store.get('chess.seen', {});
+
+/* ---- board model ---- */
+var pos, ply, sel, flip, me, op, lastMove, history, mistakes, busy;
+function sq(f, r) { return 'abcdefgh'[f] + (r + 1); }
+function fr(s) { return [s.charCodeAt(0) - 97, +s[1] - 1]; }
+function startPos() {
+  var p = {}, back = 'rnbqkbnr';
+  for (var f = 0; f < 8; f++) {
+    p[sq(f, 0)] = 'w' + back[f]; p[sq(f, 1)] = 'wp';
+    p[sq(f, 7)] = 'b' + back[f]; p[sq(f, 6)] = 'bp';
+  }
+  return p;
+}
+function canReach(p, from, to, type) { /* could a piece of this type on `from` move to `to`? (ignores pins) */
+  var a = fr(from), b = fr(to), df = b[0] - a[0], dr = b[1] - a[1];
+  if (type === 'n') return (Math.abs(df) === 1 && Math.abs(dr) === 2) || (Math.abs(df) === 2 && Math.abs(dr) === 1);
+  var straight = df === 0 || dr === 0, diag = Math.abs(df) === Math.abs(dr);
+  if ((type === 'r' && !straight) || (type === 'b' && !diag) || (type === 'q' && !straight && !diag) || type === 'k' || type === 'p') return false;
+  var sf = Math.sign(df), sr = Math.sign(dr), f = a[0] + sf, r = a[1] + sr;
+  while (f !== b[0] || r !== b[1]) { if (p[sq(f, r)]) return false; f += sf; r += sr; }
+  return true;
+}
+function san(p, mv) {
+  var from = mv.slice(0, 2), to = mv.slice(2, 4), pc = p[from], type = pc[1], cap = !!p[to];
+  if (type === 'k' && Math.abs(fr(to)[0] - fr(from)[0]) === 2) return fr(to)[0] === 6 ? 'O-O' : 'O-O-O';
+  if (type === 'p') return (cap ? from[0] + 'x' : '') + to;
+  var others = Object.keys(p).filter(function (s) { return s !== from && p[s] === pc && canReach(p, s, to, type); });
+  var dis = '';
+  if (others.length) dis = others.some(function (s) { return s[0] === from[0]; }) ? from[1] : from[0];
+  return type.toUpperCase() + dis + (cap ? 'x' : '') + to;
+}
+function apply(p, mv) {
+  var from = mv.slice(0, 2), to = mv.slice(2, 4), pc = p[from];
+  delete p[from]; p[to] = pc;
+  if (pc[1] === 'k' && Math.abs(fr(to)[0] - fr(from)[0]) === 2) {
+    var r = from[1], kingside = to[0] === 'g';
+    var rf = (kingside ? 'h' : 'a') + r, rt = (kingside ? 'f' : 'd') + r;
+    p[rt] = p[rf]; delete p[rf];
+  }
+}
+
+/* ---- rendering ---- */
+var boardEl = $('#board');
+function draw(hint, bad) {
+  var h = '';
+  for (var i = 0; i < 64; i++) {
+    var row = Math.floor(i / 8), col = i % 8;
+    var f = flip ? 7 - col : col, r = flip ? row : 7 - row, s = sq(f, r), pc = pos[s];
+    var cls = 'sq' + ((f + r) % 2 === 0 ? ' dk' : '') + (s === sel ? ' sel' : '') + (lastMove && (s === lastMove.slice(0, 2)) ? ' from' : '') + (lastMove && s === lastMove.slice(2, 4) ? ' to' : '') +
+      (hint && (s === hint.slice(0, 2) || s === hint.slice(2, 4)) ? ' hint' : '') + (bad && (s === bad.slice(0, 2) || s === bad.slice(2, 4)) ? ' bad' : '');
+    h += '<button type="button" class="' + cls + '" data-s="' + s + '" aria-label="' + s + (pc ? ' ' + (pc[0] === 'w' ? 'white ' : 'black ') + { k: 'king', q: 'queen', r: 'rook', b: 'bishop', n: 'knight', p: 'pawn' }[pc[1]] : '') + '">' +
+      (pc ? '<span class="pc ' + pc[0] + '">' + GLYPH[pc[1]] + '︎</span>' : '') +
+      (col === 7 ? '<span class="c r" style="left:auto;right:3px">' + (r + 1) + '</span>' : '') + (row === 7 ? '<span class="c f" style="right:auto;left:3px">' + 'abcdefgh'[f] + '</span>' : '') + '</button>';
+  }
+  boardEl.innerHTML = h;
+}
+function drawMoves(missAt) {
+  var o = OPENINGS[+opSel.value], h = '', p = startPos();
+  for (var i = 0; i < o.moves.length; i++) {
+    var shown = i < ply || mode.value === 'explore';
+    var s = san(p, o.moves[i]); apply(p, o.moves[i]);
+    if (i % 2 === 0) h += (i / 2 + 1) + '. ';
+    if (i === missAt) h += '<span class="miss">' + esc(s) + '</span> ';
+    else if (shown) h += '<span class="' + (mode.value === 'explore' && i === ply - 1 ? 'cur' : '') + '">' + esc(s) + '</span> ';
+    else h += '… ';
+  }
+  $('#moves').innerHTML = h;
+}
+function msg(html, cls) { $('#msg').innerHTML = html ? '<div class="fb ' + (cls || '') + '" style="margin:8px 0">' + html + '</div>' : ''; }
+function buttons(list) {
+  var b = $('#btns'); b.innerHTML = '';
+  list.forEach(function (x) { var e = Kit.el('button', { class: 'btn' + (x[2] ? ' primary' : ''), type: 'button', text: x[0] }); e.onclick = x[1]; b.appendChild(e); });
+}
+
+/* ---- training flow ---- */
+function key(o, i) { return o.id + ':' + i; }
+function reset() {
+  var o = OPENINGS[+opSel.value];
+  me = $('#side').value === 'auto' ? o.side : $('#side').value;
+  flip = me === 'b'; pos = startPos(); ply = 0; sel = null; lastMove = null; mistakes = 0; busy = false;
+  $('#opName').textContent = o.n; $('#opDesc').textContent = o.d;
+  msg(''); stats.reset(mode.value === 'test' ? Math.ceil((o.moves.length - (me === 'w' ? 0 : 1)) / 2) : 0);
+  if (mode.value === 'explore') { draw(); drawMoves(); exploreButtons(); return; }
+  buttons([['Restart', reset]]);
+  advance();
+}
+function advance() {
+  var o = OPENINGS[+opSel.value];
+  if (ply >= o.moves.length) return done();
+  var whiteToMove = ply % 2 === 0;
+  if ((whiteToMove ? 'w' : 'b') !== me) {
+    busy = true; draw(); drawMoves();
+    setTimeout(function () { var mv = o.moves[ply]; apply(pos, mv); lastMove = mv; ply++; busy = false; advance(); }, ply === 0 ? 300 : 450);
+    return;
+  }
+  var hint = mode.value === 'learn' && !seen[key(o, ply)] ? o.moves[ply] : null;
+  draw(hint); drawMoves();
+  if (hint) msg('New position: the green squares show the book move.', 'warn'); else if (!$('#msg').querySelector('.bad')) msg('');
+}
+function tryMove(mv) {
+  var o = OPENINGS[+opSel.value], want = o.moves[ply];
+  if (mv === want) {
+    seen[key(o, ply)] = 1; Kit.store.set('chess.seen', seen);
+    var s = san(pos, mv);
+    apply(pos, mv); lastMove = mv; ply++; sel = null;
+    stats.add('right'); msg('✓ ' + esc(s), 'ok');
+    advance();
+    return;
+  }
+  stats.add('wrong'); mistakes++;
+  var bookSan = san(pos, want), yourSan = pos[mv.slice(0, 2)] ? san(pos, mv) : mv;
+  sel = null;
+  if (mode.value === 'test') {
+    draw(want, mv); drawMoves(ply);
+    var best = Kit.store.get('chess.best.' + o.id, 0), score = stats.right;
+    if (score > best) Kit.store.set('chess.best.' + o.id, score);
+    msg('Book move was <b>' + esc(bookSan) + '</b>, not ' + esc(yourSan) + '. You got ' + score + ' move' + (score === 1 ? '' : 's') + ' right' + (score > best ? ' — a new best!' : ' (best ' + best + ')') + '.', 'bad');
+    stats.stop();
+    buttons([['Try again', reset, true]]);
+    busy = true;
+  } else {
+    delete seen[key(o, ply)]; Kit.store.set('chess.seen', seen);
+    draw(null, mv);
+    msg(esc(yourSan) + ' is not the book move. Try again, or tap “Show me”.', 'bad');
+    buttons([['Show me', function () { draw(want); msg('The book plays <b>' + esc(bookSan) + '</b>.', 'warn'); }], ['Restart', reset]]);
+  }
+}
+function done() {
+  var o = OPENINGS[+opSel.value];
+  stats.stop(); draw(); drawMoves();
+  if (mode.value === 'test') { var best = Kit.store.get('chess.best.' + o.id, 0); if (stats.right > best) Kit.store.set('chess.best.' + o.id, stats.right); }
+  msg('Line complete' + (mistakes ? ' with ' + mistakes + ' mistake' + (mistakes > 1 ? 's' : '') : ', no mistakes') + '. ' + (mode.value === 'learn' && !mistakes ? 'Try it in Test mode.' : ''), 'ok');
+  var next = (+opSel.value + 1) % OPENINGS.length;
+  buttons([['Again', reset, true], ['Next opening', function () { opSel.value = next; changed(); }]]);
+}
+boardEl.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-s]'); if (!b || busy || mode.value === 'explore') return;
+  var s = b.getAttribute('data-s'), pc = pos[s];
+  var whiteToMove = ply % 2 === 0, turn = whiteToMove ? 'w' : 'b';
+  if (turn !== me) return;
+  if (sel) {
+    if (pc && pc[0] === me) { sel = s; draw(); return; }
+    var mv = sel + s; sel = null; tryMove(mv); return;
+  }
+  if (pc && pc[0] === me) { sel = s; draw(mode.value === 'learn' && !seen[key(OPENINGS[+opSel.value], ply)] ? OPENINGS[+opSel.value].moves[ply] : null); }
+});
+
+/* ---- explore ---- */
+function goto(n) {
+  var o = OPENINGS[+opSel.value]; n = Math.max(0, Math.min(o.moves.length, n));
+  pos = startPos(); lastMove = null;
+  for (var i = 0; i < n; i++) { apply(pos, o.moves[i]); lastMove = o.moves[i]; }
+  ply = n; draw(); drawMoves();
+}
+function exploreButtons() {
+  buttons([['⏮', function () { goto(0); }], ['◀', function () { goto(ply - 1); }], ['▶', function () { goto(ply + 1); }, true], ['⏭', function () { goto(99); }], ['Flip', function () { flip = !flip; draw(); }]]);
+}
+document.addEventListener('keydown', function (e) {
+  if (mode.value !== 'explore' || (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName))) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); goto(ply + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goto(ply - 1); }
+});
+function changed() {
+  Kit.store.set('chess.settings', { mode: mode.value, op: opSel.value, side: $('#side').value });
+  reset();
+}
+changed();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Blackjack Trainer — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=1">
+<link rel="stylesheet" href="../assets/cards.css?v=1">
+<script src="../assets/kit.js?v=1"></script>
+<style>
+.chartwrap{overflow-x:auto}
+.chartwrap h3{font-size:14px;margin:14px 0 6px;text-align:center}
+.legend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--mut);margin-top:10px}
+.legend span{display:inline-flex;gap:4px;align-items:center}
+.legend i{width:14px;height:14px;display:inline-block;border:1px solid var(--line)}
+.flash{min-height:130px;display:flex;align-items:center;justify-content:center}
+.tc{font-size:18px;text-align:center;margin:8px 0}
+.money{text-align:center;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body data-title="Blackjack Trainer">
+<main>
+<p class="lead">First learn basic strategy for your table's rules, then card counting and the plays that change with the count. Every answer is checked against the exact chart for the rules you pick.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Drill<select id="drill">
+    <option value="chart">Chart (explore)</option>
+    <option value="strategy" selected>1 · Basic strategy</option>
+    <option value="values">2 · Card values</option>
+    <option value="count">3 · Running count</option>
+    <option value="true">4 · True count</option>
+    <option value="index">5 · Index plays</option>
+    <option value="play">6 · Full table</option>
+  </select></label>
+  <label>Dealer soft 17<select id="h17"><option value="0">Stands (S17)</option><option value="1">Hits (H17)</option></select></label>
+  <label>Double after split<select id="das"><option value="1">Allowed</option><option value="0">Not allowed</option></select></label>
+  <label>Surrender<select id="sur"><option value="1">Allowed</option><option value="0">Not allowed</option></select></label>
+  <label class="cnt">Counting system<select id="sys"><option value="hilo">Hi-Lo</option><option value="ko">KO</option><option value="hiopt1">Hi-Opt I</option></select></label>
+  <label class="flashopt">Cards at a time<select id="per"><option>1</option><option>2</option><option>3</option></select></label>
+  <label class="flashopt">Speed<select id="speed"><option value="1200">Slow</option><option value="800" selected>Medium</option><option value="500">Fast</option><option value="300">Casino</option></select></label>
+  <label class="flashopt">Cards per round<select id="n"><option>10</option><option selected>20</option><option>30</option><option>52</option></select></label>
+  <label class="idxopt">Index plays<select id="idxset"><option value="both">Illustrious 18 + Fab 4</option><option value="i18">Illustrious 18</option><option value="fab4">Fab 4 (surrender)</option></select></label>
+  <label class="playopt">Show chart hint<select id="hint"><option value="0">After a mistake</option><option value="1">Always</option></select></label>
+</div>
+<div class="stage" id="stage"></div>
+<div class="how"><h2>How it works</h2><ul>
+<li>The strategy is the standard one for 4 to 8 decks with the rules you choose. Strategy alone brings the house edge to about half a percent.</li>
+<li><b>Basic strategy</b>: you get a two-card hand and the dealer's up card. Hands you get wrong come back more often until you know them. Keys: <kbd>H</kbd> hit, <kbd>S</kbd> stand, <kbd>D</kbd> double, <kbd>P</kbd> split, <kbd>R</kbd> surrender.</li>
+<li><b>Card values</b> and <b>Running count</b> teach the counting system you pick. Hi-Lo: 2–6 count +1, 7–9 count 0, tens and aces count −1.</li>
+<li><b>True count</b> = running count ÷ decks left in the shoe. Bets and index plays use the true count. Either rounding down or rounding to the nearest number is accepted.</li>
+<li><b>Index plays</b>: Illustrious 18 and Fab 4 are the deviations from basic strategy that matter most (from Don Schlesinger's <i>Blackjack Attack</i>). Each one switches at a set true count: at or above it, play the deviation.</li>
+<li><b>Full table</b>: play real hands from a 6-deck shoe for practice units (no real money). Blackjack pays 3:2, the dealer peeks for blackjack, split aces get one card. Every decision is checked against the chart.</li>
+</ul></div>
+</main>
+<script src="../assets/cards.js?v=1"></script>
+<script src="strategy.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+var stats = new Kit.Stats($('#stats')), stage = $('#stage');
+var OPTS = ['drill', 'h17', 'das', 'sur', 'sys', 'per', 'speed', 'n', 'idxset', 'hint'];
+var saved = Kit.store.get('bj.settings', {});
+OPTS.forEach(function (id) { if (saved[id] != null) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+function rules() { return { h17: $('#h17').value === '1', das: $('#das').value === '1', sur: $('#sur').value === '1' }; }
+var UPS = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+function upName(u) { return u === 11 ? 'A' : String(u); }
+function rankOf(v) { return v === 11 ? 'A' : v === 10 ? Kit.pick(['T', 'J', 'Q', 'K']) : String(v); }
+function card(v) { return { r: rankOf(v), s: Kit.pick(Cards.SUITS) }; }
+var ACTS = [['hit', 'Hit', 'H'], ['stand', 'Stand', 'S'], ['double', 'Double', 'D'], ['split', 'Split', 'P'], ['surrender', 'Surrender', 'R']];
+var keyMap = null;
+function actButtons(allowed) {
+  return '<div class="acts">' + ACTS.filter(function (a) { return allowed.indexOf(a[0]) >= 0; }).map(function (a) {
+    return '<button class="btn" type="button" data-act="' + a[0] + '">' + a[1] + '<kbd>' + a[2] + '</kbd></button>';
+  }).join('') + '</div>';
+}
+function bindActs(fn) {
+  stage.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { fn(b.getAttribute('data-act')); }; });
+  keyMap = function (k) {
+    var a = ACTS.filter(function (x) { return x[2] === k.toUpperCase(); })[0];
+    if (a) { var b = stage.querySelector('[data-act=' + a[0] + ']'); if (b && !b.disabled) { b.click(); return true; } }
+    return false;
+  };
+}
+function sitLabel(s) {
+  if (s.kind === 'pair') return 'Pair of ' + (s.n === 11 ? 'aces' : s.n === 10 ? 'tens' : s.n + 's');
+  if (s.kind === 'soft') return 'Soft ' + (s.n + 11) + ' (A,' + s.n + ')';
+  return 'Hard ' + s.n;
+}
+
+/* ---------- chart ---------- */
+function chartHTML(r, hl) {
+  function row(lbl, kind, n) {
+    return '<tr><th>' + lbl + '</th>' + UPS.map(function (u) {
+      var c = BJ.code({ kind: kind, n: n, u: u }, r);
+      var on = hl && hl.kind === kind && hl.n === n && hl.u === u;
+      return '<td class="' + c + (on ? ' hl' : '') + '">' + c + '</td>';
+    }).join('') + '</tr>';
+  }
+  var head = '<tr><th></th>' + UPS.map(function (u) { return '<th>' + upName(u) + '</th>'; }).join('') + '</tr>';
+  var h = '<div class="chartwrap"><h3>Hard totals</h3><table class="chart">' + head;
+  for (var t = 17; t >= 5; t--) h += row(t === 17 ? '17+' : t, 'hard', t);
+  h += '</table><h3>Soft totals</h3><table class="chart">' + head;
+  for (var x = 9; x >= 2; x--) h += row('A,' + x, 'soft', x);
+  h += '</table><h3>Pairs</h3><table class="chart">' + head;
+  [11, 10, 9, 8, 7, 6, 5, 4, 3, 2].forEach(function (v) { h += row(upName(v) + ',' + upName(v), 'pair', v); });
+  h += '</table><div class="legend">' + Object.keys(BJ.NAMES).map(function (k) {
+    return '<span><table class="chart" style="display:inline-table;margin:0"><tr><td class="' + k + '">' + k + '</td></tr></table>' + BJ.NAMES[k] + '</span>';
+  }).join('') + '</div></div>';
+  return h;
+}
+function chart() { stats.reset(); stage.innerHTML = '<p style="margin-top:0;text-align:center">Dealer up card across the top, your hand down the side.</p>' + chartHTML(rules()); }
+
+/* ---------- 1. basic strategy drill ---------- */
+var SITS = [];
+for (var t = 5; t <= 19; t++) UPS.forEach(function (u) { SITS.push({ kind: 'hard', n: t, u: u }); });
+for (var x = 2; x <= 9; x++) UPS.forEach(function (u) { SITS.push({ kind: 'soft', n: x, u: u }); });
+[2, 3, 4, 5, 6, 7, 8, 9, 10, 11].forEach(function (v) { UPS.forEach(function (u) { SITS.push({ kind: 'pair', n: v, u: u }); }); });
+function sitId(s) { var r = rules(); return s.kind + s.n + 'v' + s.u + (r.h17 ? 'h' : 's') + (r.das ? 'd' : '') + (r.sur ? 'r' : ''); }
+var boxes = new Kit.Boxes('bj.strategy');
+function handFor(s) {
+  if (s.kind === 'pair') return [card(s.n), card(s.n)];
+  if (s.kind === 'soft') return Kit.shuffle([card(11), card(s.n)]);
+  var opts = [];
+  for (var a = 2; a <= 10; a++) { var b = s.n - a; if (b >= 2 && b <= 10 && b !== a) opts.push([a, b]); }
+  var p = Kit.pick(opts);
+  return [card(p[0]), card(p[1])];
+}
+var last = null;
+function strategy() {
+  var r = rules();
+  var s = boxes.weighted(SITS, sitId, last && sitId(last));
+  last = s;
+  var hand = handFor(s);
+  var allowed = ['hit', 'stand', 'double'];
+  if (s.kind === 'pair') allowed.push('split');
+  if (r.sur) allowed.push('surrender');
+  stage.innerHTML = '<div class="hand-label">Dealer</div>' + Cards.row([card(s.u), null], 'big') +
+    '<div class="hand-label">You · ' + sitLabel(s) + '</div>' + Cards.row(hand, 'big') + actButtons(allowed) + '<div class="fbwrap"></div>';
+  bindActs(function (a) {
+    var c = BJ.code(s, r), right = BJ.action(c, r);
+    var ok = a === right;
+    stats.add(ok ? 'right' : 'wrong'); boxes.mark(sitId(s), ok);
+    stage.querySelectorAll('[data-act]').forEach(function (b) { b.disabled = true; if (b.getAttribute('data-act') === right) b.classList.add('primary'); });
+    stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correct: ' : 'Basic strategy: ') + '<b>' + BJ.NAMES[c] + '</b> — ' + sitLabel(s) + ' against a dealer ' + upName(s.u) + '.' +
+      '<span class="more">Press any key or tap to continue.</span></div>' + (ok ? '' : '<div style="margin-top:12px">' + chartHTML(r, s) + '</div>');
+    waitNext(strategy);
+  });
+}
+var nextFn = null;
+function waitNext(fn) {
+  keyMap = null; nextFn = fn;
+  var row = Kit.el('div', { class: 'row' }); var b = Kit.el('button', { class: 'btn primary', type: 'button', text: 'Next' });
+  b.onclick = function () { nextFn = null; fn(); }; row.appendChild(b);
+  stage.querySelector('.fbwrap').appendChild(row);
+}
+
+/* ---------- 2. card values ---------- */
+function sys() { return BJ.SYSTEMS[$('#sys').value]; }
+function values() {
+  var c = card(Kit.pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 10, 10, 11]));
+  var v = sys().v[BJ.value(c)];
+  stage.innerHTML = '<p class="prompt"><small>' + esc(sys().name) + ' — what does this card count?</small></p>' + Cards.row([c], 'big') +
+    '<div class="acts"><button class="btn" data-v="-1">−1 <kbd>←</kbd></button><button class="btn" data-v="0">0 <kbd>↓</kbd></button><button class="btn" data-v="1">+1 <kbd>→</kbd></button></div><div class="fbwrap"></div>';
+  function pick(g) {
+    var ok = g === v; stats.add(ok ? 'right' : 'wrong');
+    if (ok) { values(); return; }
+    stage.querySelector('.fbwrap').innerHTML = '<div class="fb bad">' + esc(Cards.label(c)) + ' counts <b>' + (v > 0 ? '+' : '') + v + '</b> in ' + esc(sys().name) + '.</div>';
+    waitNext(values);
+  }
+  stage.querySelectorAll('[data-v]').forEach(function (b) { b.onclick = function () { pick(+b.getAttribute('data-v')); }; });
+  keyMap = function (k) { var m = { ArrowLeft: -1, ArrowDown: 0, ArrowRight: 1, '-': -1, '0': 0, '+': 1, '1': 1 }; if (k in m) { pick(m[k]); return true; } return false; };
+}
+
+/* ---------- 3. running count ---------- */
+var timer = null;
+function count() {
+  clearTimeout(timer);
+  var shoe = Kit.shuffle(Cards.deck(6)).slice(0, +$('#n').value), per = +$('#per').value, speed = +$('#speed').value;
+  var rc = shoe.reduce(function (a, c) { return a + sys().v[BJ.value(c)]; }, 0), i = 0;
+  stage.innerHTML = '<p class="prompt"><small>' + esc(sys().name) + ' · ' + shoe.length + ' cards · keep the running count in your head</small></p><div class="flash" id="flash"><button class="btn primary" id="go">Start</button></div><div class="fbwrap"></div>';
+  $('#go').onclick = tick; keyMap = function (k) { if (k === 'Enter' || k === ' ') { tick(); return true; } };
+  function tick() {
+    keyMap = null;
+    if (i >= shoe.length) return ask();
+    $('#flash').innerHTML = Cards.row(shoe.slice(i, i + per), 'big');
+    i += per;
+    timer = setTimeout(tick, speed);
+  }
+  function ask() {
+    $('#flash').innerHTML = '<form class="answer" autocomplete="off"><input id="rc" inputmode="numeric" placeholder="Running count, e.g. -3"><button class="btn primary">Check</button></form>';
+    var inp = $('#rc'); inp.focus();
+    stage.querySelector('form').onsubmit = function (e) {
+      e.preventDefault();
+      var g = parseInt(inp.value.replace('−', '-'), 10), ok = g === rc;
+      stats.add(ok ? 'right' : 'wrong');
+      stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correct' : 'The count was') + ' <b>' + (rc > 0 ? '+' : '') + rc + '</b>.' +
+        '<span class="more">' + shoe.map(function (c) { var v = sys().v[BJ.value(c)]; return esc(Cards.text(c)) + '<sub>' + (v > 0 ? '+' : '') + v + '</sub>'; }).join(' ') + '</span></div>';
+      inp.readOnly = true;
+      waitNext(count);
+    };
+  }
+}
+
+/* ---------- 4. true count ---------- */
+function trueCount() {
+  var decksLeft = Kit.pick([0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5]);
+  var rc = Math.round((Math.random() * 2 - 1) * 4 * decksLeft + (Math.random() * 6 - 3));
+  var exact = rc / decksLeft, down = Math.floor(exact), near = Math.round(exact), trunc = Math.trunc(exact);
+  stage.innerHTML = '<p class="prompt"><small>Running count</small><span class="big">' + (rc > 0 ? '+' : '') + rc + '</span><small>' + decksLeft + ' deck' + (decksLeft === 1 ? '' : 's') + ' left in the shoe (' + Math.round(decksLeft * 52) + ' cards)</small></p>' +
+    '<form class="answer" autocomplete="off"><input id="tc" inputmode="numeric" placeholder="True count"><button class="btn primary">Check</button></form><div class="fbwrap"></div>';
+  var inp = $('#tc'); inp.focus();
+  stage.querySelector('form').onsubmit = function (e) {
+    e.preventDefault();
+    var g = parseInt(inp.value.replace('−', '-'), 10), ok = g === down || g === near || g === trunc;
+    stats.add(ok ? 'right' : 'wrong');
+    stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '">' + rc + ' ÷ ' + decksLeft + ' = ' + (Math.round(exact * 100) / 100) + ' → true count <b>' + (down === near ? down : down + ' (rounded down) or ' + near + ' (nearest)') + '</b>.</div>';
+    inp.readOnly = true; waitNext(trueCount);
+  };
+}
+
+/* ---------- 5. index plays ---------- */
+var iboxes = new Kit.Boxes('bj.index');
+function indexPlays() {
+  var set = $('#idxset').value, list = set === 'i18' ? BJ.I18 : set === 'fab4' ? BJ.FAB4 : BJ.I18.concat(BJ.FAB4);
+  var idOf = function (d) { return d.kind + d.n + 'v' + d.u + (d.fab ? 'f' : ''); };
+  var d = iboxes.weighted(list, idOf);
+  var tc = d.idx + Kit.pick([-3, -2, -1, 0, 0, 1, 2, 3]);
+  var right = tc >= d.idx ? d.above : d.below;
+  var hand = d.kind === 'ins' ? [card(Kit.pick([2, 3, 4, 5, 6, 7, 8, 9, 10])), card(Kit.pick([2, 3, 4, 5, 6, 7, 8, 9, 10]))] : handFor(d);
+  var allowed = d.kind === 'ins' ? null : ['hit', 'stand', 'double'].concat(d.kind === 'pair' ? ['split'] : [], d.fab ? ['surrender'] : []);
+  stage.innerHTML = '<div class="tc">True count <b>' + (tc > 0 ? '+' : '') + tc + '</b></div>' +
+    '<div class="hand-label">Dealer</div>' + Cards.row([card(d.u), null], 'big') +
+    '<div class="hand-label">You · ' + (d.kind === 'ins' ? 'Dealer shows an ace' : sitLabel(d)) + '</div>' + Cards.row(hand, 'big') +
+    (allowed ? actButtons(allowed) : '<div class="acts"><button class="btn" data-act="insure">Take insurance <kbd>Y</kbd></button><button class="btn" data-act="no insurance">No insurance <kbd>N</kbd></button></div>') + '<div class="fbwrap"></div>';
+  function done(a) {
+    var ok = a === right;
+    stats.add(ok ? 'right' : 'wrong'); iboxes.mark(idOf(d), ok);
+    stage.querySelectorAll('[data-act]').forEach(function (b) { b.disabled = true; if (b.getAttribute('data-act') === right) b.classList.add('primary'); });
+    var name = d.kind === 'ins' ? 'Insurance' : sitLabel(d) + ' v ' + upName(d.u);
+    stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correct. ' : '') + '<b>' + esc(name) + '</b>: ' + d.above + ' at true count ' + (d.idx > 0 ? '+' : '') + d.idx + ' or higher, otherwise ' + d.below + '.' + (d.fab ? ' (Fab 4)' : ' (Illustrious 18)') + '</div>';
+    waitNext(indexPlays);
+  }
+  bindActs(done);
+  if (!allowed) keyMap = function (k) { if (k === 'y' || k === 'Y') { done('insure'); return true; } if (k === 'n' || k === 'N') { done('no insurance'); return true; } };
+}
+
+/* ---------- 6. full table ---------- */
+var G = null;
+function newShoe() { return { cards: Kit.shuffle(Cards.deck(6)), rc: 0 }; }
+function play() {
+  if (!G) G = { shoe: newShoe(), bank: Kit.store.get('bj.bank', 100), errors: 0, decisions: 0 };
+  deal();
+}
+function draw() {
+  if (G.shoe.cards.length < 78) { G.shoe = newShoe(); G.reshuffled = true; }
+  var c = G.shoe.cards.pop(); G.shoe.rc += BJ.SYSTEMS.hilo.v[BJ.value(c)]; return c;
+}
+function deal() {
+  G.reshuffled = false;
+  G.hands = [{ cards: [draw()], bet: 1, done: false }];
+  G.dealer = [draw()]; G.hands[0].cards.push(draw()); G.dealer.push(draw());
+  G.cur = 0; G.msg = ''; G.over = false;
+  var pt = BJ.total(G.hands[0].cards).t, dt = BJ.total(G.dealer).t;
+  if (pt === 21 || dt === 21) return settle(true);
+  renderTable();
+}
+function handAllowed(h) {
+  var r = rules(), a = ['hit', 'stand'];
+  var first = h.cards.length === 2;
+  if (first && !(h.split && !r.das)) a.push('double');
+  if (first && BJ.value(h.cards[0]) === BJ.value(h.cards[1]) && G.hands.length < 4 && !h.splitAce) a.push('split');
+  if (first && G.hands.length === 1 && r.sur) a.push('surrender');
+  return a;
+}
+function correctFor(h) {
+  var r = rules(), u = BJ.value(G.dealer[0]);
+  var allowed = handAllowed(h);
+  var s = BJ.situation(h.cards, u);
+  if (s.kind === 'pair' && allowed.indexOf('split') < 0) {
+    var tt = BJ.total(h.cards);
+    s = tt.soft && tt.t >= 13 && tt.t <= 20 ? { kind: 'soft', n: tt.t - 11, u: u } : { kind: 'hard', n: tt.t, u: u };
+  }
+  var c = BJ.code(s, r);
+  var a = BJ.action(c, r);
+  if (allowed.indexOf(a) < 0) a = BJ.later(c === 'Rp' ? 'H' : c);
+  return { a: a, c: c, s: s };
+}
+function renderTable() {
+  var h = G.hands[G.cur], showHint = $('#hint').value === '1';
+  var out = '<div class="money">Bankroll ' + G.bank + ' units · shoe ' + G.shoe.cards.length + ' cards left' + (G.decisions ? ' · strategy ' + Math.round((1 - G.errors / G.decisions) * 100) + '%' : '') + '</div>' +
+    '<div class="hand-label">Dealer' + (G.over ? ' · ' + BJ.total(G.dealer).t : '') + '</div>' + Cards.row(G.over ? G.dealer : [G.dealer[0], null]);
+  G.hands.forEach(function (hh, i) {
+    var t = BJ.total(hh.cards);
+    out += '<div class="hand-label">' + (G.hands.length > 1 ? 'Hand ' + (i + 1) + (i === G.cur && !G.over ? ' ▸' : '') + ' · ' : 'You · ') + (t.soft && t.t < 21 ? 'soft ' : '') + t.t + (hh.bet > 1 ? ' · doubled' : '') + (hh.result ? ' · ' + hh.result : '') + '</div>' + Cards.row(hh.cards);
+  });
+  if (!G.over) {
+    out += actButtons(handAllowed(h));
+    if (showHint) { var cf = correctFor(h); out += '<p class="mastery">Chart says: ' + BJ.NAMES[cf.c] + '</p>'; }
+  }
+  out += '<div class="fbwrap">' + (G.msg ? '<div class="fb ' + (G.msgOk ? 'ok' : 'bad') + '">' + G.msg + '</div>' : '') + '</div>';
+  if (G.over) out += '<div class="row"><button class="btn primary" id="again">Next hand ⏎</button><button class="btn" id="rc">What was the count?</button><button class="btn" id="resetBank">Reset bankroll</button></div>';
+  stage.innerHTML = out;
+  if (G.over) {
+    keyMap = function (k) { if (k === 'Enter' || k === ' ') { deal(); return true; } };
+    $('#again').onclick = deal;
+    $('#rc').onclick = function () { var dl = G.shoe.cards.length / 52; alert('Hi-Lo running count: ' + (G.shoe.rc > 0 ? '+' : '') + G.shoe.rc + '\nDecks left: ' + dl.toFixed(1) + '\nTrue count: ' + (G.shoe.rc / dl).toFixed(1)); };
+    $('#resetBank').onclick = function () { G.bank = 100; Kit.store.set('bj.bank', 100); renderTable(); };
+  } else bindActs(act);
+}
+function act(a) {
+  var h = G.hands[G.cur], cf = correctFor(h);
+  G.decisions++;
+  if (a !== cf.a) { G.errors++; stats.add('wrong'); G.msg = 'Chart says <b>' + BJ.NAMES[cf.c] + '</b> for ' + esc(sitLabel(cf.s)) + ' v ' + upName(cf.s.u) + ' (you chose ' + a + ').'; G.msgOk = false; }
+  else { stats.add('right'); G.msg = ''; }
+  if (a === 'hit') { h.cards.push(draw()); if (BJ.total(h.cards).t >= 21) h.done = true; }
+  else if (a === 'stand') h.done = true;
+  else if (a === 'double') { h.bet = 2; h.cards.push(draw()); h.done = true; }
+  else if (a === 'surrender') { h.surrender = true; h.done = true; }
+  else if (a === 'split') {
+    var c2 = h.cards.pop(), ace = h.cards[0].r === 'A';
+    var h2 = { cards: [c2, draw()], bet: 1, split: true, splitAce: ace };
+    h.cards.push(draw()); h.split = true; h.splitAce = ace;
+    G.hands.splice(G.cur + 1, 0, h2);
+    if (ace) { h.done = true; h2.done = true; }
+  }
+  while (G.cur < G.hands.length && G.hands[G.cur].done) G.cur++;
+  if (G.cur >= G.hands.length) return settle(false);
+  renderTable();
+}
+function settle(natural) {
+  var r = rules(), net = 0;
+  var live = G.hands.some(function (h) { return !h.surrender && BJ.total(h.cards).t <= 21; });
+  var pNat = G.hands.length === 1 && G.hands[0].cards.length === 2 && BJ.total(G.hands[0].cards).t === 21 && !G.hands[0].split;
+  var dNat = BJ.total(G.dealer).t === 21 && G.dealer.length === 2;
+  if (!natural && live && !dNat) {
+    while (true) {
+      var dt = BJ.total(G.dealer);
+      if (dt.t < 17 || (dt.t === 17 && dt.soft && r.h17)) G.dealer.push(draw()); else break;
+    }
+  }
+  var d = BJ.total(G.dealer).t;
+  G.hands.forEach(function (h) {
+    var p = BJ.total(h.cards).t;
+    if (h.surrender) { net -= 0.5; h.result = 'surrendered (−½)'; return; }
+    if (pNat && !dNat) { net += 1.5; h.result = 'blackjack! (+1½)'; return; }
+    if (dNat) { if (pNat) { h.result = 'push'; } else { net -= h.bet; h.result = 'dealer blackjack (−' + h.bet + ')'; } return; }
+    if (p > 21) { net -= h.bet; h.result = 'bust (−' + h.bet + ')'; return; }
+    if (d > 21 || p > d) { net += h.bet; h.result = 'win (+' + h.bet + ')'; return; }
+    if (p < d) { net -= h.bet; h.result = 'lose (−' + h.bet + ')'; return; }
+    h.result = 'push';
+  });
+  G.bank += net; Kit.store.set('bj.bank', G.bank);
+  G.over = true;
+  if (!G.msg) { G.msg = (net > 0 ? 'You won ' + net : net < 0 ? 'You lost ' + (-net) : 'Push') + (net ? ' unit' + (Math.abs(net) === 1 ? '' : 's') : '') + '.' + (G.reshuffled ? ' New shoe.' : ''); G.msgOk = net >= 0; }
+  else G.msg += ' Result: ' + (net > 0 ? '+' : '') + net + '.';
+  renderTable();
+}
+
+/* ---------- wiring ---------- */
+document.addEventListener('keydown', function (e) {
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (keyMap && keyMap(e.key)) { e.preventDefault(); return; }
+  if (nextFn && (e.key.length === 1 || e.key === 'Enter') && !(e.target && e.target.tagName === 'BUTTON' && e.key === 'Enter')) { e.preventDefault(); var f = nextFn; nextFn = null; f(); }
+});
+function changed() {
+  clearTimeout(timer); keyMap = null; nextFn = null;
+  var s = {}; OPTS.forEach(function (id) { s[id] = $('#' + id).value; }); Kit.store.set('bj.settings', s);
+  var d = $('#drill').value;
+  document.querySelectorAll('.cnt').forEach(function (e) { e.classList.toggle('hide', !/values|count/.test(d)); });
+  document.querySelectorAll('.flashopt').forEach(function (e) { e.classList.toggle('hide', d !== 'count'); });
+  document.querySelectorAll('.idxopt').forEach(function (e) { e.classList.toggle('hide', d !== 'index'); });
+  document.querySelectorAll('.playopt').forEach(function (e) { e.classList.toggle('hide', d !== 'play'); });
+  stats.reset();
+  ({ chart: chart, strategy: strategy, values: values, count: count, true: trueCount, index: indexPlays, play: play })[d]();
+}
+changed();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>States &amp; Provinces — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=1">
+<script src="../assets/kit.js?v=1"></script>
+</head>
+<body data-title="States & Provinces">
+<main></main>
+<script src="data.js?v=1"></script>
+<script src="../assets/pairs.js?v=1"></script>
+<script>
+Kit.pairs({
+  key: 'states',
+  lead: 'Capitals of the states, provinces and territories of the United States, Canada, Germany, Australia and India. Pick one country at a time or mix them all.',
+  aName: 'State', bName: 'Capital', groupName: 'Country',
+  askB: 'What is the capital of', askA: 'This is the capital of which state or province?',
+  groups: Object.keys(REGIONS),
+  items: STATES
+});
+</script>
+</body>
+</html>

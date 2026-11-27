@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Poker Trainer — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=1">
+<link rel="stylesheet" href="../assets/cards.css?v=1">
+<script src="../assets/kit.js?v=1"></script>
+<style>
+.grid13{display:grid;grid-template-columns:repeat(13,1fr);gap:1px;max-width:560px;margin:0 auto;font-size:11px}
+.grid13 div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:2px;background:var(--line);color:var(--mut)}
+.grid13 .in{background:var(--ok);color:#fff;font-weight:600}
+.grid13 .hl{outline:2px solid var(--fg);outline-offset:-2px}
+.board{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;align-items:flex-end}
+.pot{text-align:center;font-size:18px;margin:10px 0}
+.pot b{font-size:24px}
+@media (max-width:520px){.grid13{font-size:8px}}
+</style>
+</head>
+<body data-title="Poker Trainer">
+<main>
+<p class="lead">No-limit Texas hold'em basics in six short drills: what beats what, which hands to play from each seat, how to count outs, and when a call is worth it. No money involved.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Drill<select id="drill">
+    <option value="ranks">1 · Hand ranks</option>
+    <option value="wins">2 · Who wins?</option>
+    <option value="start">3 · Starting hands</option>
+    <option value="outs">4 · Count your outs</option>
+    <option value="odds">5 · The odds</option>
+    <option value="call">6 · Call or fold?</option>
+  </select></label>
+  <label class="seatopt">Seat<select id="seat"><option value="">All</option><option>UTG</option><option>HJ</option><option>CO</option><option>BTN</option><option>SB</option></select></label>
+  <label class="seatopt">Show chart<select id="showchart"><option value="1">After each answer</option><option value="0">Never</option></select></label>
+</div>
+<div class="stage" id="stage"></div>
+<div class="how"><h2>How it works</h2><ul>
+<li><b>Hand ranks</b>: name the poker hand. Rare hands like straight flushes show up as often as pairs, so you learn them all.</li>
+<li><b>Who wins?</b>: two players, five board cards. Each player uses their best five of seven cards.</li>
+<li><b>Starting hands</b>: raise or fold when everyone before you folded, six players at the table. The chart is a simple beginner chart, a bit tighter than solver charts. Later seats can play more hands because fewer players act after you.</li>
+<li><b>Outs</b> are the unseen cards that would put you ahead on the next card. Here you see the opponent's cards too, so the count is exact.</li>
+<li><b>The odds</b>: the chance to hit with one card to come is outs ÷ unseen cards. Quick rule: outs × 2 for one card, outs × 4 with two cards to come (a bit high above 8 outs).</li>
+<li><b>Call or fold?</b>: call when your chance to win is at least what the call costs compared to the final pot: call ÷ (pot + bet + call).</li>
+</ul></div>
+</main>
+<script src="../assets/cards.js?v=1"></script>
+<script src="poker.js?v=1"></script>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+var stats = new Kit.Stats($('#stats')), stage = $('#stage');
+var saved = Kit.store.get('poker.settings', {});
+['drill', 'seat', 'showchart'].forEach(function (id) { if (saved[id] != null) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var R = PK.R, keyMap = null, nextFn = null;
+function deal(n, used) { return Kit.shuffle(PK.without(PK.deck(), used || [])).slice(0, n); }
+function txt(cs) { return cs.map(function (c) { return esc(Cards.text(c)); }).join(' '); }
+
+function choiceDrill(promptHTML, options, right, explain, next) {
+  stage.innerHTML = promptHTML + '<div class="choices" style="margin-top:14px">' + options.map(function (o, i) {
+    return '<button type="button" data-i="' + i + '"><kbd>' + (i < 9 ? i + 1 : String.fromCharCode(48)) + '</kbd><span>' + o + '</span></button>';
+  }).join('') + '</div><div class="fbwrap"></div>';
+  function pick(i) {
+    keyMap = null;
+    var ok = options[i] === right;
+    stats.add(ok ? 'right' : 'wrong');
+    stage.querySelectorAll('.choices button').forEach(function (b) {
+      var o = options[+b.getAttribute('data-i')]; b.disabled = true;
+      if (o === right) b.classList.add('right'); else if (+b.getAttribute('data-i') === i) b.classList.add('wrong');
+    });
+    stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correct. ' : 'Answer: <b>' + right + '</b>. ') + (explain ? '<span class="more">' + (typeof explain === 'function' ? explain(ok) : explain) + '</span>' : '') + '</div>';
+    waitNext(next);
+  }
+  stage.querySelectorAll('.choices button').forEach(function (b) { b.onclick = function () { pick(+b.getAttribute('data-i')); }; });
+  keyMap = function (k) { var i = k === '0' ? 9 : +k - 1; if (i >= 0 && i < options.length) { pick(i); return true; } return false; };
+}
+function waitNext(fn) {
+  nextFn = fn;
+  var row = Kit.el('div', { class: 'row' }), b = Kit.el('button', { class: 'btn primary', type: 'button', text: 'Next ⏎' });
+  b.onclick = function () { nextFn = null; fn(); }; row.appendChild(b);
+  stage.querySelector('.fbwrap').appendChild(row); b.focus();
+}
+
+/* ---------- 1. hand ranks ---------- */
+function makeHand(cat) {
+  var suits = 'shdc', s = Kit.pick(suits.split(''));
+  function ranksStraight(high) { var r = []; for (var i = 0; i < 5; i++) r.push(R[(high - i + 13) % 13]); return r; } /* high=3 gives 5432A */
+  var h;
+  for (var tries = 0; tries < 5000; tries++) {
+    if (cat === 9) h = ranksStraight(12).map(function (r) { return { r: r, s: s }; });
+    else if (cat === 8) h = ranksStraight(3 + Math.floor(Math.random() * 8)).map(function (r) { return { r: r, s: s }; });
+    else if (cat === 7) { var q = Kit.pick(R.split('')); h = 'shdc'.split('').map(function (x) { return { r: q, s: x }; }).concat(deal(1, 'shdc'.split('').map(function (x) { return { r: q, s: x }; }))); }
+    else if (cat === 6) { var rs = Kit.sample(R.split(''), 2), s3 = Kit.sample(suits.split(''), 3), s2 = Kit.sample(suits.split(''), 2); h = s3.map(function (x) { return { r: rs[0], s: x }; }).concat(s2.map(function (x) { return { r: rs[1], s: x }; })); }
+    else if (cat === 5) h = Kit.sample(R.split(''), 5).map(function (r) { return { r: r, s: s }; });
+    else if (cat === 4) h = ranksStraight(3 + Math.floor(Math.random() * 10)).map(function (r) { return { r: r, s: Kit.pick(suits.split('')) }; });
+    else h = deal(5);
+    if (PK.eval5(h).cat === cat) return Kit.shuffle(h);
+  }
+  return h;
+}
+function ranks() {
+  var cat = Math.floor(Math.random() * 10), h = makeHand(cat);
+  choiceDrill('<p class="prompt"><small>What is this hand?</small></p>' + Cards.row(h, 'big'),
+    PK.CATS.slice(), PK.CATS[cat], 'From best to worst: ' + PK.CATS.slice().reverse().join(' › ') + '.', ranks);
+}
+
+/* ---------- 2. who wins ---------- */
+function wins() {
+  var cs = deal(9), a = cs.slice(0, 2), b = cs.slice(2, 4), board = cs.slice(4);
+  var ea = PK.best(a.concat(board)), eb = PK.best(b.concat(board));
+  var right = ea.score > eb.score ? 'Player A' : eb.score > ea.score ? 'Player B' : 'Split pot';
+  choiceDrill('<div class="board"><div><div class="hand-label">Player A</div>' + Cards.row(a) + '</div><div><div class="hand-label">Player B</div>' + Cards.row(b) + '</div></div>' +
+    '<div class="hand-label">Board</div>' + Cards.row(board),
+    ['Player A', 'Player B', 'Split pot'], right,
+    'A: ' + PK.CATS[ea.cat] + ' (' + txt(ea.cards) + ') · B: ' + PK.CATS[eb.cat] + ' (' + txt(eb.cards) + ')', wins);
+}
+
+/* ---------- 3. starting hands ---------- */
+var SEATS = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
+function grid(seat, hl) {
+  var h = '<div class="grid13">';
+  for (var i = 12; i >= 0; i--) for (var j = 12; j >= 0; j--) {
+    var c = i === j ? R[i] + R[j] : i > j ? R[i] + R[j] + 's' : R[j] + R[i] + 'o';
+    h += '<div class="' + (PK.RANGES[seat][c] ? 'in' : '') + (c === hl ? ' hl' : '') + '">' + c + '</div>';
+  }
+  return h + '</div><p class="mastery">' + seat + ' opens ' + Math.round(countCombos(seat) / 1326 * 100) + '% of hands. Suited hands above the diagonal, offsuit below.</p>';
+}
+function countCombos(seat) { return Object.keys(PK.RANGES[seat]).reduce(function (a, c) { return a + (c.length === 2 ? 6 : c[2] === 's' ? 4 : 12); }, 0); }
+var sboxes = new Kit.Boxes('poker.start');
+function start() {
+  var seat = $('#seat').value || Kit.pick(SEATS);
+  /* bias toward borderline hands: half the time pick a hand near the range edge */
+  var hand, code;
+  for (var t = 0; t < 30; t++) {
+    hand = deal(2); code = PK.code(hand[0], hand[1]);
+    var inSome = SEATS.some(function (s) { return PK.RANGES[s][code]; });
+    if (inSome || Math.random() < 0.25) break;
+  }
+  var raise = !!PK.RANGES[seat][code];
+  var names = { UTG: 'Under the gun (first to act)', HJ: 'Hijack', CO: 'Cutoff', BTN: 'Button (dealer)', SB: 'Small blind' };
+  choiceDrill('<p class="prompt"><small>Six players. Everyone before you folded. You are in the</small>' + esc(names[seat]) + '</p>' + Cards.row(hand, 'big') + '<p class="mastery">' + code + '</p>',
+    ['Raise', 'Fold'], raise ? 'Raise' : 'Fold',
+    function () { sboxes.mark(seat + code, true); return $('#showchart').value === '1' ? grid(seat, code) : ''; }, start);
+}
+
+/* ---------- 4/5/6. outs ---------- */
+function scenario(street) { /* hero behind on flop (3) or turn (4); returns outs list */
+  for (var t = 0; t < 400; t++) {
+    var cs = deal(4 + street), hero = cs.slice(0, 2), vil = cs.slice(2, 4), board = cs.slice(4);
+    var hs = PK.best(hero.concat(board)).score, vs = PK.best(vil.concat(board)).score;
+    if (hs >= vs) continue;
+    var rest = PK.without(PK.deck(), cs), outs = [];
+    rest.forEach(function (c) {
+      var b2 = board.concat([c]);
+      if (PK.best(hero.concat(b2)).score > PK.best(vil.concat(b2)).score) outs.push(c);
+    });
+    if (outs.length >= 2 && outs.length <= 21) return { hero: hero, vil: vil, board: board, outs: outs, unseen: rest.length };
+  }
+}
+function table(sc) {
+  return '<div class="board"><div><div class="hand-label">You</div>' + Cards.row(sc.hero) + '</div><div><div class="hand-label">Opponent</div>' + Cards.row(sc.vil) + '</div></div>' +
+    '<div class="hand-label">Board</div>' + Cards.row(sc.board);
+}
+function outsDrill() {
+  var sc = scenario(Math.random() < 0.5 ? 3 : 4);
+  var vs = PK.best(sc.vil.concat(sc.board));
+  stage.innerHTML = table(sc) + '<p class="prompt" style="margin-top:12px"><small>You are behind (they have ' + PK.CATS[vs.cat].toLowerCase() + '). How many cards put you ahead on the next card?</small></p>' +
+    '<form class="answer" autocomplete="off"><input id="o" inputmode="numeric" placeholder="Number of outs"><button class="btn primary">Check</button></form><div class="fbwrap"></div>';
+  var inp = $('#o'); if (!('ontouchstart' in window)) inp.focus();
+  stage.querySelector('form').onsubmit = function (e) {
+    e.preventDefault(); if (inp.readOnly) return;
+    var ok = parseInt(inp.value, 10) === sc.outs.length; inp.readOnly = true;
+    stats.add(ok ? 'right' : 'wrong');
+    stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correct: ' : 'You have ') + '<b>' + sc.outs.length + ' outs</b>.<span class="more">' + txt(sc.outs) + '</span></div>';
+    waitNext(outsDrill);
+  };
+}
+function pct(x) { return Math.round(x * 1000) / 10 + '%'; }
+function odds() {
+  var outs = 2 + Math.floor(Math.random() * 14), two = Math.random() < 0.5;
+  var exact = two ? 1 - PK.comb(47 - outs, 2) / PK.comb(47, 2) : outs / 46;
+  var right = pct(exact), opts = [right];
+  var cands = [outs / 47, outs * (two ? 4 : 2) / 100 + 0.06, exact * 0.6, exact * 1.45, exact + 0.1, exact - 0.08, 1 - Math.pow(1 - outs / 47, two ? 3 : 2)];
+  cands.forEach(function (c) { c = Math.max(0.01, Math.min(0.95, c)); var p = pct(c); if (opts.length < 4 && opts.every(function (o) { return Math.abs(parseFloat(o) - parseFloat(p)) > 3; })) opts.push(p); });
+  choiceDrill('<p class="prompt"><small>You have</small><span class="big">' + outs + ' outs</span><small>' + (two ? 'on the flop, with the turn and river to come' : 'on the turn, with only the river to come') + '. Chance to hit?</small></p>',
+    Kit.shuffle(opts), right,
+    (two ? 'Exact: 1 − C(' + (47 - outs) + ',2) ÷ C(47,2). Rule of 4: ' + outs + ' × 4 ≈ ' + Math.min(100, outs * 4) + '%.' : 'Exact: ' + outs + ' ÷ 46 unseen cards. Rule of 2: ' + outs + ' × 2 ≈ ' + outs * 2 + '%.'), odds);
+}
+function call() {
+  var sc, eq, need, pot, bet;
+  for (var t = 0; t < 50; t++) {
+    sc = scenario(4);
+    eq = sc.outs.length / sc.unseen;
+    pot = Kit.pick([20, 30, 40, 50, 60, 80, 100, 120, 150, 200]);
+    bet = Math.round(pot * Kit.pick([0.25, 0.33, 0.5, 0.66, 0.75, 1, 1.5]) / 5) * 5 || 5;
+    need = bet / (pot + 2 * bet);
+    if (Math.abs(eq - need) > 0.025) break;
+  }
+  var right = eq >= need ? 'Call' : 'Fold';
+  stage.innerHTML = '';
+  choiceDrill(table(sc) + '<div class="pot">Pot <b>' + pot + '</b> · opponent bets <b>' + bet + '</b></div><p class="prompt" style="margin:0"><small>One card to come. You see their cards, so outs are exact. Call or fold?</small></p>',
+    ['Call', 'Fold'], right,
+    'You win with ' + sc.outs.length + ' of ' + sc.unseen + ' cards = <b>' + pct(eq) + '</b>. The call costs ' + bet + ' to win a pot of ' + (pot + 2 * bet) + ', so you need <b>' + pct(need) + '</b>. ' + (eq >= need ? 'Your chance is higher: call.' : 'Your chance is lower: fold.') + ' Outs: ' + txt(sc.outs), call);
+}
+
+document.addEventListener('keydown', function (e) {
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (keyMap && keyMap(e.key)) { e.preventDefault(); return; }
+  if (nextFn && e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); var f = nextFn; nextFn = null; f(); }
+});
+function changed() {
+  keyMap = null; nextFn = null;
+  Kit.store.set('poker.settings', { drill: $('#drill').value, seat: $('#seat').value, showchart: $('#showchart').value });
+  document.querySelectorAll('.seatopt').forEach(function (e) { e.classList.toggle('hide', $('#drill').value !== 'start'); });
+  stats.reset();
+  ({ ranks: ranks, wins: wins, start: start, outs: outsDrill, odds: odds, call: call })[$('#drill').value]();
+}
+changed();
+})();
+</script>
+</body>
+</html>

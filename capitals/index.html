@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>World Capitals — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=1">
+<script src="../assets/kit.js?v=1"></script>
+</head>
+<body data-title="World Capitals">
+<main></main>
+<script src="data.js?v=1"></script>
+<script src="../assets/pairs.js?v=1"></script>
+<script>
+Kit.pairs({
+  key: 'capitals',
+  lead: 'The capital of every country: 193 UN members plus Vatican City and Palestine. Where a country has more than one capital, any of them counts.',
+  aName: 'Country', bName: 'Capital', groupName: 'Region',
+  askB: 'What is the capital of', askA: 'Which country has this capital?',
+  groups: ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'],
+  items: COUNTRIES.map(function (c) { return { a: c.country, b: c.capital, group: c.region, alt: c.alt, note: c.note }; })
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Writing Systems — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=1">
+<script src="../assets/kit.js?v=1"></script>
+<style>
+.glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.glyphs button{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 4px;text-align:center;cursor:pointer}
+.glyphs button:hover{background:var(--hover)}
+.glyphs b{display:block;font-size:30px;font-weight:400;line-height:1.3}
+.glyphs span{font-size:13px;color:var(--mut)}
+.glyphs small{display:block;font-size:11px;color:var(--mut)}
+.glyphs .m{border-color:var(--ok)}
+.choices span{font-size:18px}
+.script-word{font-size:40px;text-align:center}
+</style>
+</head>
+<body data-title="Writing Systems">
+<main>
+<p class="lead">Read the world's writing systems letter by letter: what each letter sounds like, then whole words.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button><button data-v="words">Words</button></div></label>
+  <label>Script<select id="script"></select></label>
+  <label class="q-only">Question<select id="dir"><option value="sound">Letter → sound</option><option value="glyph">Sound → letter</option></select></label>
+  <label class="q-only">Answer by<select id="how"><option value="choice">Choosing</option><option value="type">Typing</option></select></label>
+  <label class="t-only">Questions<select id="count"><option>10</option><option>25</option><option value="0">All</option></select></label>
+  <button class="btn" id="speak" type="button" title="Use your device's voice to hear sounds">🔈 Voice: off</button>
+</div>
+<div class="stage" id="stage"></div>
+<div class="how"><h2>How it works</h2><ul>
+<li>Sounds are written in simple Latin letters (the usual romanization). Where a letter has no sound of its own, the note says what it does.</li>
+<li><b>Learn</b> uses spaced repetition, so letters you miss come back sooner. <b>Words</b> asks you to read real words, place names mostly, letter by letter.</li>
+<li><b>Voice</b> reads the letter aloud using your device's own voices, if it has one for that language (most phones and Windows/macOS have many).</li>
+<li>Arabic and Hebrew are written right to left. Arabic letters change shape with position in a word; the stand-alone form is shown.</li>
+</ul></div>
+</main>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+/* glyph | sound | name/note */
+var S = {
+greek: { name: 'Greek', lang: 'el-GR', dir: 'ltr', letters: 'Α α|a|alpha\nΒ β|v|beta\nΓ γ|g|gamma\nΔ δ|d|delta (as in "this")\nΕ ε|e|epsilon\nΖ ζ|z|zeta\nΗ η|i|eta\nΘ θ|th|theta (as in "thin")\nΙ ι|i|iota\nΚ κ|k|kappa\nΛ λ|l|lambda\nΜ μ|m|mu\nΝ ν|n|nu\nΞ ξ|x|xi (ks)\nΟ ο|o|omicron\nΠ π|p|pi\nΡ ρ|r|rho\nΣ σ|s|sigma (ς at the end of a word)\nΤ τ|t|tau\nΥ υ|y|upsilon (sounds like i)\nΦ φ|f|phi\nΧ χ|ch|chi (as in "loch")\nΨ ψ|ps|psi\nΩ ω|o|omega',
+  words: 'Αθήνα|Athina|Athens\nΕλλάδα|Ellada|Greece\nΚρήτη|Kriti|Crete\nκαφές|kafes|coffee\nνερό|nero|water\nΣπάρτη|Sparti|Sparta\nΡόδος|Rodos|Rhodes\nμουσική|mousiki|music' },
+cyrillic: { name: 'Cyrillic (Russian)', lang: 'ru-RU', dir: 'ltr', letters: 'А а|a|\nБ б|b|\nВ в|v|\nГ г|g|\nД д|d|\nЕ е|ye|\nЁ ё|yo|\nЖ ж|zh|as in "measure"\nЗ з|z|\nИ и|i|\nЙ й|y|short i, as in "boy"\nК к|k|\nЛ л|l|\nМ м|m|\nН н|n|\nО о|o|\nП п|p|\nР р|r|rolled r\nС с|s|\nТ т|t|\nУ у|u|\nФ ф|f|\nХ х|kh|as in "loch"\nЦ ц|ts|\nЧ ч|ch|\nШ ш|sh|\nЩ щ|shch|a long soft sh\nЪ ъ|(hard sign)|no sound: keeps the letter before it hard\nЫ ы|y|a deep i, no English equivalent\nЬ ь|(soft sign)|no sound: softens the letter before it\nЭ э|e|as in "met"\nЮ ю|yu|\nЯ я|ya|',
+  words: 'Москва|Moskva|Moscow\nРоссия|Rossiya|Russia\nспасибо|spasibo|thank you\nметро|metro|metro\nНовосибирск|Novosibirsk|Novosibirsk\nчай|chay|tea\nресторан|restoran|restaurant\nборщ|borshch|borscht\nСибирь|Sibir|Siberia\nшкола|shkola|school' },
+hebrew: { name: 'Hebrew', lang: 'he-IL', dir: 'rtl', letters: 'א|(silent)|alef: carries a vowel\nב|b / v|bet (v without the dot)\nג|g|gimel\nד|d|dalet\nה|h|he\nו|v|vav (also o or u)\nז|z|zayin\nח|ch|chet (as in "loch")\nט|t|tet\nי|y|yod (also i)\nכ|k / kh|kaf (ך at the end)\nל|l|lamed\nמ|m|mem (ם at the end)\nנ|n|nun (ן at the end)\nס|s|samekh\nע|(silent)|ayin: carries a vowel\nפ|p / f|pe (ף at the end)\nצ|ts|tsadi (ץ at the end)\nק|k|qof\nר|r|resh\nש|sh / s|shin\nת|t|tav',
+  words: 'שלום|shalom|hello, peace\nתודה|toda|thank you\nירושלים|Yerushalayim|Jerusalem\nתל אביב|Tel Aviv|Tel Aviv\nחיפה|Haifa|Haifa\nמים|mayim|water\nספר|sefer|book' },
+arabic: { name: 'Arabic', lang: 'ar', dir: 'rtl', letters: 'ا|a / aa|alif\nب|b|ba\nت|t|ta\nث|th|tha (as in "thin")\nج|j|jim\nح|ḥ|ha (strong, from the throat)\nخ|kh|kha (as in "loch")\nد|d|dal\nذ|dh|dhal (as in "this")\nر|r|ra\nز|z|zay\nس|s|sin\nش|sh|shin\nص|ṣ|sad (deep s)\nض|ḍ|dad (deep d)\nط|ṭ|ta (deep t)\nظ|ẓ|za (deep dh)\nع|ʿ|ayn: a throat sound\nغ|gh|ghayn (like a French r)\nف|f|fa\nق|q|qaf (k far back)\nك|k|kaf\nل|l|lam\nم|m|mim\nن|n|nun\nه|h|ha\nو|w / uu|waw\nي|y / ii|ya',
+  words: 'مصر|Misr|Egypt\nدبي|Dubai|Dubai\nبغداد|Baghdad|Baghdad\nقطر|Qatar|Qatar\nسلام|salam|peace\nكتاب|kitab|book\nعمان|Amman|Amman (or Oman)' },
+hiragana: { name: 'Japanese hiragana', lang: 'ja-JP', dir: 'ltr', letters: 'あ|a\nい|i\nう|u\nえ|e\nお|o\nか|ka\nき|ki\nく|ku\nけ|ke\nこ|ko\nさ|sa\nし|shi\nす|su\nせ|se\nそ|so\nた|ta\nち|chi\nつ|tsu\nて|te\nと|to\nな|na\nに|ni\nぬ|nu\nね|ne\nの|no\nは|ha|also "wa" as a particle\nひ|hi\nふ|fu\nへ|he\nほ|ho\nま|ma\nみ|mi\nむ|mu\nめ|me\nも|mo\nや|ya\nゆ|yu\nよ|yo\nら|ra\nり|ri\nる|ru\nれ|re\nろ|ro\nわ|wa\nを|wo|said "o"; only used as a particle\nん|n',
+  words: 'すし|sushi|sushi\nさくら|sakura|cherry blossom\nありがとう|arigatou|thank you\nねこ|neko|cat\nいぬ|inu|dog\nやま|yama|mountain\nともだち|tomodachi|friend\nひらがな|hiragana|hiragana' },
+katakana: { name: 'Japanese katakana', lang: 'ja-JP', dir: 'ltr', letters: 'ア|a\nイ|i\nウ|u\nエ|e\nオ|o\nカ|ka\nキ|ki\nク|ku\nケ|ke\nコ|ko\nサ|sa\nシ|shi\nス|su\nセ|se\nソ|so\nタ|ta\nチ|chi\nツ|tsu\nテ|te\nト|to\nナ|na\nニ|ni\nヌ|nu\nネ|ne\nノ|no\nハ|ha\nヒ|hi\nフ|fu\nヘ|he\nホ|ho\nマ|ma\nミ|mi\nム|mu\nメ|me\nモ|mo\nヤ|ya\nユ|yu\nヨ|yo\nラ|ra\nリ|ri\nル|ru\nレ|re\nロ|ro\nワ|wa\nヲ|wo|said "o"; rare\nン|n',
+  words: 'カメラ|kamera|camera\nアメリカ|amerika|America\nタクシー|takushii|taxi (ー makes the vowel long)\nコーヒー|koohii|coffee\nホテル|hoteru|hotel\nテニス|tenisu|tennis\nパン|pan|bread\nゲーム|geemu|game' },
+hangul: { name: 'Korean hangul', lang: 'ko-KR', dir: 'ltr', letters: 'ㄱ|g / k|giyeok\nㄴ|n|nieun\nㄷ|d / t|digeut\nㄹ|r / l|rieul\nㅁ|m|mieum\nㅂ|b / p|bieup\nㅅ|s|siot\nㅇ|ng|ieung: silent at the start of a syllable\nㅈ|j|jieut\nㅊ|ch|chieut\nㅋ|k|kieuk\nㅌ|t|tieut\nㅍ|p|pieup\nㅎ|h|hieut\nㅏ|a|\nㅑ|ya|\nㅓ|eo|like the o in "son"\nㅕ|yeo|\nㅗ|o|\nㅛ|yo|\nㅜ|u|\nㅠ|yu|\nㅡ|eu|\nㅣ|i|',
+  words: '서울|Seoul|Seoul\n한국|Hanguk|Korea\n김치|kimchi|kimchi\n부산|Busan|Busan\n안녕|annyeong|hi\n사랑|sarang|love\n한글|Hangeul|hangul' },
+georgian: { name: 'Georgian', lang: 'ka-GE', dir: 'ltr', letters: 'ა|a|ani\nბ|b|bani\nგ|g|gani\nდ|d|doni\nე|e|eni\nვ|v|vini\nზ|z|zeni\nთ|t|tani\nი|i|ini\nკ|k\'|k\'ani (sharp k)\nლ|l|lasi\nმ|m|mani\nნ|n|nari\nო|o|oni\nპ|p\'|p\'ari (sharp p)\nჟ|zh|zhani\nრ|r|rae\nს|s|sani\nტ|t\'|t\'ari (sharp t)\nუ|u|uni\nფ|p|pari\nქ|k|kani\nღ|gh|ghani\nყ|q\'|q\'ari (deep sharp k)\nშ|sh|shini\nჩ|ch|chini\nც|ts|tsani\nძ|dz|dzili\nწ|ts\'|ts\'ili (sharp ts)\nჭ|ch\'|ch\'ari (sharp ch)\nხ|kh|khani\nჯ|j|jani\nჰ|h|hae',
+  words: 'თბილისი|Tbilisi|Tbilisi\nსაქართველო|Sakartvelo|Georgia\nბათუმი|Batumi|Batumi\nღვინო|ghvino|wine\nგამარჯობა|gamarjoba|hello' }
+};
+Object.keys(S).forEach(function (k) {
+  var sc = S[k];
+  sc.items = sc.letters.split('\n').map(function (l, i) { var p = l.split('|'); return { id: k + i, g: p[0], s: p[1], note: p[2] || '' }; });
+  sc.wordItems = sc.words.split('\n').map(function (l, i) { var p = l.split('|'); return { id: k + 'w' + i, g: p[0], s: p[1], note: p[2] || '' }; });
+});
+var sel = $('#script');
+sel.innerHTML = Object.keys(S).map(function (k) { return '<option value="' + k + '">' + esc(S[k].name) + '</option>'; }).join('');
+var saved = Kit.store.get('writing.settings', {});
+['script', 'dir', 'how', 'count'].forEach(function (id) { if (saved[id]) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed); if (saved.mode) mode.set(saved.mode);
+var stats = new Kit.Stats($('#stats')), stage = $('#stage');
+var voiceOn = Kit.store.get('writing.voice', false);
+function paintVoice() { $('#speak').textContent = voiceOn ? '🔊 Voice: on' : '🔈 Voice: off'; }
+$('#speak').onclick = function () { voiceOn = !voiceOn; Kit.store.set('writing.voice', voiceOn); paintVoice(); };
+paintVoice();
+function say(text) {
+  if (!voiceOn || !window.speechSynthesis) return;
+  var sc = S[sel.value], u = new SpeechSynthesisUtterance(text.length <= 3 ? text.split(' ').pop() : text);
+  u.lang = sc.lang; u.rate = 0.8;
+  var v = speechSynthesis.getVoices().filter(function (x) { return x.lang && x.lang.toLowerCase().indexOf(sc.lang.slice(0, 2)) === 0; })[0];
+  if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+var glyphStyle = function () { return S[sel.value].dir === 'rtl' ? ' dir="rtl"' : ''; };
+
+var quiz = new Kit.Quiz({
+  stage: stage, stats: stats, key: 'writing',
+  pool: function () { return mode.value === 'words' ? S[sel.value].wordItems : S[sel.value].items; },
+  id: function (it) { return it.id + (mode.value === 'words' ? '' : $('#dir').value); },
+  mode: function () { return mode.value === 'test' ? 'test' : 'learn'; },
+  count: function () { return +$('#count').value; },
+  ask: function (it, pool) {
+    var sc = S[sel.value];
+    if (mode.value === 'words') {
+      return { type: 'type', prompt: '<small>Read this word</small><span class="script-word"' + glyphStyle() + '>' + esc(it.g) + '</span>', label: esc(it.g), answer: esc(it.s), plain: it.s,
+        accept: [it.s.replace(/ii/g, 'i').replace(/oo/g, 'o').replace(/ou/g, 'o')], explain: esc(it.note) + ' — ' + it.g.split('').map(function (ch) {
+          var m = sc.items.filter(function (x) { return x.g.indexOf(ch) >= 0; })[0]; return m ? esc(ch) + '=' + esc(m.s) : '';
+        }).filter(Boolean).join(' '), after: function () { say(it.g); } };
+    }
+    var toSound = $('#dir').value === 'sound', how = $('#how').value;
+    var q = {
+      type: toSound ? how : 'choice',
+      prompt: toSound ? '<small>What sound does this letter make?</small><span class="big"' + glyphStyle() + '>' + esc(it.g) + '</span>' : '<small>Which letter makes this sound?</small><span class="big" style="font-size:44px">' + esc(it.s) + '</span>',
+      label: esc(toSound ? it.g : it.s),
+      answer: esc(toSound ? it.s : it.g),
+      plain: toSound ? it.s : it.g,
+      accept: toSound ? it.s.split(/\s*\/\s*/) : [],
+      explain: it.note ? esc(it.note) : '',
+      after: toSound ? function () {} : null
+    };
+    if (q.type === 'choice') {
+      var others = pool.filter(function (x) { return x.s !== it.s; });
+      q.choices = Kit.options(q.answer, others.map(function (x) { return esc(toSound ? x.s : x.g); }), 4);
+    }
+    return q;
+  },
+  onShowAnswer: function (it) { say(it.g); }
+});
+
+function explore() {
+  stats.reset();
+  var sc = S[sel.value];
+  stage.innerHTML = '<p style="margin-top:0">' + esc(sc.name) + ': ' + sc.items.length + ' letters. ' + (voiceOn ? 'Tap to hear.' : 'Turn on Voice to hear them.') + '</p><div class="glyphs"' + glyphStyle() + '>' + sc.items.map(function (it) {
+    var m = quiz.boxes.get(it.id + 'sound') >= 3;
+    return '<button type="button" class="' + (m ? 'm' : '') + '" data-g="' + esc(it.g) + '"><b>' + esc(it.g) + '</b><span>' + esc(it.s) + '</span>' + (it.note ? '<small>' + esc(it.note) + '</small>' : '') + '</button>';
+  }).join('') + '</div><h3 style="font-size:15px">Words</h3><ul class="misslist">' + sc.wordItems.map(function (w) {
+    return '<li><span' + glyphStyle() + ' style="font-size:22px">' + esc(w.g) + '</span><span>' + esc(w.s) + '<br><small>' + esc(w.note) + '</small></span></li>';
+  }).join('') + '</ul>';
+  stage.querySelectorAll('.glyphs button').forEach(function (b) { b.onclick = function () { say(b.getAttribute('data-g')); }; });
+}
+function changed() {
+  var s = { mode: mode.value }; ['script', 'dir', 'how', 'count'].forEach(function (id) { s[id] = $('#' + id).value; });
+  Kit.store.set('writing.settings', s);
+  document.querySelectorAll('.q-only').forEach(function (e) { e.classList.toggle('hide', !/learn|test/.test(mode.value)); });
+  document.querySelectorAll('.t-only').forEach(function (e) { e.classList.toggle('hide', mode.value !== 'test'); });
+  if (mode.value === 'explore') explore(); else quiz.start();
+}
+if (window.speechSynthesis) speechSynthesis.getVoices();
+changed();
+})();
+</script>
+</body>
+</html>
