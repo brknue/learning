@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Sign Language — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=86e453ea">
+<script src="../assets/kit.js?v=39bc54db"></script>
+<style>
+.hand{width:150px;height:150px;object-fit:contain;background:#fff;border-radius:12px;border:1px solid var(--line);display:block;margin:0 auto}
+.hands{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.hands figure{margin:0;text-align:center}
+.hands img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line)}
+.hands figcaption{font-weight:700;font-size:15px}
+.abc{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.abc figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;background:var(--bg)}
+.abc img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px}
+.abc b{font-size:20px}
+.choices.hc{grid-template-columns:repeat(4,1fr)}
+.choices.hc button{justify-content:center;padding:6px}
+.choices.hc img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:8px}
+</style>
+</head>
+<body data-title="Sign Language">
+<main>
+<p class="lead">The American Sign Language (ASL) manual alphabet. Learn each handshape, then read words spelled letter by letter, the way names and new words are signed.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Alphabet</button><button data-v="letter" aria-pressed="true">Which letter?</button><button data-v="pick">Find the hand</button><button data-v="read">Read the word</button><button data-v="spell">Spell it</button></div></label>
+  <label class="o-quiz">Session<select id="qmode"><option value="learn">Learn (endless)</option><option value="test">Test</option></select></label>
+  <label class="o-count">Questions<select id="count"><option>10</option><option value="0">All</option></select></label>
+</div>
+<div class="stage" id="stage"></div>
+<div class="how"><h2>How it works</h2><ul>
+<li>Each picture shows the hand as the person signing sees it, from the front. Most letters are a still handshape; <b>J</b> and <b>Z</b> are drawn in the air (J with the little finger, Z with the index finger).</li>
+<li><b>Which letter?</b>: name the handshape. <b>Find the hand</b>: pick the handshape for a letter. <b>Read the word</b>: a short word is spelled out; type it. <b>Spell it</b>: type any word or your name and see it in ASL.</li>
+<li>Look-alikes to watch: A, S and T (where the thumb goes), M and N (how many fingers over the thumb), K and V, G and H.</li>
+<li>Fingerspelling is only part of ASL; most words have their own signs with movement, which still pictures cannot show.</li>
+</ul>
+<p class="credits" id="credit"></p></div>
+</main>
+<script src="data.js?v=63c3cc94"></script>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc, BASE = window.LEARNING_MEDIA || '';
+var L = SIGNS.letters, BY = {}; L.forEach(function (x) { BY[x.l] = x; });
+var LOOK = { A: 'ST', S: 'AT', T: 'AS', M: 'NS', N: 'MT', K: 'VP', V: 'KU', U: 'VR', G: 'HQ', H: 'GU', P: 'KQ', Q: 'GP', E: 'OS', O: 'CE', C: 'O', I: 'JY', J: 'I', Z: 'D', D: 'Z', R: 'U', W: 'V', F: 'B', B: 'F', X: 'D', Y: 'I', L: 'G' };
+var WORDS = 'CAT DOG SUN HAT BOX FUN JAM ZIP YES MOM DAD BUS CUP RED BIG MAP PEN KEY WAX FOX LOVE HELP NAME BOOK WAVE JUMP QUIZ HAND SIGN DEAF HOME FISH MILK BLUE GIRL BABY TREE MOON STAR WORK'.split(' ');
+$('#credit').innerHTML = 'Hand pictures: ' + SIGNS.credit;
+var stats = new Kit.Stats($('#stats')), stage = $('#stage');
+var mode = Kit.seg($('#mode'), changed);
+['qmode', 'count'].forEach(function (id) { $('#' + id).addEventListener('change', changed); });
+function img(l, cls) { return '<img class="' + (cls || '') + '" src="' + BASE + BY[l].img + '" alt="ASL handshape">'; }
+var quiz = new Kit.Quiz({
+  stage: stage, stats: stats, key: 'signs',
+  pool: function () { return mode.value === 'read' ? WORDS : L.map(function (x) { return x.l; }); },
+  id: function (x) { return mode.value + x; },
+  mode: function () { return $('#qmode').value; }, count: function () { return +$('#count').value; },
+  ask: function (x) {
+    var m = mode.value;
+    if (m === 'read') return { type: 'type', prompt: '<small>Read the fingerspelled word</small><div class="hands">' + x.split('').map(function (c) { return '<figure>' + img(c) + '</figure>'; }).join('') + '</div>', label: x, answer: x, strict: true,
+      explain: '<div class="hands">' + x.split('').map(function (c) { return '<figure>' + img(c) + '<figcaption>' + c + '</figcaption></figure>'; }).join('') + '</div>' };
+    var near = (LOOK[x] || '').split('').filter(function (c) { return BY[c]; });
+    var opts = Kit.uniq(near.concat(Kit.shuffle(L.map(function (y) { return y.l; }).filter(function (y) { return y !== x; })))).slice(0, 6);
+    if (m === 'pick') {
+      var ch = Kit.shuffle([x].concat(Kit.shuffle(opts).slice(0, 3)));
+      return { type: 'choice', prompt: '<small>Which hand spells the letter</small><span class="big">' + x + '</span>', label: x, answer: img(x), choices: ch.map(function (c) { return img(c); }), explain: x === 'J' || x === 'Z' ? 'Remember: ' + x + ' is traced in the air.' : '',
+        after: function (s) { s.querySelector('.choices').classList.add('hc'); } };
+    }
+    return { type: 'choice', prompt: '<small>Which letter is this?</small>' + img(x, 'hand'), label: x, answer: x, choices: Kit.options(x, opts, 4), explain: near.length ? 'Often confused with ' + near.join(', ') + '.' : '' };
+  }
+});
+function alphabet() {
+  stats.reset();
+  stage.innerHTML = '<div class="abc">' + L.map(function (x) { return '<figure>' + img(x.l) + '<b>' + x.l + '</b></figure>'; }).join('') + '</div>';
+}
+function spell() {
+  stats.reset();
+  stage.innerHTML = '<form class="answer" autocomplete="off" style="max-width:520px"><input id="w" maxlength="24" placeholder="Type a word or your name" value="HELLO"><button class="btn primary">Spell</button></form><div id="out"></div>';
+  function show() { var w = $('#w').value.toUpperCase().replace(/[^A-Z ]/g, ''); $('#out').innerHTML = '<div class="hands">' + w.split('').map(function (c) { return c === ' ' ? '<figure style="width:30px"></figure>' : '<figure>' + img(c) + '<figcaption>' + c + '</figcaption></figure>'; }).join('') + '</div>'; }
+  stage.querySelector('form').onsubmit = function (e) { e.preventDefault(); show(); };
+  $('#w').addEventListener('input', show); show();
+}
+function changed() {
+  var m = mode.value;
+  document.querySelector('.o-quiz').classList.toggle('hide', m === 'explore' || m === 'spell');
+  document.querySelector('.o-count').classList.toggle('hide', m === 'explore' || m === 'spell' || $('#qmode').value !== 'test');
+  if (m === 'explore') alphabet(); else if (m === 'spell') spell(); else quiz.start();
+}
+changed();
+})();
+</script>
+</body>
+</html>

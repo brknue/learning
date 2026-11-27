@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Accent Trainer — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=86e453ea">
+<script src="../assets/kit.js?v=39bc54db"></script>
+<style>.play{font-size:44px;width:96px;height:96px;border-radius:50%;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:block;margin:6px auto}
+.acc{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}.acc h3{margin:0 0 4px;font-size:16px}.acc p{margin:4px 0;font-size:14px;color:var(--mut)}</style>
+</head>
+<body data-title="Accent Trainer">
+<main>
+<p class="lead">Train your ear to tell English accents apart: American, British, Australian, Indian, Irish, South African and more. Each answer tells you which sounds give the accent away.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button></div></label>
+  <label>Sentences<select id="set"><option value="all">Mixed</option><option value="r">R sounds (car, water)</option><option value="a">A sounds (bath, dance)</option><option value="t">T sounds (butter, city)</option></select></label>
+  <label class="t-only">Questions<select id="count"><option>10</option><option value="0">All</option></select></label>
+</div>
+<div class="stage" id="stage"></div>
+<p class="mastery" id="note"></p>
+<div class="how"><h2>How it works</h2><ul>
+<li>The voices are the English voices built into your phone, tablet or computer. Most devices have several (iPhone and iPad have Australian, British, Indian, Irish, South African and American English; Windows and Android vary). Only accents your device can play are asked.</li>
+<li>These are synthetic voices, so they are a clean, "newsreader" version of each accent. Real speakers vary much more, but the key sounds are the same.</li>
+<li>Listen for three things: whether the R after a vowel is pronounced (car, water), whether "bath" rhymes with "math" or "father", and whether the T in "butter" turns into a soft D.</li>
+</ul></div>
+</main>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+var ACC = [
+  { id: 'en-US', name: 'American (US)', tips: 'Pronounces every R (car, water). T between vowels becomes a quick D: "budder", "wadder". "Bath" has the same vowel as "cat".' },
+  { id: 'en-GB', name: 'British (Southern England)', tips: 'Drops the R after vowels: "cah", "wah-tuh". Long A in "bath", "dance", "can\'t". Crisp T in "butter".' },
+  { id: 'en-AU', name: 'Australian', tips: 'No R after vowels, like British, but the vowels glide: "day" sounds close to "die", and sentences often rise at the end.' },
+  { id: 'en-NZ', name: 'New Zealand', tips: 'Like Australian but the short I is pushed back: "fish and chips" can sound like "fush and chups".' },
+  { id: 'en-IE', name: 'Irish', tips: 'Keeps the R (like American), soft T, and "th" often sounds like T or D: "tree" for "three".' },
+  { id: 'en-IN', name: 'Indian', tips: 'T and D made with the tongue curled back, little reduction of vowels, and a syllable-timed rhythm where each syllable gets similar weight.' },
+  { id: 'en-ZA', name: 'South African', tips: 'No R after vowels; the vowel in "kit" is very short and central; "yes" can sound like "yis".' },
+  { id: 'en-CA', name: 'Canadian', tips: 'Mostly like American, but the vowel in "about" and "house" starts higher (often heard as "aboot").' },
+  { id: 'en-GB-scotland', name: 'Scottish', tips: 'Rolled or tapped R, short vowels, and "loch" with a throaty ch.' }
+];
+var SENT = [
+  ['r', 'Park the car near the water, then start the barbecue after four.'],
+  ['r', 'Her brother heard a bird on the far shore of the harbour.'],
+  ['a', 'I can\'t take a bath before the dance class in the afternoon.'],
+  ['a', 'Ask the staff for a glass of water and a banana.'],
+  ['t', 'A little bit of butter makes the city\'s potatoes better.'],
+  ['t', 'Put the kettle on, it\'s twenty to eight on Saturday.'],
+  ['all', 'Can you schedule a route to the garage on the new data plan?'],
+  ['all', 'Thirty-three thousand people went to the theatre on Thursday.'],
+  ['all', 'I thought the tomato soup was a bit too hot, to be honest.']
+];
+var stats = new Kit.Stats($('#stats')), stage = $('#stage');
+var mode = Kit.seg($('#mode'), changed);
+['set', 'count'].forEach(function (id) { $('#' + id).addEventListener('change', changed); });
+var voices = [];
+function voiceFor(a) {
+  var vs = voices.filter(function (v) { return /^en/i.test(v.lang); });
+  if (a.id === 'en-GB-scotland') return vs.filter(function (v) { return /scot/i.test(v.name + v.lang); })[0] || null;
+  var l = a.id.toLowerCase();
+  var exact = vs.filter(function (v) { return v.lang.toLowerCase().replace('_', '-') === l && !/scot/i.test(v.name + v.lang); });
+  exact.sort(function (x, y) { return (/premium|enhanced|natural|neural|online/i.test(y.name) ? 1 : 0) - (/premium|enhanced|natural|neural|online/i.test(x.name) ? 1 : 0); });
+  return exact[0] || null;
+}
+function available() { return ACC.filter(voiceFor); }
+function speak(a, text) {
+  if (!window.speechSynthesis) return;
+  var u = new SpeechSynthesisUtterance(text), v = voiceFor(a);
+  if (v) { u.voice = v; u.lang = v.lang; } u.rate = 0.92;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function sentences() { var s = $('#set').value; return SENT.filter(function (x) { return s === 'all' || x[0] === s || x[0] === 'all'; }).map(function (x) { return x[1]; }); }
+var quiz = new Kit.Quiz({
+  stage: stage, stats: stats, key: 'accents',
+  pool: available, id: function (a) { return a.id; },
+  mode: function () { return mode.value; }, count: function () { return +$('#count').value; },
+  ask: function (a, p) {
+    var text = Kit.pick(sentences());
+    return { type: 'choice', prompt: '<small>Which accent is this?</small><button class="play" type="button" aria-label="Play">🔊</button><small>Tap to hear it again</small>', label: esc(text), answer: esc(a.name),
+      choices: Kit.options(esc(a.name), p.map(function (x) { return esc(x.name); }), Math.min(4, p.length)),
+      explain: '“' + esc(text) + '”<br><b>Listen for:</b> ' + esc(a.tips) + ' <button class="btn" type="button" data-again style="min-height:32px;padding:2px 10px">Hear it again</button>',
+      after: function (s) { var b = s.querySelector('.play'); b.onclick = function () { speak(a, text); }; setTimeout(function () { speak(a, text); }, 150); quiz._last = [a, text]; } };
+  },
+  onShowAnswer: function (a, res, s) { var b = s.querySelector('[data-again]'); if (b) b.onclick = function () { speak(quiz._last[0], quiz._last[1]); }; }
+});
+function explore() {
+  stats.reset();
+  var av = available();
+  stage.innerHTML = ACC.map(function (a) {
+    var ok = !!voiceFor(a);
+    return '<div class="acc"><h3>' + esc(a.name) + (ok ? '' : ' <small style="color:var(--mut);font-weight:400">· no voice on this device</small>') + '</h3><p>' + esc(a.tips) + '</p>' +
+      (ok ? '<div class="row" style="justify-content:flex-start">' + sentences().slice(0, 3).map(function (t, i) { return '<button class="btn" type="button" data-a="' + a.id + '" data-t="' + i + '">▶ ' + esc(t.split(' ').slice(0, 4).join(' ')) + '…</button>'; }).join('') + '</div>' : '') + '</div>';
+  }).join('');
+  stage.querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { var a = ACC.filter(function (x) { return x.id === b.getAttribute('data-a'); })[0]; speak(a, sentences()[+b.getAttribute('data-t')]); }; });
+}
+function changed() {
+  document.querySelectorAll('.t-only').forEach(function (e) { e.classList.toggle('hide', mode.value !== 'test'); });
+  var av = available();
+  $('#note').textContent = !window.speechSynthesis ? 'This browser cannot speak, so the accents cannot be played here.' : 'Your device can play ' + av.length + ' of the ' + ACC.length + ' accents' + (av.length ? ': ' + av.map(function (a) { return a.name; }).join(', ') + '.' : '.');
+  if (mode.value === 'explore') return explore();
+  if (av.length < 2) { stats.reset(); stage.innerHTML = '<p>Your device needs at least two English voices for a quiz. On iPhone and iPad: Settings › Accessibility › Spoken Content › Voices › English to download more. On Windows: Settings › Time & language › Speech › Add voices. On Android: Settings › Text-to-speech › Install voice data.</p>'; return; }
+  quiz.start();
+}
+function load() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+load();
+if (window.speechSynthesis) speechSynthesis.addEventListener('voiceschanged', function () { var n = voices.length; load(); if (voices.length !== n) changed(); });
+changed();
+})();
+</script>
+</body>
+</html>

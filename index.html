@@ -1,72 +1,189 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Learning — 31 small tools to learn by practising: anatomy, geography, nature, languages, skills and games. Open, download or read each one.">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="Learning — small tools to learn things by practising: capitals, languages, Morse code, teeth, blackjack, poker, chess.">
-<title>Learning</title>
+<meta name="theme-color" content="#ffffff" id="themeColor">
+<title>Learning — CRB</title>
+<script>
+(function () { var t = null; try { t = localStorage.getItem('plain.theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t); })();
+</script>
 <style>
-  :root { --bg: #fff; --fg: #111; --muted: #666; --line: #e5e5e5; --hover: #f5f5f5; --accent: #111; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #0d0d0d; --fg: #eee; --muted: #999; --line: #262626; --hover: #181818; --accent: #eee; }
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg);
-         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width: 720px; margin: 0 auto; padding: 56px 20px; }
-  header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
-  h1 { font-size: 28px; margin: 0; font-weight: 600; }
-  .head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .navbtn { height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; display: inline-flex; align-items: center; color: var(--fg); text-decoration: none; font-size: 14px; font-weight: 600; }
-  .navbtn:hover { background: var(--hover); }
-  .lead { color: var(--muted); margin: 0 0 28px; }
-  ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
-  li a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 16px 8px;
-         border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
-  li a:hover { background: var(--hover); }
-  .title { font-weight: 500; }
-  .sub { color: var(--muted); font-size: 14px; }
-  .tag { color: var(--muted); font-size: 13px; white-space: nowrap; }
-  .empty { color: var(--muted); padding: 16px 8px; }
-  footer { margin-top: 40px; color: var(--muted); font-size: 13px; }
-  footer a { color: inherit; }
+:root{--bg:#fff;--fg:#111;--mut:#666;--line:#e5e5e5;--hover:#f6f6f6;--btn:#111;--btnfg:#fff}
+[data-theme=dark]{--bg:#000;--fg:#eee;--mut:#9a9a9a;--line:#2a2a2a;--hover:#111;--btn:#eee;--btnfg:#000}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;flex-wrap:wrap}
+.logo{font-weight:800;font-size:20px;letter-spacing:.02em;text-decoration:none}
+.right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.iconbtn{height:40px;width:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;display:inline-grid;place-items:center}
+.navbtn{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 12px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600}
+@media (hover:hover){.navbtn:hover,.iconbtn:hover{background:var(--hover)}}
+.search{width:100%;height:46px;border:1px solid var(--line);border-radius:8px;padding:0 14px;background:var(--bg);margin:8px 0 12px;-webkit-appearance:none;appearance:none;font-size:16px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mut);font-size:14px;margin-bottom:8px;flex-wrap:wrap}
+.views,.tags{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:100%;overflow-x:auto}
+.views button,.tags button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--mut);min-height:36px;white-space:nowrap}
+.views button[aria-pressed=true],.tags button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+#items{list-style:none;margin:0;padding:0}
+.item{border-top:1px solid var(--line)}
+.item:last-child{border-bottom:1px solid var(--line)}
+.item button{display:block;width:100%;text-align:start;background:none;border:0;padding:14px 4px;cursor:pointer;border-radius:0}
+@media (hover:hover){.item button:hover{background:var(--hover)}}
+.name{font-weight:650;display:block}
+.desc{color:var(--mut);display:block;font-size:15px;margin-top:2px}
+.meta{color:var(--mut);display:block;font-size:12px;margin-top:4px;letter-spacing:.02em}
+.grid #items{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.grid .item{border:1px solid var(--line);border-radius:10px}
+.grid .item button{padding:16px;height:100%;border-radius:10px}
+.empty{color:var(--mut);padding:24px 0}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+.dlg{padding:20px;overflow:auto}
+.dhead{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.dhead h2{margin:0;font-size:22px}
+.dlg p{margin:8px 0}
+.actions{display:grid;gap:8px;margin:16px 0 8px}
+.actions a,.actions button{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-decoration:none;cursor:pointer;padding:8px 12px;text-align:center}
+.actions .primary{background:var(--btn);color:var(--btnfg);border-color:var(--btn);font-weight:650}
+.note{color:var(--mut);font-size:14px}
+footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;z-index:9}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:480px){.navbtn{padding:0 10px}}
 </style>
 </head>
 <body>
-<main>
+<div class="wrap">
   <header>
-    <h1>Learning</h1>
-    <div class="head-right">
+    <a class="logo" href="./">Learning</a>
+    <div class="right">
       <a class="navbtn" href="/Claude/">Projects</a>
       <a class="navbtn" href="/research/">Research</a>
+      <button class="iconbtn" id="theme" type="button" aria-label="Dark mode"></button>
     </div>
   </header>
-  <p class="lead">Small tools to learn things by practising. Each one has a learn mode that brings back what you miss, and a test mode.</p>
-  <ul id="list"><li class="empty">Loading…</li></ul>
-  <footer>Works on phone and desktop. Progress is saved only in your browser. Source: <a href="https://github.com/brknue/learning" id="repo">GitHub</a></footer>
-</main>
+  <main>
+    <h1 class="vh">Learning</h1>
+    <label class="vh" for="q">Search tools</label>
+    <input class="search" id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search tools">
+    <div class="bar">
+      <span class="tags" id="tags" role="group" aria-label="Topic"></span>
+      <span class="views" role="group" aria-label="View"><button type="button" id="vList" aria-pressed="true">List</button><button type="button" id="vGrid" aria-pressed="false">Grid</button></span>
+    </div>
+    <p class="note" id="count" aria-live="polite" style="margin:4px 0 8px"></p>
+    <ul id="items"></ul>
+    <p class="empty" id="empty" hidden>No tool matches your search.</p>
+  </main>
+  <footer>
+    <span>Learning</span>
+    <span>Made by CRB with Claude. Every tool keeps your progress only in your own browser.</span>
+    <a href="https://github.com/brknue/learning" rel="noopener">GitHub</a>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="dName">
+  <div class="dlg">
+    <div class="dhead"><h2 id="dName"></h2><button class="iconbtn" id="dClose" type="button" aria-label="Close">✕</button></div>
+    <p id="dDesc"></p>
+    <p class="note" id="dMeta"></p>
+    <div class="actions" id="dActions"></div>
+    <p class="note" id="dNotes"></p>
+  </div>
+</dialog>
+<noscript><p style="padding:16px">This list needs JavaScript. All tools are also on <a href="https://github.com/brknue/learning">GitHub</a>.</p></noscript>
+<script src="tools.js?v=366fc34d"></script>
+<script src="assets/zip.js?v=f158dcaa"></script>
 <script>
-  const list = document.getElementById('list');
-  fetch('tools.json')
-    .then(r => r.json())
-    .then(tools => {
-      list.innerHTML = '';
-      for (const t of tools) {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = t.path;
-        const left = document.createElement('div');
-        const ti = document.createElement('div'); ti.className = 'title'; ti.textContent = t.title;
-        const s = document.createElement('div'); s.className = 'sub'; s.textContent = t.topic;
-        left.append(ti, s);
-        const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = t.tag;
-        a.append(left, tag);
-        li.append(a);
-        list.append(li);
-      }
-    })
-    .catch(() => { list.innerHTML = '<li class="empty">Could not load tools.json</li>'; });
+(function () {
+  'use strict';
+  var REPO = 'https://github.com/brknue/learning/tree/main/';
+  var T = window.LEARNING_TOOLS || [], $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var store = { get: function (k) { try { return localStorage.getItem('learning.home.' + k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem('learning.home.' + k, v); } catch (e) {} } };
+  function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  /* theme (shared with Projects) */
+  function theme() { return document.documentElement.getAttribute('data-theme'); }
+  function paintTheme() { var d = theme() === 'dark'; $('theme').textContent = d ? '☀' : '☾'; $('theme').setAttribute('aria-label', d ? 'Light mode' : 'Dark mode'); $('themeColor').setAttribute('content', d ? '#000000' : '#ffffff'); }
+  $('theme').onclick = function () { var n = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); try { localStorage.setItem('plain.theme', n); } catch (e) {} paintTheme(); };
+  paintTheme();
+  /* topic filter */
+  var tags = ['All'].concat(T.map(function (t) { return t.tag; }).filter(function (t, i, a) { return a.indexOf(t) === i; }));
+  var tag = store.get('tag') || 'All'; if (tags.indexOf(tag) < 0) tag = 'All';
+  $('tags').innerHTML = tags.map(function (g) { return '<button type="button" data-g="' + esc(g) + '" aria-pressed="' + (g === tag) + '">' + esc(g) + '</button>'; }).join('');
+  $('tags').onclick = function (e) { var b = e.target.closest('[data-g]'); if (!b) return; tag = b.getAttribute('data-g'); store.set('tag', tag); $('tags').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render(); };
+  /* view */
+  var view = store.get('view') === 'grid' ? 'grid' : 'list';
+  function applyView() { document.body.classList.toggle('grid', view === 'grid'); $('vList').setAttribute('aria-pressed', String(view === 'list')); $('vGrid').setAttribute('aria-pressed', String(view === 'grid')); }
+  $('vList').onclick = function () { view = 'list'; store.set('view', view); applyView(); };
+  $('vGrid').onclick = function () { view = 'grid'; store.set('view', view); applyView(); };
+  /* list */
+  function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function render() {
+    var words = norm($('q').value).split(/\s+/).filter(Boolean);
+    var list = T.filter(function (t) { var h = norm(t.title + ' ' + t.desc + ' ' + t.tag + ' ' + t.id); return (tag === 'All' || t.tag === tag) && words.every(function (w) { return h.indexOf(w) >= 0; }); });
+    $('items').innerHTML = list.map(function (t) { return '<li class="item"><button type="button" data-id="' + esc(t.id) + '"><span class="name">' + esc(t.title) + '</span><span class="desc">' + esc(t.desc) + '</span><span class="meta">' + esc(t.tag) + '</span></button></li>'; }).join('');
+    $('empty').hidden = list.length > 0;
+    $('count').textContent = list.length === 1 ? '1 tool' : list.length + ' tools';
+  }
+  $('q').addEventListener('input', render);
+  $('q').addEventListener('keydown', function (e) { if (e.key === 'Escape') { this.value = ''; render(); } });
+  /* dialog */
+  var current = null;
+  function fill(t) {
+    $('dName').textContent = t.title; $('dDesc').textContent = t.desc; $('dMeta').textContent = t.tag;
+    var a = [];
+    a.push('<a class="primary" href="' + esc(t.id) + '/" target="_blank" rel="noopener">Open ↗</a>');
+    a.push('<button type="button" id="zipBtn">Download ZIP · ' + size(t.bytes) + '</button>');
+    a.push('<a href="dl/' + esc(t.id) + '.html" download="' + esc(t.id) + '.html">Download HTML · ' + size(t.single) + '</a>');
+    a.push('<a href="' + REPO + esc(t.id) + '" target="_blank" rel="noopener">GitHub ↗</a>');
+    a.push('<button type="button" id="shareBtn">Share</button>');
+    $('dActions').innerHTML = a.join('');
+    $('dNotes').textContent = 'Open runs it on its own page. Download HTML is one file you can open on any phone, tablet or computer, even offline' +
+      (t.media ? ' (its photos and sounds load from the web; the ZIP has everything for offline use).' : '.') + ' Progress is saved in your browser.';
+    $('zipBtn').onclick = function () { zip(t, this); };
+    $('shareBtn').onclick = function () { share(t); };
+  }
+  function openDlg(id, push) {
+    var t = T.filter(function (x) { return x.id === id; })[0]; if (!t) return;
+    current = t; fill(t);
+    if (push && location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+    var d = $('dlg'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
+  }
+  function closeDlg() { var d = $('dlg'); if (d.open) { if (d.close) d.close(); else d.removeAttribute('open'); } }
+  $('dlg').addEventListener('close', function () { var id = current && current.id; current = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); var b = id && document.querySelector('[data-id="' + id + '"]'); if (b) b.focus(); });
+  $('dlg').addEventListener('click', function (e) { if (e.target === this) closeDlg(); });
+  $('dClose').onclick = closeDlg;
+  $('items').addEventListener('click', function (e) { var b = e.target.closest('button[data-id]'); if (b) openDlg(b.getAttribute('data-id'), true); });
+  window.addEventListener('popstate', function () { var id = location.hash.slice(1); if (id) openDlg(id, false); else closeDlg(); });
+  function toast(m) { var el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = m; document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2200); }
+  function share(t) {
+    var url = location.origin + location.pathname.replace(/index\.html$/, '') + t.id + '/';
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { navigator.share({ title: t.title, url: url }).catch(function () {}); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied'); }, function () { prompt('', url); });
+  }
+  function zip(t, btn) {
+    if (btn.disabled) return; var label = btn.textContent; btn.disabled = true; btn.textContent = 'Packing…';
+    Promise.all(t.files.map(function (p) { return fetch(p, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(p); return r.arrayBuffer(); }).then(function (b) { return { name: 'learning/' + p, data: new Uint8Array(b) }; }); }))
+      .then(function (files) {
+        files.push({ name: 'learning/README.txt', data: new TextEncoder().encode(t.title + '\n\nOpen ' + t.id + '/index.html in your browser.\nFrom https://brknue.github.io/learning/\n') });
+        var blob = window.PlainZip.make(files), a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = t.id + '.zip'; document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+      }).catch(function () { toast('Could not pack the ZIP. Try again.'); })
+      .then(function () { btn.disabled = false; btn.textContent = label; });
+  }
+  applyView(); render();
+  if (location.hash.length > 1) openDlg(decodeURIComponent(location.hash.slice(1)), false);
+})();
 </script>
 </body>
 </html>

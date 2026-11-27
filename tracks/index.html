@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Animal Tracks — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=86e453ea">
+<script src="../assets/kit.js?v=39bc54db"></script>
+<style>
+.trk{display:block;margin:0 auto;background:#efe6d4;border-radius:12px;max-width:100%}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+.gal figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);text-align:center}
+.gal figcaption{font-size:13px}.gal figcaption b{display:block;font-size:15px}
+.ruler{font-size:12px;color:var(--mut);text-align:center}
+</style>
+</head>
+<body data-title="Animal Tracks">
+<main>
+<p class="lead">Identify mammals from their footprints: count the toes, look for claw marks, check the shape of the heel pad and the size.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="animal" aria-pressed="true">Which animal?</button><button data-v="family">Which family?</button></div></label>
+  <label>Region<select id="region"><option value="">Europe and North America</option><option value="eu">Europe</option><option value="na">North America</option></select></label>
+  <label class="o-quiz">Session<select id="qmode"><option value="learn">Learn (endless)</option><option value="test">Test</option></select></label>
+  <label class="o-count">Questions<select id="count"><option>10</option><option value="0">All</option></select></label>
+</div>
+<div class="stage" id="stage"></div>
+<div class="how"><h2>How it works</h2><ul>
+<li><b>Dog family</b> (dog, fox, wolf, coyote): 4 toes, claw marks, an X-shaped gap between toes and heel, oval overall.</li>
+<li><b>Cat family</b> (cat, lynx, cougar, bobcat): 4 round toes, usually <i>no</i> claw marks (claws are pulled in), a heel pad with three lobes at the back, round overall.</li>
+<li><b>Hoofed animals</b> leave two halves (deer, boar, moose) or a single U shape (horse). Boar and moose often show two extra dots behind (dewclaws).</li>
+<li><b>Bears, badgers and raccoons</b> walk on 5 toes; bears and badgers show long claws, raccoons leave a print like a small hand.</li>
+<li>The size under each print is the typical length of one front foot print. Tracks are drawn simplified for this site.</li>
+</ul></div>
+</main>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+/* name | family | region | length cm | shape params */
+var A = [
+  { n: 'Red fox', f: 'Dog family', r: 'eu na', cm: '5–6', s: { toes: 4, claws: 1, heel: 'chevron', w: 0.72, toe: 0.9, info: 'Small, narrow oval. Toe pads small; a bar-shaped ridge across the heel pad. Walks in a neat straight line.' } },
+  { n: 'Domestic dog', f: 'Dog family', r: 'eu na', cm: '4–10', s: { toes: 4, claws: 1, heel: 'tri', w: 0.9, toe: 1.1, info: 'Like a fox but rounder, with bigger toe pads and blunter claw marks. Track wanders.' } },
+  { n: 'Grey wolf', f: 'Dog family', r: 'eu na', cm: '10–13', s: { toes: 4, claws: 1, heel: 'tri', w: 0.82, toe: 1.05, big: 1, info: 'A very large dog-like print, longer than wide, with strong claw marks.' } },
+  { n: 'Coyote', f: 'Dog family', r: 'na', cm: '6–7', s: { toes: 4, claws: 1, heel: 'tri', w: 0.75, toe: 0.95, info: 'Between a fox and a wolf in size; neat oval with the two front toes close together.' } },
+  { n: 'Domestic cat', f: 'Cat family', r: 'eu na', cm: '3–4', s: { toes: 4, claws: 0, heel: 'cat', w: 1.0, toe: 0.9, info: 'Small and round, no claw marks, heel pad with three lobes. One toe sits a little ahead of the others (the "leading toe").' } },
+  { n: 'Eurasian lynx', f: 'Cat family', r: 'eu', cm: '7–9', s: { toes: 4, claws: 0, heel: 'cat', w: 1.05, toe: 0.85, big: 1, info: 'A big round cat print; furry feet can blur the pads in snow.' } },
+  { n: 'Bobcat', f: 'Cat family', r: 'na', cm: '4–6', s: { toes: 4, claws: 0, heel: 'cat', w: 1.0, toe: 0.85, info: 'Larger than a house cat, round, no claws, heel pad notched at the front.' } },
+  { n: 'Cougar', f: 'Cat family', r: 'na', cm: '8–10', s: { toes: 4, claws: 0, heel: 'cat', w: 1.1, toe: 0.95, big: 1, info: 'Very large, round, no claw marks; the heel pad is big compared with the toes.' } },
+  { n: 'Red deer', f: 'Hoofed animals', r: 'eu', cm: '7–9', s: { hoof: 'cloven', w: 0.7, info: 'Two pointed teardrop halves (the cloven hoof). No dewclaws unless running or in mud.' } },
+  { n: 'White-tailed deer', f: 'Hoofed animals', r: 'na', cm: '5–8', s: { hoof: 'cloven', w: 0.62, info: 'Heart-shaped split hoof with pointed tips.' } },
+  { n: 'Moose', f: 'Hoofed animals', r: 'eu na', cm: '13–15', s: { hoof: 'cloven', w: 0.75, dew: 1, big: 1, info: 'A huge cloven hoof; dewclaws often show behind it.' } },
+  { n: 'Wild boar', f: 'Hoofed animals', r: 'eu', cm: '5–7', s: { hoof: 'cloven', w: 0.9, dew: 1, round: 1, info: 'Rounder toes than deer, and two dewclaws behind that are set wide, outside the line of the hoof.' } },
+  { n: 'Horse', f: 'Hoofed animals', r: 'eu na', cm: '12–15', s: { hoof: 'single', w: 1, info: 'One round hoof with a V-shaped frog in the middle; often a horseshoe outline.' } },
+  { n: 'Brown bear', f: 'Bears and others', r: 'eu na', cm: '15–20', s: { toes: 5, claws: 2, heel: 'bear', w: 1.15, toe: 0.95, big: 1, info: 'Five toes in an arc above a broad pad, long claw marks well ahead of the toes.' } },
+  { n: 'European badger', f: 'Bears and others', r: 'eu', cm: '5–6', s: { toes: 5, claws: 2, heel: 'bear', w: 1.15, toe: 0.8, info: 'Like a tiny bear print: five toes in a row above a wide pad, with long digging claws.' } },
+  { n: 'Raccoon', f: 'Bears and others', r: 'na', cm: '6–8', s: { toes: 5, claws: 1, heel: 'hand', w: 1.0, toe: 0.7, info: 'Looks like a small human hand: five long, spread fingers.' } },
+  { n: 'Eurasian otter', f: 'Weasel family', r: 'eu', cm: '6–7', s: { toes: 5, claws: 1, heel: 'otter', w: 1.05, toe: 0.85, web: 1, info: 'Five toes round a lobed pad; in soft mud the webbing between toes shows.' } },
+  { n: 'European hedgehog', f: 'Small mammals', r: 'eu', cm: '2–3', s: { toes: 5, claws: 1, heel: 'hand', w: 1.0, toe: 0.55, small: 1, info: 'Tiny, five thin spread toes with claws; often a busy line of prints.' } },
+  { n: 'Red squirrel', f: 'Small mammals', r: 'eu', cm: '3–4', s: { toes: 4, claws: 1, heel: 'squirrel', w: 0.9, toe: 0.6, small: 1, info: 'Front foot with four long toes, hind with five. Prints come in groups of four, ending at a tree.' } },
+  { n: 'European rabbit', f: 'Small mammals', r: 'eu na', cm: '3–4', s: { rabbit: 1, info: 'Hops: two long hind feet land side by side ahead of the two small front feet, making a Y shape.' } }
+];
+var FAM = ['Dog family', 'Cat family', 'Hoofed animals', 'Bears and others', 'Weasel family', 'Small mammals'];
+function ell(cx, cy, rx, ry, rot, fill) { return '<ellipse cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1) + '" transform="rotate(' + (rot || 0) + ' ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ')" fill="' + (fill || '#5a4a3a') + '"/>'; }
+function track(a, size) {
+  var s = a.s, W = size || 220, H = W, c = W / 2, k = W / 220, h = '';
+  var ink = '#5a4630';
+  if (s.rabbit) {
+    h += ell(c - 32 * k, 70 * k, 13 * k, 34 * k, -6, ink) + ell(c + 32 * k, 70 * k, 13 * k, 34 * k, 6, ink);
+    h += ell(c - 6 * k, 150 * k, 10 * k, 13 * k, 0, ink) + ell(c + 4 * k, 190 * k, 10 * k, 13 * k, 0, ink);
+  } else if (s.hoof === 'cloven') {
+    var w = 26 * k * s.w * (s.big ? 1.15 : 1), tip = s.round ? 0.7 : 1;
+    [-1, 1].forEach(function (d) {
+      var inner = c + d * 4 * k, outer = c + d * (w * 1.9 + 6 * k);
+      h += '<path d="M' + inner + ' ' + (195 * k) + ' Q ' + outer + ' ' + (198 * k) + ' ' + outer + ' ' + (130 * k) + ' Q ' + (c + d * w * (s.round ? 1.7 : 1.2)) + ' ' + ((s.round ? 55 : 42) * k) + ' ' + (c + d * 5 * k) + ' ' + ((s.round ? 48 : 30) * k) + ' Z" fill="' + ink + '"/>';
+      if (s.dew) h += ell(c + d * (w * 1.9 + (s.round ? 22 : 4) * k), 214 * k, 7 * k, 5 * k, 0, ink);
+    });
+  } else if (s.hoof === 'single') {
+    h += '<path d="M' + (c - 70 * k) + ' ' + (110 * k) + ' A ' + (70 * k) + ' ' + (75 * k) + ' 0 1 1 ' + (c + 70 * k) + ' ' + (110 * k) + ' L ' + (c + 56 * k) + ' ' + (200 * k) + ' L ' + (c + 34 * k) + ' ' + (200 * k) + ' L ' + (c + 40 * k) + ' ' + (110 * k) + ' A ' + (40 * k) + ' ' + (48 * k) + ' 0 1 0 ' + (c - 40 * k) + ' ' + (110 * k) + ' L ' + (c - 34 * k) + ' ' + (200 * k) + ' L ' + (c - 56 * k) + ' ' + (200 * k) + ' Z" fill="' + ink + '"/>';
+    h += '<path d="M' + c + ' ' + (95 * k) + ' L ' + (c - 22 * k) + ' ' + (185 * k) + ' L ' + (c + 22 * k) + ' ' + (185 * k) + ' Z" fill="' + ink + '" opacity=".75"/>';
+  } else {
+    var n = s.toes, tw = 15 * k * s.toe * (s.small ? 0.8 : 1), spread = s.heel === 'hand' ? 70 : s.heel === 'bear' ? 52 : 46, arc = s.heel === 'bear' ? 0.25 : 1;
+    var hy = s.heel === 'bear' ? 150 * k : 145 * k;
+    /* heel pad */
+    if (s.heel === 'tri' || s.heel === 'chevron') h += '<path d="M' + (c - 30 * k * s.w) + ' ' + (170 * k) + ' Q ' + c + ' ' + (110 * k) + ' ' + (c + 30 * k * s.w) + ' ' + (170 * k) + ' Q ' + c + ' ' + (195 * k) + ' ' + (c - 30 * k * s.w) + ' ' + (170 * k) + ' Z" fill="' + ink + '"/>' + (s.heel === 'chevron' ? '<path d="M' + (c - 18 * k) + ' ' + (160 * k) + ' L' + c + ' ' + (150 * k) + ' L' + (c + 18 * k) + ' ' + (160 * k) + '" stroke="#efe6d4" stroke-width="' + 3 * k + '" fill="none"/>' : '');
+    if (s.heel === 'cat') h += '<path d="M' + (c - 38 * k) + ' ' + (180 * k) + ' Q ' + (c - 40 * k) + ' ' + (128 * k) + ' ' + (c - 12 * k) + ' ' + (130 * k) + ' Q ' + c + ' ' + (122 * k) + ' ' + (c + 12 * k) + ' ' + (130 * k) + ' Q ' + (c + 40 * k) + ' ' + (128 * k) + ' ' + (c + 38 * k) + ' ' + (180 * k) + ' Q ' + (c + 26 * k) + ' ' + (196 * k) + ' ' + (c + 13 * k) + ' ' + (186 * k) + ' Q ' + c + ' ' + (198 * k) + ' ' + (c - 13 * k) + ' ' + (186 * k) + ' Q ' + (c - 26 * k) + ' ' + (196 * k) + ' ' + (c - 38 * k) + ' ' + (180 * k) + ' Z" fill="' + ink + '"/>';
+    if (s.heel === 'bear') h += '<path d="M' + (c - 62 * k) + ' ' + (120 * k) + ' Q ' + c + ' ' + (100 * k) + ' ' + (c + 62 * k) + ' ' + (120 * k) + ' Q ' + (c + 58 * k) + ' ' + (180 * k) + ' ' + c + ' ' + (200 * k) + ' Q ' + (c - 58 * k) + ' ' + (180 * k) + ' ' + (c - 62 * k) + ' ' + (120 * k) + ' Z" fill="' + ink + '"/>';
+    if (s.heel === 'hand') h += ell(c, 160 * k, 34 * k, 26 * k, 0, ink) + ell(c - 26 * k, 188 * k, 10 * k, 12 * k, 0, ink);
+    if (s.heel === 'otter') h += '<path d="M' + (c - 40 * k) + ' ' + (150 * k) + ' Q ' + c + ' ' + (110 * k) + ' ' + (c + 40 * k) + ' ' + (150 * k) + ' Q ' + (c + 30 * k) + ' ' + (190 * k) + ' ' + c + ' ' + (180 * k) + ' Q ' + (c - 30 * k) + ' ' + (190 * k) + ' ' + (c - 40 * k) + ' ' + (150 * k) + ' Z" fill="' + ink + '"/>';
+    if (s.heel === 'squirrel') h += ell(c - 16 * k, 160 * k, 11 * k, 13 * k, 0, ink) + ell(c + 16 * k, 160 * k, 11 * k, 13 * k, 0, ink) + ell(c, 185 * k, 9 * k, 8 * k, 0, ink);
+    if (s.web) h += '<path d="M' + (c - 55 * k) + ' ' + (95 * k) + ' Q ' + c + ' ' + (60 * k) + ' ' + (c + 55 * k) + ' ' + (95 * k) + ' L ' + (c + 40 * k) + ' ' + (140 * k) + ' L ' + (c - 40 * k) + ' ' + (140 * k) + ' Z" fill="' + ink + '" opacity=".28"/>';
+    /* toes */
+    for (var i = 0; i < n; i++) {
+      var t = n === 1 ? 0 : i / (n - 1) - 0.5, ang = t * (s.heel === 'hand' ? 110 : 75);
+      var x = c + t * spread * 2 * k * s.w, y;
+      if (s.heel === 'bear') y = 82 * k - Math.cos(t * 2.2) * 6 * k;
+      else y = 90 * k - Math.cos(t * Math.PI) * 30 * k * arc;
+      if (n === 4 && !s.small) { x = c + (i < 2 ? -1 : 1) * ((i === 0 || i === 3) ? 36 : 13) * k * s.w; y = ((i === 0 || i === 3) ? 98 : 64) * k + (s.heel === 'cat' && i === 1 ? -8 * k : 0); }
+      var long = s.heel === 'hand' || s.heel === 'squirrel';
+      var big4 = n === 4 && !s.small ? 1.25 : 1;
+      h += ell(x, y, tw * big4 * (long ? 0.6 : (s.heel === 'bear' ? 0.85 : 0.75)), tw * big4 * (long ? 1.6 : 1.05), ang * (long ? 0.6 : 0.3), ink);
+      if (s.claws) {
+        var len = (s.claws === 2 ? 30 : 12) * k, dx = Math.sin(ang * Math.PI / 180 * (long ? 0.6 : 0.4)) * len, dy = Math.cos(ang * Math.PI / 180 * 0.4) * len;
+        var ty = y - tw * (long ? 1.6 : 1) - 3 * k;
+        h += '<path d="M' + x.toFixed(1) + ' ' + ty.toFixed(1) + ' L ' + (x + dx * (s.claws === 2 ? 0.4 : 0.3)).toFixed(1) + ' ' + (ty - dy).toFixed(1) + '" stroke="' + ink + '" stroke-width="' + (3.2 * k) + '" stroke-linecap="round"/>';
+      }
+    }
+  }
+  return '<svg class="trk" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="Animal track">' + h + '</svg><div class="ruler">Front print about ' + a.cm + ' cm long</div>';
+}
+var stats = new Kit.Stats($('#stats')), stage = $('#stage');
+var saved = Kit.store.get('tracks.settings', {});
+['region', 'qmode', 'count'].forEach(function (id) { if (saved[id] != null) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed); if (saved.mode) mode.set(saved.mode);
+function pool() { var r = $('#region').value; return A.filter(function (a) { return !r || a.r.indexOf(r) >= 0; }); }
+var quiz = new Kit.Quiz({
+  stage: stage, stats: stats, key: 'tracks',
+  pool: pool, id: function (a) { return mode.value + a.n; },
+  mode: function () { return $('#qmode').value; }, count: function () { return +$('#count').value; },
+  ask: function (a, p) {
+    if (mode.value === 'family') return { type: 'choice', prompt: '<small>Which family made this track?</small>' + track(a, 240), label: esc(a.n), answer: esc(a.f), choices: Kit.options(esc(a.f), FAM.filter(function (f) { return p.some(function (x) { return x.f === f; }); }).map(esc), 4), explain: '<b>' + esc(a.n) + '</b>: ' + esc(a.s.info) };
+    var same = p.filter(function (x) { return x.f === a.f && x !== a; }), others = p.filter(function (x) { return x !== a; });
+    var cands = Kit.shuffle(same).slice(0, 2).concat(Kit.shuffle(others)).map(function (x) { return esc(x.n); });
+    return { type: 'choice', prompt: '<small>Whose track is this?</small>' + track(a, 240), label: esc(a.n), answer: esc(a.n), choices: Kit.options(esc(a.n), Kit.uniq(cands).slice(0, 6), 4), explain: esc(a.f) + ' · ' + esc(a.s.info) };
+  }
+});
+function explore() {
+  stats.reset();
+  var p = pool();
+  stage.innerHTML = FAM.map(function (f) {
+    var list = p.filter(function (a) { return a.f === f; }); if (!list.length) return '';
+    return '<h3>' + esc(f) + '</h3><div class="gal">' + list.map(function (a) { return '<figure>' + track(a, 150) + '<figcaption><b>' + esc(a.n) + '</b>' + esc(a.s.info) + '</figcaption></figure>'; }).join('') + '</div>';
+  }).join('');
+}
+function changed() {
+  var s = { mode: mode.value }; ['region', 'qmode', 'count'].forEach(function (id) { s[id] = $('#' + id).value; }); Kit.store.set('tracks.settings', s);
+  document.querySelector('.o-quiz').classList.toggle('hide', mode.value === 'explore');
+  document.querySelector('.o-count').classList.toggle('hide', mode.value === 'explore' || $('#qmode').value !== 'test');
+  if (mode.value === 'explore') explore(); else quiz.start();
+}
+changed();
+})();
+</script>
+</body>
+</html>

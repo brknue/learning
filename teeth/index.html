@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Tooth Atlas — Learning</title>
-<link rel="stylesheet" href="../assets/kit.css?v=1">
-<script src="../assets/kit.js?v=1"></script>
+<link rel="stylesheet" href="../assets/kit.css?v=86e453ea">
+<script src="../assets/kit.js?v=39bc54db"></script>
 <style>
 #mouth{width:100%;max-width:520px;display:block;margin:0 auto;touch-action:manipulation}
 #mouth .t{fill:var(--bg);stroke:var(--fg);stroke-width:1.5;cursor:pointer;transition:fill .15s}
@@ -184,7 +184,7 @@ function ask() {
     var systems = ['uni', 'fdi', 'pal'], from = $('#sys').value, to = Kit.pick(systems.filter(function (s) { return s !== from; }));
     info.innerHTML = '<p>' + sysName(from) + ' <b style="font-size:22px">' + esc(num(cur, from)) + '</b> is which number in <b>' + sysName(to) + '</b>?</p>';
     ctrl.innerHTML = '<form class="answer" autocomplete="off"><input id="cv" placeholder="' + (to === 'pal' ? 'e.g. UR6' : to === 'fdi' ? 'e.g. 36' : 'e.g. 19') + '"><button class="btn primary">Check</button></form>';
-    var inp = $('#cv'); if (!('ontouchstart' in window)) inp.focus();
+    var inp = $('#cv'); if (!Kit.touch) inp.focus();
     ctrl.querySelector('form').onsubmit = function (e) {
       e.preventDefault();
       if (answered) return ask();

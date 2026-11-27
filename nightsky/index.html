@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Night Sky — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=86e453ea">
+<script src="../assets/kit.js?v=39bc54db"></script>
+<style>
+#sky{width:100%;height:min(72vh,620px);display:block;border-radius:12px;background:#050a18;touch-action:none;cursor:grab}
+.skywrap{position:relative}
+.skytools{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.skytools .iconbtn{background:rgba(20,30,50,.8);color:#fff;border-color:#334}
+</style>
+</head>
+<body data-title="Night Sky">
+<main>
+<p class="lead">The stars and constellations, the way navigators learn them: by shape, by the bright stars in them, and by using one to find the next.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="find" aria-pressed="true">Find it</button><button data-v="name">Name it</button><button data-v="stars">Bright stars</button></div></label>
+  <label>Constellations<select id="set"><option value="1">22 best known</option><option value="2" selected>46 major</option><option value="3">All 88</option></select></label>
+  <label>Sky<select id="hemi"><option value="">Whole sky</option><option value="n">Northern</option><option value="s">Southern</option></select></label>
+  <label class="o-quiz">Session<select id="qmode"><option value="learn">Learn (endless)</option><option value="test">Test</option></select></label>
+  <label class="o-count">Questions<select id="count"><option>10</option><option>20</option><option value="0">All</option></select></label>
+</div>
+<div class="stage" id="qbox" style="min-height:0;margin-bottom:10px;position:sticky;top:0;z-index:3"></div>
+<div class="skywrap"><canvas id="sky"></canvas>
+<div class="skytools"><button class="iconbtn" id="zin" aria-label="Zoom in">+</button><button class="iconbtn" id="zout" aria-label="Zoom out">−</button><button class="iconbtn" id="nm" aria-label="Show names" title="Show names">Aa</button></div></div>
+<div class="how"><h2>How it works</h2><ul>
+<li>Drag to look around the sky, pinch or use + and − to zoom. The sky is drawn as you see it looking up, so east is on the left.</li>
+<li><b>Find it</b>: tap the constellation you are asked for. <b>Name it</b>: one constellation lights up; pick its name. <b>Bright stars</b>: name the highlighted star.</li>
+<li>Star dots are sized by brightness and tinted by colour: blue-white stars are hot, orange ones cooler.</li>
+<li>Navigator tips appear with the answers: the two end stars of the Big Dipper point to Polaris, the North Star; the long arm of the Southern Cross points towards the south celestial pole.</li>
+</ul>
+<p class="credits">Star positions and constellation lines: <a href="https://github.com/ofrohn/d3-celestial" rel="noopener">d3-celestial</a> by Olaf Frohn (BSD-3-Clause), from the HYG star database and IAU figures. Drawing: d3-geo (ISC).</p></div>
+</main>
+<script src="../assets/vendor/d3-array.min.js?v=08cb6252"></script>
+<script src="../assets/vendor/d3-geo.min.js?v=b7604723"></script>
+<script src="data.js?v=2b4c092d"></script>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+var TIPS = { UMi: 'Polaris, the North Star, is the end of the Little Dipper\'s handle. It barely moves all night.', UMa: 'Follow the two stars at the end of the Dipper\'s bowl (Merak to Dubhe) about five times their gap to reach Polaris.', Cas: 'The W shape sits opposite the Big Dipper across Polaris, so one of them is always up in the north.', Ori: 'Orion\'s Belt points down-left to Sirius and up-right to Aldebaran.', Cru: 'Extend the long bar of the cross about 4.5 times to reach the south celestial pole.', Cen: 'Alpha and Beta Centauri, the Pointers, lead to the Southern Cross.', CMa: 'Sirius is the brightest star in the night sky.', Lyr: 'Vega is one corner of the Summer Triangle, with Deneb and Altair.', Cyg: 'Deneb, Cygnus\'s tail, is part of the Summer Triangle. Cygnus is also called the Northern Cross.', Aql: 'Altair completes the Summer Triangle.', Sco: 'Antares, the red heart of the Scorpion, means "rival of Mars".', Leo: 'The Sickle, a backwards question mark, is Leo\'s head and mane.', Tau: 'The Pleiades star cluster rides on the bull\'s shoulder.', Gem: 'Castor and Pollux are the twins\' heads.', Boo: 'Follow the arc of the Big Dipper\'s handle to arc to Arcturus.', Peg: 'The Great Square of Pegasus is a signpost for the autumn sky.' };
+var stats = new Kit.Stats($('#stats')), qbox = $('#qbox'), cv = $('#sky'), ctx = cv.getContext('2d');
+var saved = Kit.store.get('sky.settings', {});
+['set', 'hemi', 'qmode', 'count'].forEach(function (id) { if (saved[id]) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed); if (saved.mode) mode.set(saved.mode);
+var CONS = {}; SKY.cons.forEach(function (c) { CONS[c.id] = c; });
+var BRIGHT = SKY.stars.filter(function (s) { return s[2] <= 2.1 && SKY.names[s[4]]; }).map(function (s) { var n = SKY.names[s[4]]; return { name: n[0], con: n[1], pos: [s[0], s[1]], mag: s[2] }; });
+var W, H, dpr, proj, rot = [-90, -20], k = 1, showNames = false, hl = {}, hlStar = null, focusCon = null;
+function make() {
+  proj = d3.geoStereographic().reflectX(true).rotate(rot).scale(Math.min(W, H) * 0.55 * k).translate([W / 2, H / 2]).clipAngle(110).precision(0.5);
+}
+function colour(bv) { return bv < 0 ? '#aebfff' : bv < 0.3 ? '#d7e1ff' : bv < 0.6 ? '#fff6e8' : bv < 1.0 ? '#ffe2b0' : bv < 1.4 ? '#ffc58a' : '#ff9f6a'; }
+function vis(p) { return d3.geoDistance(p, [-rot[0], -rot[1]]) < 1.85; }
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#050a18'; ctx.fillRect(0, 0, W, H);
+  var path = d3.geoPath(proj, ctx);
+  ctx.beginPath(); path(d3.geoGraticule().step([15, 15])()); ctx.strokeStyle = 'rgba(120,150,220,.12)'; ctx.lineWidth = 0.6; ctx.stroke();
+  Object.keys(SKY.lines).forEach(function (id) {
+    var c = hl[id];
+    ctx.beginPath(); path({ type: 'MultiLineString', coordinates: SKY.lines[id] });
+    ctx.strokeStyle = c || 'rgba(120,170,255,.35)'; ctx.lineWidth = c ? 2.2 : 0.9; ctx.stroke();
+  });
+  SKY.stars.forEach(function (s) {
+    if (!vis([s[0], s[1]])) return;
+    var p = proj([s[0], s[1]]); if (!p) return;
+    var r = Math.max(0.5, (5.6 - s[2]) * 0.75) * Math.sqrt(k);
+    ctx.beginPath(); ctx.arc(p[0], p[1], r, 0, 6.283); ctx.fillStyle = colour(s[3]); ctx.fill();
+  });
+  if (hlStar) { var p = proj(hlStar.pos); if (p && vis(hlStar.pos)) { ctx.beginPath(); ctx.arc(p[0], p[1], 12, 0, 6.283); ctx.strokeStyle = '#f2cc60'; ctx.lineWidth = 2; ctx.stroke(); } }
+  if (showNames || mode.value === 'explore') {
+    ctx.font = '12px system-ui,sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(200,215,255,.75)';
+    SKY.cons.forEach(function (c) { if ((!showNames && !hl[c.id]) || !vis(c.display || c.pos)) return; var p = proj(c.display || c.pos); if (p) ctx.fillText(c.la, p[0], p[1]); });
+  }
+}
+function resize() { var r = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; make(); draw(); }
+window.addEventListener('resize', resize);
+function flyTo(pos) {
+  var r0 = rot.slice(), r1 = [-pos[0], -pos[1]], t0 = performance.now(), tok = {};
+  if (r1[0] - r0[0] > 180) r0[0] += 360; if (r0[0] - r1[0] > 180) r0[0] -= 360;
+  flyTo.tok = tok;
+  function step(now) { if (flyTo.tok !== tok) return; var t = Math.min(1, (now - t0) / 600), e = t * (2 - t); rot = [r0[0] + (r1[0] - r0[0]) * e, r0[1] + (r1[1] - r0[1]) * e]; make(); draw(); if (t < 1) requestAnimationFrame(step); }
+  setTimeout(function () { if (flyTo.tok === tok) step(t0 + 600); }, 650);
+  step(t0);
+}
+/* tap -> constellation (nearest line segment) */
+function segDist(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0; return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
+function pickCon(x, y, ids) {
+  var best = null, bd = 28;
+  (ids || Object.keys(SKY.lines)).forEach(function (id) {
+    SKY.lines[id].forEach(function (line) {
+      for (var i = 1; i < line.length; i++) {
+        if (!vis(line[i]) || !vis(line[i - 1])) continue;
+        var a = proj(line[i - 1]), b = proj(line[i]); if (!a || !b) continue;
+        var d = segDist([x, y], a, b); if (d < bd) { bd = d; best = id; }
+      }
+    });
+  });
+  return best;
+}
+function pickStar(x, y) {
+  var best = null, bd = 16;
+  BRIGHT.forEach(function (s) { if (!vis(s.pos)) return; var p = proj(s.pos); if (!p) return; var d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = s; } });
+  return best;
+}
+var pts = {}, start = null, moved = false, p0 = 0, k0 = 1, tapHandler = null;
+cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); flyTo.tok = null; pts[e.pointerId] = [e.offsetX, e.offsetY]; var ids = Object.keys(pts); if (ids.length === 1) { start = { x: e.offsetX, y: e.offsetY, rot: rot.slice() }; moved = false; } else if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; p0 = Math.hypot(a[0] - b[0], a[1] - b[1]); k0 = k; moved = true; } });
+cv.addEventListener('pointermove', function (e) {
+  if (!pts[e.pointerId]) return; pts[e.pointerId] = [e.offsetX, e.offsetY]; var ids = Object.keys(pts);
+  if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; k = Math.max(0.6, Math.min(6, k0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / p0)); make(); draw(); return; }
+  if (!start) return; var dx = e.offsetX - start.x, dy = e.offsetY - start.y; if (Math.abs(dx) + Math.abs(dy) > 6) moved = true; if (!moved) return;
+  var s = 180 / Math.PI / proj.scale() * 1.6;
+  rot = [start.rot[0] - dx * s, Math.max(-90, Math.min(90, start.rot[1] - dy * s))]; make(); draw();
+});
+cv.addEventListener('pointerup', function (e) { var tap = start && !moved && Object.keys(pts).length === 1; delete pts[e.pointerId]; if (tap && tapHandler) tapHandler(e.offsetX, e.offsetY); if (!Object.keys(pts).length) start = null; });
+cv.addEventListener('pointercancel', function (e) { delete pts[e.pointerId]; start = null; });
+cv.addEventListener('wheel', function (e) { e.preventDefault(); k = Math.max(0.6, Math.min(6, k * (e.deltaY < 0 ? 1.15 : 0.87))); make(); draw(); }, { passive: false });
+$('#zin').onclick = function () { k = Math.min(6, k * 1.4); make(); draw(); };
+$('#zout').onclick = function () { k = Math.max(0.6, k / 1.4); make(); draw(); };
+$('#nm').onclick = function () { showNames = !showNames; draw(); };
+
+function pool() {
+  var set = +$('#set').value, h = $('#hemi').value;
+  return SKY.cons.filter(function (c) { return c.rank <= set && SKY.lines[c.id] && (!h || (h === 'n' ? c.pos[1] > -15 : c.pos[1] < 15)); }).map(function (c) { return c.id; });
+}
+function conInfo(id) {
+  var c = CONS[id], st = BRIGHT.filter(function (s) { return s.con === id; }).map(function (s) { return s.name; });
+  return '<b style="font-size:20px">' + esc(c.la) + '</b> <span style="color:var(--mut)">· ' + esc(c.en) + '</span>' +
+    (st.length ? '<br><span style="color:var(--mut)">Bright stars: ' + esc(st.join(', ')) + '</span>' : '') +
+    (TIPS[id] ? '<br><span>🧭 ' + esc(TIPS[id]) + '</span>' : '');
+}
+var boxes = new Kit.Boxes('sky');
+function explore() {
+  stats.reset(); hl = {}; hlStar = null; draw();
+  qbox.innerHTML = '<p style="margin:0;text-align:center;color:var(--mut)">Tap a constellation line or a bright star.</p>';
+  tapHandler = function (x, y) {
+    var s = pickStar(x, y), c = pickCon(x, y);
+    hl = {}; hlStar = null;
+    if (s) { hlStar = s; qbox.innerHTML = '<div style="text-align:center"><b style="font-size:20px">' + esc(s.name) + '</b><br><span style="color:var(--mut)">in ' + esc(CONS[s.con].la) + ' · magnitude ' + s.mag + '</span></div>'; }
+    if (c) { hl[c] = '#f2cc60'; if (!s) qbox.innerHTML = '<div style="text-align:center">' + conInfo(c) + '</div>'; }
+    draw();
+  };
+}
+/* find */
+var order = [], idx = 0, cur = null, misses = [], done = false, tries = 0;
+function startFind(only) {
+  misses = []; idx = 0; var p = only || pool();
+  if ($('#qmode').value === 'test') { order = Kit.shuffle(p); var n = +$('#count').value; if (n && !only) order = order.slice(0, n); stats.reset(order.length); } else { order = p; stats.reset(0); }
+  nextFind();
+}
+function nextFind() {
+  hl = {}; hlStar = null; done = false; tries = 0; draw();
+  if ($('#qmode').value === 'test') { if (idx >= order.length) return endFind(); cur = order[idx++]; }
+  else cur = boxes.weighted(order, function (x) { return 'f' + x; }, cur && 'f' + cur);
+  qbox.innerHTML = '<div class="prompt" style="margin:0"><small>Tap the constellation</small>' + esc(CONS[cur].la) + '<small>' + esc(CONS[cur].en) + '</small></div><div class="fbwrap"></div><div class="row"><button class="btn" id="hint">Take me close</button><button class="btn" id="give">Show me</button></div>';
+  $('#hint').onclick = function () { tries++; var c = CONS[cur]; flyTo([c.pos[0] + 25, c.pos[1] + 10]); };
+  $('#give').onclick = function () { finishFind(false); };
+  tapHandler = function (x, y) {
+    if (done) return; var c = pickCon(x, y); if (!c) return;
+    if (c === cur) return finishFind(tries === 0);
+    tries++; hl[c] = '#ff7b72'; draw();
+    qbox.querySelector('.fbwrap').innerHTML = '<div class="fb bad">That is ' + esc(CONS[c].la) + '.' + (tries < 2 ? ' Try again.' : '') + '</div>';
+    if (tries >= 2) finishFind(false);
+  };
+}
+function finishFind(ok) {
+  done = true; stats.add(ok ? 'right' : 'wrong'); boxes.mark('f' + cur, ok); if (!ok) misses.push(cur);
+  hl[cur] = ok ? '#4ac26b' : '#f2cc60'; flyTo(CONS[cur].pos);
+  qbox.querySelector('.fbwrap').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correct!' : 'Here it is.') + '<span class="more">' + conInfo(cur) + '</span></div>';
+  qbox.querySelector('.row').innerHTML = '<button class="btn primary" id="nx">Next ⏎</button>'; $('#nx').onclick = nextFind; $('#nx').focus({ preventScroll: true });
+}
+function endFind() {
+  stats.stop(); tapHandler = null;
+  qbox.innerHTML = '<div class="result"><h2>Finished</h2><div class="score">' + stats.score() + ' / ' + stats.done + '</div><div class="row"><button class="btn primary" id="again">Go again</button>' + (misses.length ? '<button class="btn" id="miss">Practise the misses</button>' : '') + '</div></div>';
+  $('#again').onclick = function () { startFind(); }; if (misses.length) $('#miss').onclick = function () { startFind(misses.slice()); };
+}
+/* name it / bright stars via Kit.Quiz */
+var quiz = new Kit.Quiz({
+  stage: qbox, stats: stats, key: 'sky.q',
+  pool: function () { if (mode.value === 'stars') { var h = $('#hemi').value; return BRIGHT.filter(function (s) { return !h || (h === 'n' ? s.pos[1] > -15 : s.pos[1] < 15); }); } return pool(); },
+  id: function (x) { return typeof x === 'string' ? 'n' + x : 's' + x.name; },
+  mode: function () { return $('#qmode').value; }, count: function () { return +$('#count').value; },
+  ask: function (x, p) {
+    hl = {}; hlStar = null;
+    if (mode.value === 'stars') {
+      hlStar = x; flyTo(x.pos);
+      return { type: 'choice', prompt: '<small>Which star is circled?</small>', label: esc(x.name), answer: esc(x.name), choices: Kit.options(esc(x.name), p.map(function (s) { return esc(s.name); }), 4), explain: 'In ' + esc(CONS[x.con].la) + ' (' + esc(CONS[x.con].en) + ').' };
+    }
+    hl[x] = '#f2cc60'; flyTo(CONS[x].pos);
+    return { type: 'choice', prompt: '<small>Which constellation is lit up?</small>', label: esc(CONS[x].la), answer: esc(CONS[x].la), choices: Kit.options(esc(CONS[x].la), p.map(function (id) { return esc(CONS[id].la); }), 4), explain: conInfo(x) };
+  }
+});
+function changed() {
+  var s = { mode: mode.value }; ['set', 'hemi', 'qmode', 'count'].forEach(function (id) { s[id] = $('#' + id).value; }); Kit.store.set('sky.settings', s);
+  var m = mode.value;
+  document.querySelector('.o-quiz').classList.toggle('hide', m === 'explore');
+  document.querySelector('.o-count').classList.toggle('hide', m === 'explore' || $('#qmode').value !== 'test');
+  $('#set').parentNode.classList.toggle('hide', m === 'stars');
+  tapHandler = null;
+  if ($('#hemi').value === 's') rot = [rot[0], 50]; else if ($('#hemi').value === 'n') rot = [rot[0], -50];
+  make();
+  if (m === 'explore') explore(); else if (m === 'find') startFind(); else { tapHandler = function () {}; quiz.start(); }
+  draw();
+}
+resize();
+changed();
+})();
+</script>
+</body>
+</html>

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Morse Code — Learning</title>
-<link rel="stylesheet" href="../assets/kit.css?v=1">
-<script src="../assets/kit.js?v=1"></script>
+<link rel="stylesheet" href="../assets/kit.css?v=86e453ea">
+<script src="../assets/kit.js?v=39bc54db"></script>
 <style>
 .code{font:600 28px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.15em}
 .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
@@ -63,11 +63,7 @@ if (settings.mode) mode.set(settings.mode);
 
 /* ---------- audio ---------- */
 var ctx = null, playing = null;
-function audio() {
-  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-  if (ctx.state === 'suspended') ctx.resume();
-  return ctx;
-}
+function audio() { ctx = Kit.audio(); return ctx; }
 function timing() {
   var c = +$('#wpm').value, s = +$('#gap').value || c;
   var dit = 1.2 / c;
@@ -175,7 +171,7 @@ function words() {
     stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correct.' : 'It was <b>' + esc(word) + '</b>.') +
       '<span class="more code" style="font-size:16px">' + word.split('').map(function (c) { return CODE[c].replace(/\./g, '·').replace(/-/g, '−'); }).join('   ') + '</span><span class="more">Enter for the next one.</span></div>';
   };
-  if (!('ontouchstart' in window)) inp.focus();
+  if (!Kit.touch) inp.focus();
   setTimeout(function () { play(word); }, 250);
 }
 

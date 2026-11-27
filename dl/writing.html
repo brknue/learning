@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.LEARNING_HOME="https://brknue.github.io/learning/";window.LEARNING_MEDIA="https://brknue.github.io/learning/writing/";</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Writing Systems — Learning</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#666;--line:#e5e5e5;--hover:#f5f5f5;--btn:#111;--btnfg:#fff;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700;--okbg:#e9f7ee;--badbg:#fdecee;--warnbg:#fff6dd;--card:#fafafa}
+[data-theme=dark]{--bg:#0d0d0d;--fg:#eee;--mut:#9a9a9a;--line:#2a2a2a;--hover:#181818;--btn:#eee;--btnfg:#000;--ok:#4ac26b;--bad:#ff7b72;--warn:#d4a72c;--okbg:#0f2a18;--badbg:#341417;--warnbg:#2e2408;--card:#141414}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+img,svg,canvas{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+main{max-width:880px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 48px max(16px,env(safe-area-inset-right))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;flex-wrap:wrap}
+header.top h1{font-size:22px;margin:0;font-weight:650}
+header.top .right{display:flex;gap:8px;align-items:center}
+.navbtn,.iconbtn{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:600;font-size:14px;background:var(--bg);cursor:pointer}
+.iconbtn{width:38px;padding:0}
+@media (hover:hover){.navbtn:hover,.iconbtn:hover{background:var(--hover)}}
+.lead{color:var(--mut);margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:10px;margin:0 0 16px;overflow:hidden}
+.stats div{padding:8px 10px;border-inline-start:1px solid var(--line)}
+.stats div:first-child{border:0}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:10px}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);min-width:0}
+.controls select,.controls input[type=number]{height:40px;font-size:16px;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;color:var(--fg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--mut);min-height:40px;font-size:15px;white-space:nowrap;touch-action:manipulation}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.btn{min-height:44px;touch-action:manipulation;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 14px;cursor:pointer;font-weight:600}
+@media (hover:hover){.btn:hover{background:var(--hover)}}
+.btn.primary{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+.btn:disabled{opacity:.45;cursor:default}
+.stage{border:1px solid var(--line);border-radius:12px;padding:20px;min-height:200px;background:var(--card)}
+.prompt{font-size:22px;font-weight:600;margin:0 0 16px;text-align:center}
+.prompt .big{font-size:64px;line-height:1.1;display:block;font-weight:500}
+.prompt small{display:block;color:var(--mut);font-size:14px;font-weight:400}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.choices button{min-height:52px;touch-action:manipulation;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;padding:8px 12px;text-align:start;display:flex;gap:10px;align-items:center}
+@media (hover:hover){.choices button:hover{background:var(--hover)}}
+.choices kbd{color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-family:inherit}
+.choices button.right{border-color:var(--ok);background:var(--okbg)}
+.choices button.wrong{border-color:var(--bad);background:var(--badbg)}
+.answer{display:flex;gap:8px;max-width:480px;margin:0 auto}
+.answer input{flex:1;height:48px;font-size:18px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);font-size:18px;min-width:0}
+.fb{margin:14px auto 0;padding:10px 12px;border-radius:8px;max-width:640px}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb.warn{background:var(--warnbg);color:var(--warn)}
+.fb .more{color:var(--fg);display:block;margin-top:4px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.progress{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:-8px 0 16px}
+.progress i{display:block;height:100%;background:var(--fg);width:0;transition:width .2s}
+.result h2{margin:0 0 4px;text-align:center}
+.result .score{text-align:center;font-size:44px;font-weight:700}
+.misslist{list-style:none;padding:0;margin:16px 0 0;border-top:1px solid var(--line)}
+.misslist li{padding:8px 4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.misslist li span:last-child{color:var(--mut);text-align:end}
+.how{margin-top:28px;color:var(--mut);font-size:14px}
+.how h2{font-size:16px;color:var(--fg);margin:0 0 6px}
+.how ul{padding-inline-start:20px;margin:6px 0}
+.mastery{font-size:13px;color:var(--mut);text-align:center;margin-top:12px}
+table.chart{border-collapse:collapse;font-size:12px;margin:0 auto}
+table.chart td,table.chart th{border:1px solid var(--line);padding:2px 4px;text-align:center;min-width:26px}
+footer{color:var(--mut);font-size:13px;padding:28px 0 8px}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hide{display:none!important}
+@media (max-width:520px){.stats b{font-size:17px}.prompt .big{font-size:52px}.stage{padding:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* tablets: use the extra width */
+@media (min-width:760px) and (max-width:1100px){main{max-width:960px}}
+@media (max-width:520px){.controls{padding:10px;gap:8px 12px}.controls label{flex:1 1 140px}.controls select{width:100%}.stats div{padding:6px 8px}.stats span{font-size:11px}header.top h1{font-size:20px}}
+@media (pointer:coarse){.choices kbd,.acts kbd{display:none}}
+.credits{font-size:12px;color:var(--mut);margin-top:16px}
+.credits a{color:inherit}
+
+</style>
+<script>
+/* Shared helpers for every Learning tool.
+   All tools share the brknue.github.io origin with the other sites, so every
+   localStorage key here starts with "learning." (theme uses "plain.theme" on
+   purpose, so dark mode matches the Projects site). */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('plain.theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+
+var Kit = (function () {
+  'use strict';
+  var K = {};
+
+  K.esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var actx = null;
+  K.audio = function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  };
+  function unlock() {
+    var a = K.audio();
+    if (a) { var b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); }
+    if (window.speechSynthesis && !K._spoke) { try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); K._spoke = 1; } catch (e) {} }
+    ['touchend', 'pointerdown', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, unlock, true); });
+  }
+  ['touchend', 'pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+  K.touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  K.say = function (text, lang, rate) {
+    if (!window.speechSynthesis) return false;
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang || 'en-US'; u.rate = rate || 0.9;
+    var vs = speechSynthesis.getVoices(), l = (lang || 'en').toLowerCase();
+    var v = vs.filter(function (x) { return x.lang && x.lang.toLowerCase().replace('_', '-') === l; })[0] || vs.filter(function (x) { return x.lang && x.lang.toLowerCase().slice(0, 2) === l.slice(0, 2); })[0];
+    if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
+  };
+  K.$ = function (sel, root) { return (root || document).querySelector(sel); };
+  K.el = function (tag, attrs, html) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'text') e.textContent = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+  K.shuffle = function (a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  };
+  K.pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  K.sample = function (a, n) { return K.shuffle(a).slice(0, n); };
+  K.uniq = function (a) { var s = {}, o = []; a.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; };
+
+  K.store = {
+    get: function (k, d) { try { var v = localStorage.getItem('learning.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('learning.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* Loose answer matching for typed answers */
+  K.norm = function (s) {
+    return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/['\u2019`.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+      .replace(/^the /, '').replace(/(^| )saint(?= |$)/g, '$1st').replace(/ /g, '');
+  };
+  K.lev = function (a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) d[i] = [i];
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  };
+  /* returns 'right' | 'close' | 'wrong' */
+  K.grade = function (given, answers, strict) {
+    var g = K.norm(given);
+    if (!g) return 'wrong';
+    var best = 99;
+    for (var i = 0; i < answers.length; i++) {
+      var a = K.norm(answers[i]);
+      if (g === a) return 'right';
+      best = Math.min(best, K.lev(g, a) / Math.max(1, a.length) * 10 + (a.length < 5 ? 5 : 0));
+    }
+    return !strict && best <= 2.6 ? 'close' : 'wrong';
+  };
+
+  /* Page chrome: header with back link + theme toggle, injected into <main> */
+  K.chrome = function () {
+    var main = document.querySelector('main');
+    var title = document.body.getAttribute('data-title') || document.title;
+    var h = K.el('header', { class: 'top' });
+    h.innerHTML = '<h1>' + K.esc(title) + '</h1><div class="right"><a class="navbtn" href="../">All tools</a>' +
+      '<button class="iconbtn" id="themeBtn" type="button"></button></div>';
+    if (window.LEARNING_HOME) h.querySelector('.navbtn').href = window.LEARNING_HOME;
+    main.insertBefore(h, main.firstChild);
+    var b = h.querySelector('#themeBtn');
+    function paint() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      b.textContent = dark ? '☀' : '☾';
+      b.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode');
+    }
+    b.addEventListener('click', function () {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var t = dark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      try { localStorage.setItem('plain.theme', t); } catch (e) {}
+      paint();
+    });
+    paint();
+    var f = K.el('footer', null, 'Part of <a href="' + (window.LEARNING_HOME || '../') + '">Learning</a> by CRB. Progress is saved only in this browser.');
+    main.appendChild(f);
+  };
+  document.addEventListener('DOMContentLoaded', function () { if (document.body.hasAttribute('data-title')) K.chrome(); });
+
+  /* Segmented control: <div class="seg" data-name="mode"><button data-v="learn">…</button>…</div> */
+  K.seg = function (root, onChange) {
+    var btns = root.querySelectorAll('button');
+    function set(v) {
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v ? 'true' : 'false'); });
+      root.value = v;
+    }
+    btns.forEach(function (b) {
+      b.type = 'button';
+      b.addEventListener('click', function () { set(b.getAttribute('data-v')); if (onChange) onChange(root.value); });
+    });
+    var start = root.querySelector('[aria-pressed=true]') || btns[0];
+    set(start.getAttribute('data-v'));
+    root.set = set;
+    return root;
+  };
+
+  /* Stats bar: accuracy, time, streak, done */
+  K.Stats = function (el) {
+    var s = this;
+    el.classList.add('stats');
+    el.innerHTML = '<div><b data-k="acc">–</b><span>Accuracy</span></div><div><b data-k="time">0:00</b><span>Time</span></div>' +
+      '<div><b data-k="streak">0</b><span>Streak</span></div><div><b data-k="done">0</b><span>Done</span></div>';
+    s.reset = function (total) {
+      s.right = 0; s.wrong = 0; s.half = 0; s.streak = 0; s.best = 0; s.done = 0; s.total = total || 0;
+      s.t0 = Date.now(); s.running = true; s.paint();
+    };
+    s.add = function (result) { /* 'right' | 'close' | 'wrong' */
+      s.done++;
+      if (result === 'right') { s.right++; s.streak++; }
+      else if (result === 'close') { s.half++; s.streak++; }
+      else { s.wrong++; s.streak = 0; }
+      s.best = Math.max(s.best, s.streak);
+      s.paint();
+    };
+    s.score = function () { return s.right + s.half / 2; };
+    s.stop = function () { s.running = false; s.elapsed = Date.now() - s.t0; };
+    s.time = function () {
+      var ms = s.running ? Date.now() - s.t0 : (s.elapsed || 0), sec = Math.floor(ms / 1000);
+      return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+    };
+    s.paint = function () {
+      var q = function (k) { return el.querySelector('[data-k=' + k + ']'); };
+      q('acc').textContent = s.done ? Math.round(s.score() / s.done * 100) + '%' : '–';
+      q('streak').textContent = s.streak + (s.best > s.streak ? ' (' + s.best + ')' : '');
+      q('done').textContent = s.done + (s.total ? '/' + s.total : '');
+      q('time').textContent = s.time();
+    };
+    setInterval(function () { if (s.running) el.querySelector('[data-k=time]').textContent = s.time(); }, 1000);
+    s.reset();
+  };
+
+  /* Leitner boxes, saved per tool: box 0 = new/missed … 4 = mastered */
+  K.Boxes = function (key) {
+    var data = K.store.get(key + '.boxes', {});
+    this.get = function (id) { return data[id] || 0; };
+    this.mark = function (id, ok) { data[id] = ok ? Math.min(4, (data[id] || 0) + 1) : 0; K.store.set(key + '.boxes', data); };
+    this.mastered = function (ids) { return ids.filter(function (i) { return (data[i] || 0) >= 3; }).length; };
+    this.weighted = function (items, idOf, avoid) {
+      var tot = 0, w = items.map(function (it) {
+        var x = idOf(it) === avoid ? 0 : (5 - (data[idOf(it)] || 0)) * (data[idOf(it)] == null ? 0.8 : 1);
+        tot += x; return x;
+      });
+      var r = Math.random() * tot;
+      for (var i = 0; i < items.length; i++) { r -= w[i]; if (r <= 0 && w[i] > 0) return items[i]; }
+      return items[0];
+    };
+    this.clear = function () { data = {}; K.store.set(key + '.boxes', data); };
+  };
+
+  /* Generic question loop.
+     opts: stage, stats, key, pool() -> items, id(item) -> string,
+           ask(item, pool) -> {prompt, answer, choices?, accept?, type, explain?, after?(stageEl)},
+           mode 'learn'|'test', count (number or 0=all), onEnd? */
+  K.Quiz = function (opts) {
+    var q = this, stage = opts.stage, boxes = new K.Boxes(opts.key);
+    var order = [], idx = 0, misses = [], cur = null, answered = false, lastId = null, keyHandler = null;
+    q.boxes = boxes;
+
+    q.start = function (only) {
+      var pool = only || opts.pool();
+      misses = []; idx = 0; lastId = null;
+      if (opts.mode() === 'test') {
+        order = K.shuffle(pool);
+        var n = opts.count();
+        if (n && n < order.length) order = order.slice(0, n);
+        opts.stats.reset(order.length);
+      } else {
+        order = pool;
+        opts.stats.reset(0);
+      }
+      q.only = only || null;
+      next();
+    };
+
+    function poolNow() { return q.only || opts.pool(); }
+
+    function next() {
+      answered = false;
+      var item;
+      if (opts.mode() === 'test') {
+        if (idx >= order.length) return finish();
+        item = order[idx++];
+      } else {
+        item = boxes.weighted(order, opts.id, lastId);
+      }
+      lastId = opts.id(item);
+      cur = { item: item, q: opts.ask(item, poolNow()) };
+      render();
+    }
+
+    function render() {
+      var Q = cur.q, h = '';
+      if (opts.mode() === 'test') h += '<div class="progress"><i style="width:' + ((idx - 1) / order.length * 100) + '%"></i></div>';
+      h += '<div class="prompt">' + Q.prompt + '</div>';
+      if (Q.type === 'type') {
+        h += '<form class="answer" autocomplete="off"><input aria-label="Your answer" spellcheck="false" autocapitalize="off" placeholder="Type your answer">' +
+          '<button class="btn primary">Check</button></form>';
+      } else {
+        h += '<div class="choices">' + Q.choices.map(function (c, i) {
+          return '<button type="button" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + c + '</span></button>';
+        }).join('') + '</div>';
+      }
+      h += '<div class="fbwrap"></div><div class="row act">' +
+        (Q.type === 'type' ? '<button type="button" class="btn" data-a="give">Show answer</button>' : '') + '</div>';
+      stage.innerHTML = h;
+      if (Q.after) Q.after(stage);
+      if (Q.type === 'type') {
+        var inp = stage.querySelector('input');
+        stage.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); if (!answered) check(inp.value); else next(); });
+        stage.querySelector('[data-a=give]').addEventListener('click', function () { if (!answered) check(''); });
+        if (!K.touch) inp.focus();
+      } else {
+        stage.querySelectorAll('.choices button').forEach(function (b) {
+          b.addEventListener('click', function () { if (!answered) check(+b.getAttribute('data-i')); });
+        });
+      }
+    }
+
+    function check(given) {
+      answered = true;
+      var Q = cur.q, res;
+      if (Q.type === 'type') res = K.grade(given, [Q.plain || Q.answer].concat(Q.accept || []), Q.strict);
+      else {
+        res = Q.choices[given] === Q.answer ? 'right' : 'wrong';
+        stage.querySelectorAll('.choices button').forEach(function (b) {
+          var c = Q.choices[+b.getAttribute('data-i')];
+          if (c === Q.answer) b.classList.add('right');
+          else if (+b.getAttribute('data-i') === given) b.classList.add('wrong');
+          b.disabled = true;
+        });
+      }
+      opts.stats.add(res);
+      boxes.mark(opts.id(cur.item), res !== 'wrong');
+      if (res !== 'right') misses.push({ item: cur.item, q: Q, given: given, res: res });
+      if (opts.onAnswer) opts.onAnswer(cur.item, res);
+      var cls = res === 'right' ? 'ok' : res === 'close' ? 'warn' : 'bad';
+      var msg = res === 'right' ? 'Correct' : res === 'close' ? 'Almost — check the spelling: <b>' + Q.answer + '</b> (half point)' : 'The answer is <b>' + Q.answer + '</b>';
+      stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + cls + '">' + msg +
+        (Q.explain ? '<span class="more">' + Q.explain + '</span>' : '') + '</div>';
+      var act = stage.querySelector('.act');
+      act.innerHTML = '<button type="button" class="btn primary" data-a="next">Next ⏎</button>';
+      act.querySelector('[data-a=next]').addEventListener('click', next);
+      var inp = stage.querySelector('input'); if (inp) inp.readOnly = true;
+      if (Q.type !== 'type') act.querySelector('button').focus();
+      if (opts.onShowAnswer) opts.onShowAnswer(cur.item, res, stage);
+      mastery();
+    }
+
+    function mastery() {
+      var ids = poolNow().map(opts.id);
+      var m = stage.querySelector('.mastery') || stage.appendChild(K.el('p', { class: 'mastery' }));
+      m.textContent = 'Mastered ' + boxes.mastered(ids) + ' of ' + ids.length + ' (answered right 3 times in a row)';
+    }
+
+    function finish() {
+      opts.stats.stop();
+      var s = opts.stats, pct = Math.round(s.score() / Math.max(1, s.done) * 100);
+      var best = K.store.get(opts.key + '.best', null);
+      var newBest = best == null || pct > best;
+      if (newBest) K.store.set(opts.key + '.best', pct);
+      var h = '<div class="result"><h2>Finished</h2><div class="score">' + s.score() + ' / ' + s.done + '</div>' +
+        '<p style="text-align:center;color:var(--mut);margin:0">' + pct + '% in ' + s.time() + (newBest ? ' · new personal best' : ' · best ' + best + '%') + '</p>' +
+        '<div class="row"><button class="btn primary" data-a="again">Go again</button>' +
+        (misses.length ? '<button class="btn" data-a="miss">Practise the ' + misses.length + ' miss' + (misses.length > 1 ? 'es' : '') + '</button>' : '') + '</div>';
+      if (misses.length) {
+        h += '<ul class="misslist">' + misses.map(function (m) {
+          var g = m.q.type === 'type' ? (m.given ? K.esc(m.given) : '—') : (m.q.choices[m.given] || '—');
+          return '<li><span>' + (m.q.label || m.q.prompt.replace(/<[^>]+>/g, ' ')) + '</span><span>' + m.q.answer + (m.res === 'close' ? ' (spelling)' : '') + '<br><small>you: ' + g + '</small></span></li>';
+        }).join('') + '</ul>';
+      }
+      h += '</div>';
+      stage.innerHTML = h;
+      stage.querySelector('[data-a=again]').addEventListener('click', function () { q.start(); });
+      var mb = stage.querySelector('[data-a=miss]');
+      if (mb) mb.addEventListener('click', function () { q.start(misses.map(function (m) { return m.item; })); });
+      if (opts.onEnd) opts.onEnd();
+    }
+
+    keyHandler = function (e) {
+      if (!cur || !stage.isConnected || stage.offsetParent === null) return;
+      var tag = e.target && e.target.tagName;
+      if (/INPUT|SELECT|TEXTAREA/.test(tag)) return;
+      if (!answered && cur.q.type !== 'type' && /^[1-9]$/.test(e.key)) {
+        var b = stage.querySelector('.choices button[data-i="' + (+e.key - 1) + '"]');
+        if (b) { e.preventDefault(); b.click(); }
+      } else if (answered && e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+        e.preventDefault(); next();
+      }
+    };
+    document.addEventListener('keydown', keyHandler);
+  };
+
+  /* Build multiple-choice options: answer + n-1 distinct distractors */
+  K.options = function (answer, candidates, n) {
+    var c = K.uniq(candidates.filter(function (x) { return x !== answer; }));
+    return K.shuffle([answer].concat(K.sample(c, (n || 4) - 1)));
+  };
+
+  return K;
+})();
+
+</script>
+<style>
+.glyphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
+.glyphs button{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:8px 4px;text-align:center;cursor:pointer}
+.glyphs button:hover{background:var(--hover)}
+.glyphs b{display:block;font-size:30px;font-weight:400;line-height:1.3}
+.glyphs span{font-size:13px;color:var(--mut)}
+.glyphs small{display:block;font-size:11px;color:var(--mut)}
+.glyphs .m{border-color:var(--ok)}
+.choices span{font-size:18px}
+.script-word{font-size:40px;text-align:center}
+</style>
+</head>
+<body data-title="Writing Systems">
+<main>
+<p class="lead">Read the world's writing systems letter by letter: what each letter sounds like, then whole words.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button><button data-v="words">Words</button></div></label>
+  <label>Script<select id="script"></select></label>
+  <label class="q-only">Question<select id="dir"><option value="sound">Letter → sound</option><option value="glyph">Sound → letter</option></select></label>
+  <label class="q-only">Answer by<select id="how"><option value="choice">Choosing</option><option value="type">Typing</option></select></label>
+  <label class="t-only">Questions<select id="count"><option>10</option><option>25</option><option value="0">All</option></select></label>
+  <button class="btn" id="speak" type="button" title="Use your device's voice to hear sounds">🔈 Voice: off</button>
+</div>
+<div class="stage" id="stage"></div>
+<div class="how"><h2>How it works</h2><ul>
+<li>Sounds are written in simple Latin letters (the usual romanization). Where a letter has no sound of its own, the note says what it does.</li>
+<li><b>Learn</b> uses spaced repetition, so letters you miss come back sooner. <b>Words</b> asks you to read real words, place names mostly, letter by letter.</li>
+<li><b>Voice</b> reads the letter aloud using your device's own voices, if it has one for that language (most phones and Windows/macOS have many).</li>
+<li>Arabic and Hebrew are written right to left. Arabic letters change shape with position in a word; the stand-alone form is shown.</li>
+</ul></div>
+</main>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+/* glyph | sound | name/note */
+var S = {
+greek: { name: 'Greek', lang: 'el-GR', dir: 'ltr', letters: 'Α α|a|alpha\nΒ β|v|beta\nΓ γ|g|gamma\nΔ δ|d|delta (as in "this")\nΕ ε|e|epsilon\nΖ ζ|z|zeta\nΗ η|i|eta\nΘ θ|th|theta (as in "thin")\nΙ ι|i|iota\nΚ κ|k|kappa\nΛ λ|l|lambda\nΜ μ|m|mu\nΝ ν|n|nu\nΞ ξ|x|xi (ks)\nΟ ο|o|omicron\nΠ π|p|pi\nΡ ρ|r|rho\nΣ σ|s|sigma (ς at the end of a word)\nΤ τ|t|tau\nΥ υ|y|upsilon (sounds like i)\nΦ φ|f|phi\nΧ χ|ch|chi (as in "loch")\nΨ ψ|ps|psi\nΩ ω|o|omega',
+  words: 'Αθήνα|Athina|Athens\nΕλλάδα|Ellada|Greece\nΚρήτη|Kriti|Crete\nκαφές|kafes|coffee\nνερό|nero|water\nΣπάρτη|Sparti|Sparta\nΡόδος|Rodos|Rhodes\nμουσική|mousiki|music' },
+cyrillic: { name: 'Cyrillic (Russian)', lang: 'ru-RU', dir: 'ltr', letters: 'А а|a|\nБ б|b|\nВ в|v|\nГ г|g|\nД д|d|\nЕ е|ye|\nЁ ё|yo|\nЖ ж|zh|as in "measure"\nЗ з|z|\nИ и|i|\nЙ й|y|short i, as in "boy"\nК к|k|\nЛ л|l|\nМ м|m|\nН н|n|\nО о|o|\nП п|p|\nР р|r|rolled r\nС с|s|\nТ т|t|\nУ у|u|\nФ ф|f|\nХ х|kh|as in "loch"\nЦ ц|ts|\nЧ ч|ch|\nШ ш|sh|\nЩ щ|shch|a long soft sh\nЪ ъ|(hard sign)|no sound: keeps the letter before it hard\nЫ ы|y|a deep i, no English equivalent\nЬ ь|(soft sign)|no sound: softens the letter before it\nЭ э|e|as in "met"\nЮ ю|yu|\nЯ я|ya|',
+  words: 'Москва|Moskva|Moscow\nРоссия|Rossiya|Russia\nспасибо|spasibo|thank you\nметро|metro|metro\nНовосибирск|Novosibirsk|Novosibirsk\nчай|chay|tea\nресторан|restoran|restaurant\nборщ|borshch|borscht\nСибирь|Sibir|Siberia\nшкола|shkola|school' },
+hebrew: { name: 'Hebrew', lang: 'he-IL', dir: 'rtl', letters: 'א|(silent)|alef: carries a vowel\nב|b / v|bet (v without the dot)\nג|g|gimel\nד|d|dalet\nה|h|he\nו|v|vav (also o or u)\nז|z|zayin\nח|ch|chet (as in "loch")\nט|t|tet\nי|y|yod (also i)\nכ|k / kh|kaf (ך at the end)\nל|l|lamed\nמ|m|mem (ם at the end)\nנ|n|nun (ן at the end)\nס|s|samekh\nע|(silent)|ayin: carries a vowel\nפ|p / f|pe (ף at the end)\nצ|ts|tsadi (ץ at the end)\nק|k|qof\nר|r|resh\nש|sh / s|shin\nת|t|tav',
+  words: 'שלום|shalom|hello, peace\nתודה|toda|thank you\nירושלים|Yerushalayim|Jerusalem\nתל אביב|Tel Aviv|Tel Aviv\nחיפה|Haifa|Haifa\nמים|mayim|water\nספר|sefer|book' },
+arabic: { name: 'Arabic', lang: 'ar', dir: 'rtl', letters: 'ا|a / aa|alif\nب|b|ba\nت|t|ta\nث|th|tha (as in "thin")\nج|j|jim\nح|ḥ|ha (strong, from the throat)\nخ|kh|kha (as in "loch")\nد|d|dal\nذ|dh|dhal (as in "this")\nر|r|ra\nز|z|zay\nس|s|sin\nش|sh|shin\nص|ṣ|sad (deep s)\nض|ḍ|dad (deep d)\nط|ṭ|ta (deep t)\nظ|ẓ|za (deep dh)\nع|ʿ|ayn: a throat sound\nغ|gh|ghayn (like a French r)\nف|f|fa\nق|q|qaf (k far back)\nك|k|kaf\nل|l|lam\nم|m|mim\nن|n|nun\nه|h|ha\nو|w / uu|waw\nي|y / ii|ya',
+  words: 'مصر|Misr|Egypt\nدبي|Dubai|Dubai\nبغداد|Baghdad|Baghdad\nقطر|Qatar|Qatar\nسلام|salam|peace\nكتاب|kitab|book\nعمان|Amman|Amman (or Oman)' },
+hiragana: { name: 'Japanese hiragana', lang: 'ja-JP', dir: 'ltr', letters: 'あ|a\nい|i\nう|u\nえ|e\nお|o\nか|ka\nき|ki\nく|ku\nけ|ke\nこ|ko\nさ|sa\nし|shi\nす|su\nせ|se\nそ|so\nた|ta\nち|chi\nつ|tsu\nて|te\nと|to\nな|na\nに|ni\nぬ|nu\nね|ne\nの|no\nは|ha|also "wa" as a particle\nひ|hi\nふ|fu\nへ|he\nほ|ho\nま|ma\nみ|mi\nむ|mu\nめ|me\nも|mo\nや|ya\nゆ|yu\nよ|yo\nら|ra\nり|ri\nる|ru\nれ|re\nろ|ro\nわ|wa\nを|wo|said "o"; only used as a particle\nん|n',
+  words: 'すし|sushi|sushi\nさくら|sakura|cherry blossom\nありがとう|arigatou|thank you\nねこ|neko|cat\nいぬ|inu|dog\nやま|yama|mountain\nともだち|tomodachi|friend\nひらがな|hiragana|hiragana' },
+katakana: { name: 'Japanese katakana', lang: 'ja-JP', dir: 'ltr', letters: 'ア|a\nイ|i\nウ|u\nエ|e\nオ|o\nカ|ka\nキ|ki\nク|ku\nケ|ke\nコ|ko\nサ|sa\nシ|shi\nス|su\nセ|se\nソ|so\nタ|ta\nチ|chi\nツ|tsu\nテ|te\nト|to\nナ|na\nニ|ni\nヌ|nu\nネ|ne\nノ|no\nハ|ha\nヒ|hi\nフ|fu\nヘ|he\nホ|ho\nマ|ma\nミ|mi\nム|mu\nメ|me\nモ|mo\nヤ|ya\nユ|yu\nヨ|yo\nラ|ra\nリ|ri\nル|ru\nレ|re\nロ|ro\nワ|wa\nヲ|wo|said "o"; rare\nン|n',
+  words: 'カメラ|kamera|camera\nアメリカ|amerika|America\nタクシー|takushii|taxi (ー makes the vowel long)\nコーヒー|koohii|coffee\nホテル|hoteru|hotel\nテニス|tenisu|tennis\nパン|pan|bread\nゲーム|geemu|game' },
+hangul: { name: 'Korean hangul', lang: 'ko-KR', dir: 'ltr', letters: 'ㄱ|g / k|giyeok\nㄴ|n|nieun\nㄷ|d / t|digeut\nㄹ|r / l|rieul\nㅁ|m|mieum\nㅂ|b / p|bieup\nㅅ|s|siot\nㅇ|ng|ieung: silent at the start of a syllable\nㅈ|j|jieut\nㅊ|ch|chieut\nㅋ|k|kieuk\nㅌ|t|tieut\nㅍ|p|pieup\nㅎ|h|hieut\nㅏ|a|\nㅑ|ya|\nㅓ|eo|like the o in "son"\nㅕ|yeo|\nㅗ|o|\nㅛ|yo|\nㅜ|u|\nㅠ|yu|\nㅡ|eu|\nㅣ|i|',
+  words: '서울|Seoul|Seoul\n한국|Hanguk|Korea\n김치|kimchi|kimchi\n부산|Busan|Busan\n안녕|annyeong|hi\n사랑|sarang|love\n한글|Hangeul|hangul' },
+georgian: { name: 'Georgian', lang: 'ka-GE', dir: 'ltr', letters: 'ა|a|ani\nბ|b|bani\nგ|g|gani\nდ|d|doni\nე|e|eni\nვ|v|vini\nზ|z|zeni\nთ|t|tani\nი|i|ini\nკ|k\'|k\'ani (sharp k)\nლ|l|lasi\nმ|m|mani\nნ|n|nari\nო|o|oni\nპ|p\'|p\'ari (sharp p)\nჟ|zh|zhani\nრ|r|rae\nს|s|sani\nტ|t\'|t\'ari (sharp t)\nუ|u|uni\nფ|p|pari\nქ|k|kani\nღ|gh|ghani\nყ|q\'|q\'ari (deep sharp k)\nშ|sh|shini\nჩ|ch|chini\nც|ts|tsani\nძ|dz|dzili\nწ|ts\'|ts\'ili (sharp ts)\nჭ|ch\'|ch\'ari (sharp ch)\nხ|kh|khani\nჯ|j|jani\nჰ|h|hae',
+  words: 'თბილისი|Tbilisi|Tbilisi\nსაქართველო|Sakartvelo|Georgia\nბათუმი|Batumi|Batumi\nღვინო|ghvino|wine\nგამარჯობა|gamarjoba|hello' }
+};
+Object.keys(S).forEach(function (k) {
+  var sc = S[k];
+  sc.items = sc.letters.split('\n').map(function (l, i) { var p = l.split('|'); return { id: k + i, g: p[0], s: p[1], note: p[2] || '' }; });
+  sc.wordItems = sc.words.split('\n').map(function (l, i) { var p = l.split('|'); return { id: k + 'w' + i, g: p[0], s: p[1], note: p[2] || '' }; });
+});
+var sel = $('#script');
+sel.innerHTML = Object.keys(S).map(function (k) { return '<option value="' + k + '">' + esc(S[k].name) + '</option>'; }).join('');
+var saved = Kit.store.get('writing.settings', {});
+['script', 'dir', 'how', 'count'].forEach(function (id) { if (saved[id]) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed); if (saved.mode) mode.set(saved.mode);
+var stats = new Kit.Stats($('#stats')), stage = $('#stage');
+var voiceOn = Kit.store.get('writing.voice', false);
+function paintVoice() { $('#speak').textContent = voiceOn ? '🔊 Voice: on' : '🔈 Voice: off'; }
+$('#speak').onclick = function () { voiceOn = !voiceOn; Kit.store.set('writing.voice', voiceOn); paintVoice(); };
+paintVoice();
+function say(text) {
+  if (!voiceOn || !window.speechSynthesis) return;
+  var sc = S[sel.value], u = new SpeechSynthesisUtterance(text.length <= 3 ? text.split(' ').pop() : text);
+  u.lang = sc.lang; u.rate = 0.8;
+  var v = speechSynthesis.getVoices().filter(function (x) { return x.lang && x.lang.toLowerCase().indexOf(sc.lang.slice(0, 2)) === 0; })[0];
+  if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+var glyphStyle = function () { return S[sel.value].dir === 'rtl' ? ' dir="rtl"' : ''; };
+
+var quiz = new Kit.Quiz({
+  stage: stage, stats: stats, key: 'writing',
+  pool: function () { return mode.value === 'words' ? S[sel.value].wordItems : S[sel.value].items; },
+  id: function (it) { return it.id + (mode.value === 'words' ? '' : $('#dir').value); },
+  mode: function () { return mode.value === 'test' ? 'test' : 'learn'; },
+  count: function () { return +$('#count').value; },
+  ask: function (it, pool) {
+    var sc = S[sel.value];
+    if (mode.value === 'words') {
+      return { type: 'type', prompt: '<small>Read this word</small><span class="script-word"' + glyphStyle() + '>' + esc(it.g) + '</span>', label: esc(it.g), answer: esc(it.s), plain: it.s,
+        accept: [it.s.replace(/ii/g, 'i').replace(/oo/g, 'o').replace(/ou/g, 'o')], explain: esc(it.note) + ' — ' + it.g.split('').map(function (ch) {
+          var m = sc.items.filter(function (x) { return x.g.indexOf(ch) >= 0; })[0]; return m ? esc(ch) + '=' + esc(m.s) : '';
+        }).filter(Boolean).join(' '), after: function () { say(it.g); } };
+    }
+    var toSound = $('#dir').value === 'sound', how = $('#how').value;
+    var q = {
+      type: toSound ? how : 'choice',
+      prompt: toSound ? '<small>What sound does this letter make?</small><span class="big"' + glyphStyle() + '>' + esc(it.g) + '</span>' : '<small>Which letter makes this sound?</small><span class="big" style="font-size:44px">' + esc(it.s) + '</span>',
+      label: esc(toSound ? it.g : it.s),
+      answer: esc(toSound ? it.s : it.g),
+      plain: toSound ? it.s : it.g,
+      accept: toSound ? it.s.split(/\s*\/\s*/) : [],
+      explain: it.note ? esc(it.note) : '',
+      after: toSound ? function () {} : null
+    };
+    if (q.type === 'choice') {
+      var others = pool.filter(function (x) { return x.s !== it.s; });
+      q.choices = Kit.options(q.answer, others.map(function (x) { return esc(toSound ? x.s : x.g); }), 4);
+    }
+    return q;
+  },
+  onShowAnswer: function (it) { say(it.g); }
+});
+
+function explore() {
+  stats.reset();
+  var sc = S[sel.value];
+  stage.innerHTML = '<p style="margin-top:0">' + esc(sc.name) + ': ' + sc.items.length + ' letters. ' + (voiceOn ? 'Tap to hear.' : 'Turn on Voice to hear them.') + '</p><div class="glyphs"' + glyphStyle() + '>' + sc.items.map(function (it) {
+    var m = quiz.boxes.get(it.id + 'sound') >= 3;
+    return '<button type="button" class="' + (m ? 'm' : '') + '" data-g="' + esc(it.g) + '"><b>' + esc(it.g) + '</b><span>' + esc(it.s) + '</span>' + (it.note ? '<small>' + esc(it.note) + '</small>' : '') + '</button>';
+  }).join('') + '</div><h3 style="font-size:15px">Words</h3><ul class="misslist">' + sc.wordItems.map(function (w) {
+    return '<li><span' + glyphStyle() + ' style="font-size:22px">' + esc(w.g) + '</span><span>' + esc(w.s) + '<br><small>' + esc(w.note) + '</small></span></li>';
+  }).join('') + '</ul>';
+  stage.querySelectorAll('.glyphs button').forEach(function (b) { b.onclick = function () { say(b.getAttribute('data-g')); }; });
+}
+function changed() {
+  var s = { mode: mode.value }; ['script', 'dir', 'how', 'count'].forEach(function (id) { s[id] = $('#' + id).value; });
+  Kit.store.set('writing.settings', s);
+  document.querySelectorAll('.q-only').forEach(function (e) { e.classList.toggle('hide', !/learn|test/.test(mode.value)); });
+  document.querySelectorAll('.t-only').forEach(function (e) { e.classList.toggle('hide', mode.value !== 'test'); });
+  if (mode.value === 'explore') explore(); else quiz.start();
+}
+if (window.speechSynthesis) speechSynthesis.getVoices();
+changed();
+})();
+</script>
+</body>
+</html>

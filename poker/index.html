@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Poker Trainer — Learning</title>
-<link rel="stylesheet" href="../assets/kit.css?v=1">
-<link rel="stylesheet" href="../assets/cards.css?v=1">
-<script src="../assets/kit.js?v=1"></script>
+<link rel="stylesheet" href="../assets/kit.css?v=86e453ea">
+<link rel="stylesheet" href="../assets/cards.css?v=43ae6ba1">
+<script src="../assets/kit.js?v=39bc54db"></script>
 <style>
 .grid13{display:grid;grid-template-columns:repeat(13,1fr);gap:1px;max-width:560px;margin:0 auto;font-size:11px}
 .grid13 div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:2px;background:var(--line);color:var(--mut)}
@@ -45,8 +45,8 @@
 <li><b>Call or fold?</b>: call when your chance to win is at least what the call costs compared to the final pot: call ÷ (pot + bet + call).</li>
 </ul></div>
 </main>
-<script src="../assets/cards.js?v=1"></script>
-<script src="poker.js?v=1"></script>
+<script src="../assets/cards.js?v=dce01701"></script>
+<script src="poker.js?v=4dfc82fc"></script>
 <script>
 (function () {
 'use strict';
@@ -168,7 +168,7 @@ function outsDrill() {
   var vs = PK.best(sc.vil.concat(sc.board));
   stage.innerHTML = table(sc) + '<p class="prompt" style="margin-top:12px"><small>You are behind (they have ' + PK.CATS[vs.cat].toLowerCase() + '). How many cards put you ahead on the next card?</small></p>' +
     '<form class="answer" autocomplete="off"><input id="o" inputmode="numeric" placeholder="Number of outs"><button class="btn primary">Check</button></form><div class="fbwrap"></div>';
-  var inp = $('#o'); if (!('ontouchstart' in window)) inp.focus();
+  var inp = $('#o'); if (!Kit.touch) inp.focus();
   stage.querySelector('form').onsubmit = function (e) {
     e.preventDefault(); if (inp.readOnly) return;
     var ok = parseInt(inp.value, 10) === sc.outs.length; inp.readOnly = true;

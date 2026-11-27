@@ -18,6 +18,30 @@ var Kit = (function () {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
+  var actx = null;
+  K.audio = function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  };
+  function unlock() {
+    var a = K.audio();
+    if (a) { var b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); }
+    if (window.speechSynthesis && !K._spoke) { try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); K._spoke = 1; } catch (e) {} }
+    ['touchend', 'pointerdown', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, unlock, true); });
+  }
+  ['touchend', 'pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+  K.touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  K.say = function (text, lang, rate) {
+    if (!window.speechSynthesis) return false;
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang || 'en-US'; u.rate = rate || 0.9;
+    var vs = speechSynthesis.getVoices(), l = (lang || 'en').toLowerCase();
+    var v = vs.filter(function (x) { return x.lang && x.lang.toLowerCase().replace('_', '-') === l; })[0] || vs.filter(function (x) { return x.lang && x.lang.toLowerCase().slice(0, 2) === l.slice(0, 2); })[0];
+    if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
+  };
   K.$ = function (sel, root) { return (root || document).querySelector(sel); };
   K.el = function (tag, attrs, html) {
     var e = document.createElement(tag);
@@ -78,6 +102,7 @@ var Kit = (function () {
     var h = K.el('header', { class: 'top' });
     h.innerHTML = '<h1>' + K.esc(title) + '</h1><div class="right"><a class="navbtn" href="../">All tools</a>' +
       '<button class="iconbtn" id="themeBtn" type="button"></button></div>';
+    if (window.LEARNING_HOME) h.querySelector('.navbtn').href = window.LEARNING_HOME;
     main.insertBefore(h, main.firstChild);
     var b = h.querySelector('#themeBtn');
     function paint() {
@@ -93,7 +118,7 @@ var Kit = (function () {
       paint();
     });
     paint();
-    var f = K.el('footer', null, 'Part of <a href="../">Learning</a> by CRB. Progress is saved only in this browser.');
+    var f = K.el('footer', null, 'Part of <a href="' + (window.LEARNING_HOME || '../') + '">Learning</a> by CRB. Progress is saved only in this browser.');
     main.appendChild(f);
   };
   document.addEventListener('DOMContentLoaded', function () { if (document.body.hasAttribute('data-title')) K.chrome(); });
@@ -229,7 +254,7 @@ var Kit = (function () {
         var inp = stage.querySelector('input');
         stage.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); if (!answered) check(inp.value); else next(); });
         stage.querySelector('[data-a=give]').addEventListener('click', function () { if (!answered) check(''); });
-        if (!('ontouchstart' in window)) inp.focus();
+        if (!K.touch) inp.focus();
       } else {
         stage.querySelectorAll('.choices button').forEach(function (b) {
           b.addEventListener('click', function () { if (!answered) check(+b.getAttribute('data-i')); });

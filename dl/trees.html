@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.LEARNING_HOME="https://brknue.github.io/learning/";window.LEARNING_MEDIA="https://brknue.github.io/learning/trees/";</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Trees — Learning</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#666;--line:#e5e5e5;--hover:#f5f5f5;--btn:#111;--btnfg:#fff;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700;--okbg:#e9f7ee;--badbg:#fdecee;--warnbg:#fff6dd;--card:#fafafa}
+[data-theme=dark]{--bg:#0d0d0d;--fg:#eee;--mut:#9a9a9a;--line:#2a2a2a;--hover:#181818;--btn:#eee;--btnfg:#000;--ok:#4ac26b;--bad:#ff7b72;--warn:#d4a72c;--okbg:#0f2a18;--badbg:#341417;--warnbg:#2e2408;--card:#141414}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+img,svg,canvas{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+main{max-width:880px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 48px max(16px,env(safe-area-inset-right))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;flex-wrap:wrap}
+header.top h1{font-size:22px;margin:0;font-weight:650}
+header.top .right{display:flex;gap:8px;align-items:center}
+.navbtn,.iconbtn{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:600;font-size:14px;background:var(--bg);cursor:pointer}
+.iconbtn{width:38px;padding:0}
+@media (hover:hover){.navbtn:hover,.iconbtn:hover{background:var(--hover)}}
+.lead{color:var(--mut);margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:10px;margin:0 0 16px;overflow:hidden}
+.stats div{padding:8px 10px;border-inline-start:1px solid var(--line)}
+.stats div:first-child{border:0}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:10px}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);min-width:0}
+.controls select,.controls input[type=number]{height:40px;font-size:16px;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;color:var(--fg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--mut);min-height:40px;font-size:15px;white-space:nowrap;touch-action:manipulation}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.btn{min-height:44px;touch-action:manipulation;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 14px;cursor:pointer;font-weight:600}
+@media (hover:hover){.btn:hover{background:var(--hover)}}
+.btn.primary{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+.btn:disabled{opacity:.45;cursor:default}
+.stage{border:1px solid var(--line);border-radius:12px;padding:20px;min-height:200px;background:var(--card)}
+.prompt{font-size:22px;font-weight:600;margin:0 0 16px;text-align:center}
+.prompt .big{font-size:64px;line-height:1.1;display:block;font-weight:500}
+.prompt small{display:block;color:var(--mut);font-size:14px;font-weight:400}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.choices button{min-height:52px;touch-action:manipulation;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;padding:8px 12px;text-align:start;display:flex;gap:10px;align-items:center}
+@media (hover:hover){.choices button:hover{background:var(--hover)}}
+.choices kbd{color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-family:inherit}
+.choices button.right{border-color:var(--ok);background:var(--okbg)}
+.choices button.wrong{border-color:var(--bad);background:var(--badbg)}
+.answer{display:flex;gap:8px;max-width:480px;margin:0 auto}
+.answer input{flex:1;height:48px;font-size:18px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);font-size:18px;min-width:0}
+.fb{margin:14px auto 0;padding:10px 12px;border-radius:8px;max-width:640px}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb.warn{background:var(--warnbg);color:var(--warn)}
+.fb .more{color:var(--fg);display:block;margin-top:4px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.progress{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:-8px 0 16px}
+.progress i{display:block;height:100%;background:var(--fg);width:0;transition:width .2s}
+.result h2{margin:0 0 4px;text-align:center}
+.result .score{text-align:center;font-size:44px;font-weight:700}
+.misslist{list-style:none;padding:0;margin:16px 0 0;border-top:1px solid var(--line)}
+.misslist li{padding:8px 4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.misslist li span:last-child{color:var(--mut);text-align:end}
+.how{margin-top:28px;color:var(--mut);font-size:14px}
+.how h2{font-size:16px;color:var(--fg);margin:0 0 6px}
+.how ul{padding-inline-start:20px;margin:6px 0}
+.mastery{font-size:13px;color:var(--mut);text-align:center;margin-top:12px}
+table.chart{border-collapse:collapse;font-size:12px;margin:0 auto}
+table.chart td,table.chart th{border:1px solid var(--line);padding:2px 4px;text-align:center;min-width:26px}
+footer{color:var(--mut);font-size:13px;padding:28px 0 8px}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hide{display:none!important}
+@media (max-width:520px){.stats b{font-size:17px}.prompt .big{font-size:52px}.stage{padding:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* tablets: use the extra width */
+@media (min-width:760px) and (max-width:1100px){main{max-width:960px}}
+@media (max-width:520px){.controls{padding:10px;gap:8px 12px}.controls label{flex:1 1 140px}.controls select{width:100%}.stats div{padding:6px 8px}.stats span{font-size:11px}header.top h1{font-size:20px}}
+@media (pointer:coarse){.choices kbd,.acts kbd{display:none}}
+.credits{font-size:12px;color:var(--mut);margin-top:16px}
+.credits a{color:inherit}
+
+</style>
+<script>
+/* Shared helpers for every Learning tool.
+   All tools share the brknue.github.io origin with the other sites, so every
+   localStorage key here starts with "learning." (theme uses "plain.theme" on
+   purpose, so dark mode matches the Projects site). */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('plain.theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+
+var Kit = (function () {
+  'use strict';
+  var K = {};
+
+  K.esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var actx = null;
+  K.audio = function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  };
+  function unlock() {
+    var a = K.audio();
+    if (a) { var b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); }
+    if (window.speechSynthesis && !K._spoke) { try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); K._spoke = 1; } catch (e) {} }
+    ['touchend', 'pointerdown', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, unlock, true); });
+  }
+  ['touchend', 'pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+  K.touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  K.say = function (text, lang, rate) {
+    if (!window.speechSynthesis) return false;
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang || 'en-US'; u.rate = rate || 0.9;
+    var vs = speechSynthesis.getVoices(), l = (lang || 'en').toLowerCase();
+    var v = vs.filter(function (x) { return x.lang && x.lang.toLowerCase().replace('_', '-') === l; })[0] || vs.filter(function (x) { return x.lang && x.lang.toLowerCase().slice(0, 2) === l.slice(0, 2); })[0];
+    if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
+  };
+  K.$ = function (sel, root) { return (root || document).querySelector(sel); };
+  K.el = function (tag, attrs, html) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'text') e.textContent = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+  K.shuffle = function (a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  };
+  K.pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  K.sample = function (a, n) { return K.shuffle(a).slice(0, n); };
+  K.uniq = function (a) { var s = {}, o = []; a.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; };
+
+  K.store = {
+    get: function (k, d) { try { var v = localStorage.getItem('learning.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('learning.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* Loose answer matching for typed answers */
+  K.norm = function (s) {
+    return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/['\u2019`.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+      .replace(/^the /, '').replace(/(^| )saint(?= |$)/g, '$1st').replace(/ /g, '');
+  };
+  K.lev = function (a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) d[i] = [i];
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  };
+  /* returns 'right' | 'close' | 'wrong' */
+  K.grade = function (given, answers, strict) {
+    var g = K.norm(given);
+    if (!g) return 'wrong';
+    var best = 99;
+    for (var i = 0; i < answers.length; i++) {
+      var a = K.norm(answers[i]);
+      if (g === a) return 'right';
+      best = Math.min(best, K.lev(g, a) / Math.max(1, a.length) * 10 + (a.length < 5 ? 5 : 0));
+    }
+    return !strict && best <= 2.6 ? 'close' : 'wrong';
+  };
+
+  /* Page chrome: header with back link + theme toggle, injected into <main> */
+  K.chrome = function () {
+    var main = document.querySelector('main');
+    var title = document.body.getAttribute('data-title') || document.title;
+    var h = K.el('header', { class: 'top' });
+    h.innerHTML = '<h1>' + K.esc(title) + '</h1><div class="right"><a class="navbtn" href="../">All tools</a>' +
+      '<button class="iconbtn" id="themeBtn" type="button"></button></div>';
+    if (window.LEARNING_HOME) h.querySelector('.navbtn').href = window.LEARNING_HOME;
+    main.insertBefore(h, main.firstChild);
+    var b = h.querySelector('#themeBtn');
+    function paint() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      b.textContent = dark ? '☀' : '☾';
+      b.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode');
+    }
+    b.addEventListener('click', function () {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var t = dark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      try { localStorage.setItem('plain.theme', t); } catch (e) {}
+      paint();
+    });
+    paint();
+    var f = K.el('footer', null, 'Part of <a href="' + (window.LEARNING_HOME || '../') + '">Learning</a> by CRB. Progress is saved only in this browser.');
+    main.appendChild(f);
+  };
+  document.addEventListener('DOMContentLoaded', function () { if (document.body.hasAttribute('data-title')) K.chrome(); });
+
+  /* Segmented control: <div class="seg" data-name="mode"><button data-v="learn">…</button>…</div> */
+  K.seg = function (root, onChange) {
+    var btns = root.querySelectorAll('button');
+    function set(v) {
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v ? 'true' : 'false'); });
+      root.value = v;
+    }
+    btns.forEach(function (b) {
+      b.type = 'button';
+      b.addEventListener('click', function () { set(b.getAttribute('data-v')); if (onChange) onChange(root.value); });
+    });
+    var start = root.querySelector('[aria-pressed=true]') || btns[0];
+    set(start.getAttribute('data-v'));
+    root.set = set;
+    return root;
+  };
+
+  /* Stats bar: accuracy, time, streak, done */
+  K.Stats = function (el) {
+    var s = this;
+    el.classList.add('stats');
+    el.innerHTML = '<div><b data-k="acc">–</b><span>Accuracy</span></div><div><b data-k="time">0:00</b><span>Time</span></div>' +
+      '<div><b data-k="streak">0</b><span>Streak</span></div><div><b data-k="done">0</b><span>Done</span></div>';
+    s.reset = function (total) {
+      s.right = 0; s.wrong = 0; s.half = 0; s.streak = 0; s.best = 0; s.done = 0; s.total = total || 0;
+      s.t0 = Date.now(); s.running = true; s.paint();
+    };
+    s.add = function (result) { /* 'right' | 'close' | 'wrong' */
+      s.done++;
+      if (result === 'right') { s.right++; s.streak++; }
+      else if (result === 'close') { s.half++; s.streak++; }
+      else { s.wrong++; s.streak = 0; }
+      s.best = Math.max(s.best, s.streak);
+      s.paint();
+    };
+    s.score = function () { return s.right + s.half / 2; };
+    s.stop = function () { s.running = false; s.elapsed = Date.now() - s.t0; };
+    s.time = function () {
+      var ms = s.running ? Date.now() - s.t0 : (s.elapsed || 0), sec = Math.floor(ms / 1000);
+      return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+    };
+    s.paint = function () {
+      var q = function (k) { return el.querySelector('[data-k=' + k + ']'); };
+      q('acc').textContent = s.done ? Math.round(s.score() / s.done * 100) + '%' : '–';
+      q('streak').textContent = s.streak + (s.best > s.streak ? ' (' + s.best + ')' : '');
+      q('done').textContent = s.done + (s.total ? '/' + s.total : '');
+      q('time').textContent = s.time();
+    };
+    setInterval(function () { if (s.running) el.querySelector('[data-k=time]').textContent = s.time(); }, 1000);
+    s.reset();
+  };
+
+  /* Leitner boxes, saved per tool: box 0 = new/missed … 4 = mastered */
+  K.Boxes = function (key) {
+    var data = K.store.get(key + '.boxes', {});
+    this.get = function (id) { return data[id] || 0; };
+    this.mark = function (id, ok) { data[id] = ok ? Math.min(4, (data[id] || 0) + 1) : 0; K.store.set(key + '.boxes', data); };
+    this.mastered = function (ids) { return ids.filter(function (i) { return (data[i] || 0) >= 3; }).length; };
+    this.weighted = function (items, idOf, avoid) {
+      var tot = 0, w = items.map(function (it) {
+        var x = idOf(it) === avoid ? 0 : (5 - (data[idOf(it)] || 0)) * (data[idOf(it)] == null ? 0.8 : 1);
+        tot += x; return x;
+      });
+      var r = Math.random() * tot;
+      for (var i = 0; i < items.length; i++) { r -= w[i]; if (r <= 0 && w[i] > 0) return items[i]; }
+      return items[0];
+    };
+    this.clear = function () { data = {}; K.store.set(key + '.boxes', data); };
+  };
+
+  /* Generic question loop.
+     opts: stage, stats, key, pool() -> items, id(item) -> string,
+           ask(item, pool) -> {prompt, answer, choices?, accept?, type, explain?, after?(stageEl)},
+           mode 'learn'|'test', count (number or 0=all), onEnd? */
+  K.Quiz = function (opts) {
+    var q = this, stage = opts.stage, boxes = new K.Boxes(opts.key);
+    var order = [], idx = 0, misses = [], cur = null, answered = false, lastId = null, keyHandler = null;
+    q.boxes = boxes;
+
+    q.start = function (only) {
+      var pool = only || opts.pool();
+      misses = []; idx = 0; lastId = null;
+      if (opts.mode() === 'test') {
+        order = K.shuffle(pool);
+        var n = opts.count();
+        if (n && n < order.length) order = order.slice(0, n);
+        opts.stats.reset(order.length);
+      } else {
+        order = pool;
+        opts.stats.reset(0);
+      }
+      q.only = only || null;
+      next();
+    };
+
+    function poolNow() { return q.only || opts.pool(); }
+
+    function next() {
+      answered = false;
+      var item;
+      if (opts.mode() === 'test') {
+        if (idx >= order.length) return finish();
+        item = order[idx++];
+      } else {
+        item = boxes.weighted(order, opts.id, lastId);
+      }
+      lastId = opts.id(item);
+      cur = { item: item, q: opts.ask(item, poolNow()) };
+      render();
+    }
+
+    function render() {
+      var Q = cur.q, h = '';
+      if (opts.mode() === 'test') h += '<div class="progress"><i style="width:' + ((idx - 1) / order.length * 100) + '%"></i></div>';
+      h += '<div class="prompt">' + Q.prompt + '</div>';
+      if (Q.type === 'type') {
+        h += '<form class="answer" autocomplete="off"><input aria-label="Your answer" spellcheck="false" autocapitalize="off" placeholder="Type your answer">' +
+          '<button class="btn primary">Check</button></form>';
+      } else {
+        h += '<div class="choices">' + Q.choices.map(function (c, i) {
+          return '<button type="button" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + c + '</span></button>';
+        }).join('') + '</div>';
+      }
+      h += '<div class="fbwrap"></div><div class="row act">' +
+        (Q.type === 'type' ? '<button type="button" class="btn" data-a="give">Show answer</button>' : '') + '</div>';
+      stage.innerHTML = h;
+      if (Q.after) Q.after(stage);
+      if (Q.type === 'type') {
+        var inp = stage.querySelector('input');
+        stage.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); if (!answered) check(inp.value); else next(); });
+        stage.querySelector('[data-a=give]').addEventListener('click', function () { if (!answered) check(''); });
+        if (!K.touch) inp.focus();
+      } else {
+        stage.querySelectorAll('.choices button').forEach(function (b) {
+          b.addEventListener('click', function () { if (!answered) check(+b.getAttribute('data-i')); });
+        });
+      }
+    }
+
+    function check(given) {
+      answered = true;
+      var Q = cur.q, res;
+      if (Q.type === 'type') res = K.grade(given, [Q.plain || Q.answer].concat(Q.accept || []), Q.strict);
+      else {
+        res = Q.choices[given] === Q.answer ? 'right' : 'wrong';
+        stage.querySelectorAll('.choices button').forEach(function (b) {
+          var c = Q.choices[+b.getAttribute('data-i')];
+          if (c === Q.answer) b.classList.add('right');
+          else if (+b.getAttribute('data-i') === given) b.classList.add('wrong');
+          b.disabled = true;
+        });
+      }
+      opts.stats.add(res);
+      boxes.mark(opts.id(cur.item), res !== 'wrong');
+      if (res !== 'right') misses.push({ item: cur.item, q: Q, given: given, res: res });
+      if (opts.onAnswer) opts.onAnswer(cur.item, res);
+      var cls = res === 'right' ? 'ok' : res === 'close' ? 'warn' : 'bad';
+      var msg = res === 'right' ? 'Correct' : res === 'close' ? 'Almost — check the spelling: <b>' + Q.answer + '</b> (half point)' : 'The answer is <b>' + Q.answer + '</b>';
+      stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + cls + '">' + msg +
+        (Q.explain ? '<span class="more">' + Q.explain + '</span>' : '') + '</div>';
+      var act = stage.querySelector('.act');
+      act.innerHTML = '<button type="button" class="btn primary" data-a="next">Next ⏎</button>';
+      act.querySelector('[data-a=next]').addEventListener('click', next);
+      var inp = stage.querySelector('input'); if (inp) inp.readOnly = true;
+      if (Q.type !== 'type') act.querySelector('button').focus();
+      if (opts.onShowAnswer) opts.onShowAnswer(cur.item, res, stage);
+      mastery();
+    }
+
+    function mastery() {
+      var ids = poolNow().map(opts.id);
+      var m = stage.querySelector('.mastery') || stage.appendChild(K.el('p', { class: 'mastery' }));
+      m.textContent = 'Mastered ' + boxes.mastered(ids) + ' of ' + ids.length + ' (answered right 3 times in a row)';
+    }
+
+    function finish() {
+      opts.stats.stop();
+      var s = opts.stats, pct = Math.round(s.score() / Math.max(1, s.done) * 100);
+      var best = K.store.get(opts.key + '.best', null);
+      var newBest = best == null || pct > best;
+      if (newBest) K.store.set(opts.key + '.best', pct);
+      var h = '<div class="result"><h2>Finished</h2><div class="score">' + s.score() + ' / ' + s.done + '</div>' +
+        '<p style="text-align:center;color:var(--mut);margin:0">' + pct + '% in ' + s.time() + (newBest ? ' · new personal best' : ' · best ' + best + '%') + '</p>' +
+        '<div class="row"><button class="btn primary" data-a="again">Go again</button>' +
+        (misses.length ? '<button class="btn" data-a="miss">Practise the ' + misses.length + ' miss' + (misses.length > 1 ? 'es' : '') + '</button>' : '') + '</div>';
+      if (misses.length) {
+        h += '<ul class="misslist">' + misses.map(function (m) {
+          var g = m.q.type === 'type' ? (m.given ? K.esc(m.given) : '—') : (m.q.choices[m.given] || '—');
+          return '<li><span>' + (m.q.label || m.q.prompt.replace(/<[^>]+>/g, ' ')) + '</span><span>' + m.q.answer + (m.res === 'close' ? ' (spelling)' : '') + '<br><small>you: ' + g + '</small></span></li>';
+        }).join('') + '</ul>';
+      }
+      h += '</div>';
+      stage.innerHTML = h;
+      stage.querySelector('[data-a=again]').addEventListener('click', function () { q.start(); });
+      var mb = stage.querySelector('[data-a=miss]');
+      if (mb) mb.addEventListener('click', function () { q.start(misses.map(function (m) { return m.item; })); });
+      if (opts.onEnd) opts.onEnd();
+    }
+
+    keyHandler = function (e) {
+      if (!cur || !stage.isConnected || stage.offsetParent === null) return;
+      var tag = e.target && e.target.tagName;
+      if (/INPUT|SELECT|TEXTAREA/.test(tag)) return;
+      if (!answered && cur.q.type !== 'type' && /^[1-9]$/.test(e.key)) {
+        var b = stage.querySelector('.choices button[data-i="' + (+e.key - 1) + '"]');
+        if (b) { e.preventDefault(); b.click(); }
+      } else if (answered && e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+        e.preventDefault(); next();
+      }
+    };
+    document.addEventListener('keydown', keyHandler);
+  };
+
+  /* Build multiple-choice options: answer + n-1 distinct distractors */
+  K.options = function (answer, candidates, n) {
+    var c = K.uniq(candidates.filter(function (x) { return x !== answer; }));
+    return K.shuffle([answer].concat(K.sample(c, (n || 4) - 1)));
+  };
+
+  return K;
+})();
+
+</script>
+</head>
+<body data-title="Trees">
+<main></main>
+<script>
+/* Photos (and recordings) from Wikimedia Commons; credit and licence on each item. */
+var ITEMS = [
+{
+"name": "English oak",
+"img": "img/english-oak.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Quercus_robur.jpg\" rel=\"noopener\">unknown author</a>, CC BY-SA 3.0",
+"info": "Lobed leaves with tiny ear-like lobes at the base; acorns on long stalks."
+},
+{
+"name": "Silver birch",
+"img": "img/silver-birch.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Betula_pendula_Finland.jpg\" rel=\"noopener\">Percita at Flickr</a>, CC BY-SA 2.0",
+"info": "White papery bark with black diamond marks; small triangular leaves."
+},
+{
+"name": "European beech",
+"img": "img/european-beech.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Fagus-sylvatica-cansiglio-forest-italy.jpg\" rel=\"noopener\">GooseCanada</a>, CC BY-SA 4.0",
+"info": "Smooth grey bark; oval wavy-edged leaves; triangular beech nuts."
+},
+{
+"name": "Horse chestnut",
+"img": "img/horse-chestnut.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Illustration_Aesculus_hippocastanum0_clean.jpg\" rel=\"noopener\">User:Kilom691</a>, Public domain",
+"info": "Hand-shaped leaves of 5–7 leaflets; spiky cases with shiny conkers."
+},
+{
+"name": "Sycamore maple",
+"img": "img/sycamore-maple.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Acer_pseudoplatanus_005.jpg\" rel=\"noopener\">Willow</a>, CC BY 2.5",
+"info": "Five-lobed leaves; paired winged seeds that spin like helicopters."
+},
+{
+"name": "Sugar maple",
+"img": "img/sugar-maple.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Acer_saccharum_1-jgreenlee_(5098070608).jpg\" rel=\"noopener\">Superior National Forest</a>, CC BY 2.0",
+"info": "The maple-syrup tree; brilliant orange-red in autumn."
+},
+{
+"name": "Weeping willow",
+"img": "img/weeping-willow.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Ch%C3%A2teau_de_Chenonceau_-_jardin_Russell-Page_(01).jpg\" rel=\"noopener\">Fab5669</a>, CC BY-SA 4.0",
+"info": "Long hanging branches that sweep the ground, usually near water."
+},
+{
+"name": "European ash",
+"img": "img/european-ash.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Fraxinus_excelsior.jpg\" rel=\"noopener\">No machine-readable author provided. MPF assumed (based on copyright claims).</a>, CC BY 2.5",
+"info": "Leaves of many paired leaflets; black buds in winter; bunches of 'keys'."
+},
+{
+"name": "Small-leaved lime",
+"img": "img/small-leaved-lime.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Tilia-cordata2.JPG\" rel=\"noopener\">unknown author</a>, CC BY-SA 3.0",
+"info": "Heart-shaped leaves; sweet-scented flowers hanging from a pale leaf-like wing."
+},
+{
+"name": "London plane",
+"img": "img/london-plane.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Berkeley_Square_-_geograph.org.uk_-_911963.jpg\" rel=\"noopener\">Richard Croft</a>, CC BY-SA 2.0",
+"info": "Bark that flakes off in camouflage patches; spiky seed balls; city street tree."
+},
+{
+"name": "Rowan",
+"img": "img/rowan.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Rowan_tree_20081002b.jpg\" rel=\"noopener\">Eeno11</a>, CC BY-SA 3.0",
+"info": "Feathery leaves and bright red berry bunches in late summer."
+},
+{
+"name": "Common alder",
+"img": "img/common-alder.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:20120904Alnus_glutinosa01.jpg\" rel=\"noopener\">AnRo0002</a>, CC0",
+"info": "Round leaves notched at the tip; small woody 'cones'; grows by water."
+},
+{
+"name": "Hornbeam",
+"img": "img/hornbeam.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Carpinus_betulus_-_Hunsr%C3%BCck_001.jpg\" rel=\"noopener\">Willow</a>, CC BY 2.5",
+"info": "Grey fluted, muscle-like trunk; ridged leaves; often a hedge."
+},
+{
+"name": "Black walnut",
+"img": "img/black-walnut.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Black_Walnut_nut_and_leave_detail.JPG\" rel=\"noopener\">unknown author</a>, Public domain",
+"info": "Long leaves of many leaflets; round green-husked nuts."
+},
+{
+"name": "Sweet chestnut",
+"img": "img/sweet-chestnut.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Chestnuts.jpg\" rel=\"noopener\">Fir0002</a>, GFDL 1.2",
+"info": "Long saw-toothed leaves; spiral-twisted bark; edible chestnuts in spiny cases."
+},
+{
+"name": "Quaking aspen",
+"img": "img/quaking-aspen.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:2013-10-06_15_04_21_Aspens_during_autumn_along_the_Changing_Canyon_Nature_Trail_in_Lamoille_Canyon%2C_Nevada.jpg\" rel=\"noopener\">Famartin</a>, CC BY-SA 3.0",
+"info": "Round leaves on flat stalks that tremble in the slightest wind; white bark."
+},
+{
+"name": "Japanese maple",
+"img": "img/japanese-maple.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Acer_palmatum0.jpg\" rel=\"noopener\">Kurt Stüber [1]</a>, CC BY-SA 3.0",
+"info": "Small, deeply cut star-shaped leaves, often red; garden tree."
+},
+{
+"name": "Japanese cherry",
+"img": "img/japanese-cherry.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Cerisier_du_Japon_Prunus_serrulata.jpg\" rel=\"noopener\">Myrabella</a>, CC BY-SA 3.0",
+"info": "Clouds of pink or white blossom in spring; shiny banded bark."
+},
+{
+"name": "Southern magnolia",
+"img": "img/southern-magnolia.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Magn%C3%B2lia_a_Verbania.JPG\" rel=\"noopener\">Josep Renalias Lohen11</a>, CC BY-SA 3.0",
+"info": "Huge white fragrant flowers and glossy leathery leaves."
+},
+{
+"name": "Holly",
+"img": "img/holly.jpg",
+"group": "Broadleaf",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Ilex-aquifolium_(Europaeische_Stechpalme-1).jpg\" rel=\"noopener\">Jürgen Howaldt</a>, CC BY-SA 2.0 de",
+"info": "Spiky glossy evergreen leaves and red berries on female trees."
+},
+{
+"name": "Norway spruce",
+"img": "img/norway-spruce.jpg",
+"group": "Conifer & ancient",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Kuusk_Keila-Paldiski_rdt_%C3%A4%C3%A4res.jpg\" rel=\"noopener\">Ivar Leidus</a>, CC BY-SA 3.0 ee",
+"info": "The classic Christmas tree; sharp needles; long hanging cones."
+},
+{
+"name": "Scots pine",
+"img": "img/scots-pine.jpg",
+"group": "Conifer & ancient",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Skuleskogen_pine.jpg\" rel=\"noopener\">Mickaël Delcey (Silverkey)</a>, CC BY-SA 3.0",
+"info": "Orange-red upper bark; needles in pairs; flat-topped crown when old."
+},
+{
+"name": "European larch",
+"img": "img/european-larch.jpg",
+"group": "Conifer & ancient",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:L'A_de_Bran%2C_(1798_m)_Val_d'Anniviers._Europese_larix_(Larix_decidua)_01.JPG\" rel=\"noopener\">Dominicus Johannes Bergsma</a>, CC BY-SA 4.0",
+"info": "A conifer that drops its needles in autumn; soft needles in tufts."
+},
+{
+"name": "Giant sequoia",
+"img": "img/giant-sequoia.jpg",
+"group": "Conifer & ancient",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Grizzly_Giant_Mariposa_Grove.jpg\" rel=\"noopener\">Mike Murphy (talk · contribs)</a>, CC BY-SA 3.0",
+"info": "The most massive tree on Earth; spongy red-brown bark."
+},
+{
+"name": "Coast redwood",
+"img": "img/coast-redwood.jpg",
+"group": "Conifer & ancient",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:US_199_Redwood_Highway.jpg\" rel=\"noopener\">Acroterion</a>, CC BY-SA 4.0",
+"info": "The tallest tree on Earth, over 110 m; fog-loving, California."
+},
+{
+"name": "Monkey puzzle",
+"img": "img/monkey-puzzle.jpg",
+"group": "Conifer & ancient",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Araucaria_en_Parque_Nacional_Conguillio.jpg\" rel=\"noopener\">Vicente Fernández Rioja</a>, CC BY-SA 4.0",
+"info": "Branches covered in sharp, overlapping triangular leaves; from Chile."
+},
+{
+"name": "Yew",
+"img": "img/yew.jpg",
+"group": "Conifer & ancient",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Taxus_baccata_MHNT.jpg\" rel=\"noopener\">Didier Descouens</a>, CC BY-SA 4.0",
+"info": "Dark flat needles and red berry-like cones; very long-lived and poisonous."
+},
+{
+"name": "Cedar of Lebanon",
+"img": "img/cedar-of-lebanon.jpg",
+"group": "Conifer & ancient",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:C%C3%A8dre_du_Liban_Barouk_2005.jpg\" rel=\"noopener\">Olivier BEZES</a>, CC BY 2.5",
+"info": "Flat, layered branches like plates; barrel-shaped upright cones."
+},
+{
+"name": "Douglas fir",
+"img": "img/douglas-fir.jpg",
+"group": "Conifer & ancient",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Pseudotsuga_menziesii_4584.JPG\" rel=\"noopener\">Walter Siegmund (talk)</a>, CC BY-SA 3.0",
+"info": "Cones with three-pointed bracts sticking out like mouse tails."
+},
+{
+"name": "Ginkgo",
+"img": "img/ginkgo.jpg",
+"group": "Conifer & ancient",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:GINKGOBAUM-2.jpg\" rel=\"noopener\">EecherplazGinkgo06.jpg: Cayambe derivative work: Ginkgotree (talk)</a>, CC BY-SA 3.0",
+"info": "Fan-shaped leaves; a 'living fossil' from the age of dinosaurs."
+},
+{
+"name": "Baobab",
+"img": "img/baobab.jpg",
+"group": "Warm climate",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Baobab_and_elephant%2C_Tanzania.jpg\" rel=\"noopener\">Ferdinand Reus from Arnhem, Holland</a>, CC BY-SA 2.0",
+"info": "Huge bottle-shaped trunk that stores water; African savanna."
+},
+{
+"name": "Olive",
+"img": "img/olive.jpg",
+"group": "Warm climate",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Olea_europaea_cuspidata-africana_Cape_Town.JPG\" rel=\"noopener\">Abu Shawka</a>, Public domain",
+"info": "Silvery narrow leaves and gnarled trunks; Mediterranean."
+},
+{
+"name": "Tasmanian blue gum",
+"img": "img/tasmanian-blue-gum.jpg",
+"group": "Warm climate",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Eucalyptus_globulus_subsp._maidenii.jpg\" rel=\"noopener\">Ian Brooker and David Kleinig</a>, CC BY 3.0 au",
+"info": "Eucalyptus with peeling bark and blue-grey young leaves; smells of eucalyptus oil."
+},
+{
+"name": "Coconut palm",
+"img": "img/coconut-palm.jpg",
+"group": "Warm climate",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Cocos_nucifera_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-187.jpg\" rel=\"noopener\">Franz Eugen Köhler, Köhler&#x27;s Medizinal-Pflanzen</a>, Public domain",
+"info": "Tall slender trunk topped with feathery fronds; coconuts."
+},
+{
+"name": "Jacaranda",
+"img": "img/jacaranda.jpg",
+"group": "Warm climate",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Jacarand%C3%A1-mimoso_(do_tupi_%C3%AEakarand%C3%A1)_-_54942878507_02.jpg\" rel=\"noopener\">O Tupinólogo</a>, CC BY 4.0",
+"info": "Covered in violet-blue trumpet flowers; fern-like leaves."
+},
+{
+"name": "Banyan",
+"img": "img/banyan.jpg",
+"group": "Warm climate",
+"credit": "Photo: <a href=\"https://commons.wikimedia.org/wiki/File:Great_banyan_tree_kol.jpg\" rel=\"noopener\">McKay Savage</a>, CC BY 2.0",
+"info": "A fig whose aerial roots grow down from branches into new trunks."
+}
+];
+
+</script>
+<script>
+/* Photo quiz page: Kit.photoQuiz({ key, lead, how, groupName, items: [{ name, img, group, info, credit, audio, alt }], prompt, audioFirst })
+   Every item has a photo (img) from Wikimedia Commons with its credit; audio items (birds) can be asked by sound. */
+Kit.photoQuiz = function (cfg) {
+  'use strict';
+  var $ = Kit.$, esc = Kit.esc;
+  var BASE = window.LEARNING_MEDIA || '';
+  var groups = Kit.uniq(cfg.items.map(function (i) { return i.group; }).filter(Boolean));
+  var hasAudio = cfg.items.some(function (i) { return i.audio; });
+  var main = document.querySelector('main');
+  var wrap = Kit.el('div');
+  wrap.innerHTML = '<p class="lead">' + cfg.lead + '</p><div id="stats"></div>' +
+    '<div class="controls">' +
+    '<label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button></div></label>' +
+    (hasAudio ? '<label>Ask by<select id="ask"><option value="sound">Sound only</option><option value="photo">Photo</option><option value="both">Sound and photo</option></select></label>' : '') +
+    (groups.length > 1 ? '<label>' + esc(cfg.groupName || 'Group') + '<select id="group"><option value="">All</option>' + groups.map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('') + '</select></label>' : '') +
+    '<label class="q-only">Answer by<select id="how"><option value="choice">Choosing</option><option value="type">Typing</option></select></label>' +
+    '<label class="q-only">Options<select id="diff"><option value="easy">Easy (mixed)</option><option value="hard">Hard (look-alikes)</option></select></label>' +
+    '<label class="t-only">Questions<select id="count"><option>10</option><option>25</option><option value="0">All</option></select></label>' +
+    '</div><div class="stage" id="stage"></div>' +
+    '<div class="how"><h2>How it works</h2><ul>' + (cfg.how || '') +
+    '<li><b>Learn</b> brings back what you miss; <b>Test</b> asks each once, then lets you practise the misses. Keys: <kbd>1</kbd>–<kbd>4</kbd> and <kbd>Enter</kbd>.</li></ul>' +
+    '<p class="credits">Photos' + (hasAudio ? ' and recordings' : '') + ' from Wikimedia Commons; each one is credited under it. Tap a credit to see the original and its licence.</p></div>';
+  main.appendChild(wrap);
+  var st = document.createElement('style');
+  st.textContent = '.ph{width:100%;max-width:560px;aspect-ratio:4/3;object-fit:contain;background:#f2f2f2;border-radius:10px;display:block;margin:0 auto}' +
+    '[data-theme=dark] .ph{background:#1b1b1b}.phc{font-size:11px;color:var(--mut);text-align:center;margin:4px 0 0}.phc a{color:inherit}' +
+    '.pgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.pgal button{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:6px;cursor:pointer;text-align:center;font-size:14px}' +
+    '.pgal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block;margin-bottom:4px;background:#eee}' +
+    '.play{font-size:44px;width:96px;height:96px;border-radius:50%;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:block;margin:6px auto}';
+  if (cfg.fit === 'contain') st.textContent += '.pgal img{object-fit:contain;padding:8px;background:#fff}.ph{background:#fff;padding:16px}';
+  document.head.appendChild(st);
+  var stats = new Kit.Stats($('#stats')), stage = $('#stage');
+  var saved = Kit.store.get(cfg.key + '.settings', {});
+  ['ask', 'group', 'how', 'diff', 'count'].forEach(function (id) { var e = $('#' + id); if (!e) return; if (saved[id] != null) e.value = saved[id]; e.addEventListener('change', changed); });
+  var mode = Kit.seg($('#mode'), changed); if (saved.mode) mode.set(saved.mode);
+  var audio = new Audio(); audio.preload = 'none';
+  function play(it) { audio.pause(); audio.src = BASE + it.audio; audio.currentTime = 0; var p = audio.play(); if (p && p.catch) p.catch(function () {}); }
+  function credit(it) { return '<p class="phc">' + it.credit + '</p>'; }
+  function photo(it, small) { return '<img class="ph" src="' + BASE + it.img + '" alt="' + (small ? esc(it.name) : 'Photo to identify') + '" loading="lazy">'; }
+  function emblem(it) { /* show only part of the image (e.g. a logo without its lettering) */
+    var c = it.crop, w = c[2] - c[0], h = c[3] - c[1];
+    var px = w < 1 ? c[0] / (1 - w) * 100 : 0, py = h < 1 ? c[1] / (1 - h) * 100 : 0;
+    return '<div role="img" aria-label="Logo to identify" style="width:min(280px,70vw);max-height:260px;aspect-ratio:' + c[4] + ';margin:6px auto;background:#fff url(' + BASE + it.img + ') no-repeat;background-size:' + (100 / w) + '% ' + (100 / h) + '%;background-position:' + px + '% ' + py + '%;border-radius:10px;border:16px solid #fff;box-sizing:content-box"></div>'; }
+  function pool() { var g = $('#group') ? $('#group').value : ''; return cfg.items.filter(function (i) { return !g || i.group === g; }); }
+  var quiz = new Kit.Quiz({
+    stage: stage, stats: stats, key: cfg.key,
+    pool: pool, id: function (i) { return i.name; },
+    mode: function () { return mode.value; }, count: function () { return +$('#count').value; },
+    ask: function (it, p) {
+      var how = $('#ask') ? $('#ask').value : 'photo', snd = it.audio && how !== 'photo', pic = !it.audio || how !== 'sound';
+      var same = p.filter(function (x) { return x !== it && x.group === it.group; });
+      var cands = ($('#diff').value === 'hard' && same.length >= 3 ? same : p.filter(function (x) { return x !== it; })).map(function (x) { return esc(x.name); });
+      var q = {
+        type: $('#how').value,
+        prompt: '<small>' + esc(cfg.prompt || 'What is this?') + '</small>' + (snd ? '<button class="play" type="button" aria-label="Play the sound">🔊</button>' : '') + (pic ? (it.crop ? emblem(it) : photo(it) + credit(it)) : ''),
+        label: esc(it.name), answer: esc(it.name), plain: it.name, accept: it.alt || [],
+        explain: (it.info ? esc(it.info) : '') + (!pic || it.crop ? photo(it, true) + credit(it) : ''),
+        after: function (s) { if (snd) { var b = s.querySelector('.play'); b.onclick = function () { play(it); }; play(it); } }
+      };
+      if (q.type === 'choice') q.choices = Kit.options(esc(it.name), cands, 4);
+      return q;
+    }
+  });
+  function explore() {
+    stats.reset();
+    var p = pool();
+    stage.innerHTML = '<div id="big"></div><div class="pgal">' + p.map(function (it, i) { return '<button type="button" data-i="' + i + '"><img src="' + BASE + it.img + '" alt="" loading="lazy">' + esc(it.name) + '</button>'; }).join('') + '</div>';
+    stage.querySelectorAll('[data-i]').forEach(function (b) {
+      b.onclick = function () {
+        var it = p[+b.getAttribute('data-i')];
+        $('#big').innerHTML = '<div style="margin-bottom:14px">' + photo(it, true) + credit(it) + '<h3 style="margin:8px 0 4px;text-align:center">' + esc(it.name) + '</h3>' +
+          (it.info ? '<p style="text-align:center;margin:0">' + esc(it.info) + '</p>' : '') + (it.audio ? '<button class="play" type="button" id="bp" aria-label="Play">🔊</button>' : '') + '</div>';
+        if (it.audio) { $('#bp').onclick = function () { play(it); }; play(it); }
+        $('#big').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+    });
+  }
+  function changed() {
+    audio.pause();
+    var s = { mode: mode.value }; ['ask', 'group', 'how', 'diff', 'count'].forEach(function (id) { var e = $('#' + id); if (e) s[id] = e.value; });
+    Kit.store.set(cfg.key + '.settings', s);
+    document.querySelectorAll('.q-only').forEach(function (e) { e.classList.toggle('hide', mode.value === 'explore'); });
+    document.querySelectorAll('.t-only').forEach(function (e) { e.classList.toggle('hide', mode.value !== 'test'); });
+    if (mode.value === 'explore') explore(); else quiz.start();
+  }
+  changed();
+  return { pool: pool };
+};
+
+</script>
+<script>
+var CFG = {"key": "trees", "lead": "Recognise trees: broadleaf, conifers and warm-climate trees, from photos of the whole tree, its leaves, bark or fruit.", "how": "<li>Each answer tells you what to look for in the leaves, bark, flowers or fruit.</li>", "groupName": "Kind", "prompt": "Which tree is this?"}; CFG.items = ITEMS;
+Kit.photoQuiz(CFG);
+</script>
+</body>
+</html>

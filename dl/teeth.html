@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.LEARNING_HOME="https://brknue.github.io/learning/";window.LEARNING_MEDIA="https://brknue.github.io/learning/teeth/";</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Tooth Atlas — Learning</title>
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#666;--line:#e5e5e5;--hover:#f5f5f5;--btn:#111;--btnfg:#fff;--ok:#1a7f37;--bad:#cf222e;--warn:#9a6700;--okbg:#e9f7ee;--badbg:#fdecee;--warnbg:#fff6dd;--card:#fafafa}
+[data-theme=dark]{--bg:#0d0d0d;--fg:#eee;--mut:#9a9a9a;--line:#2a2a2a;--hover:#181818;--btn:#eee;--btnfg:#000;--ok:#4ac26b;--bad:#ff7b72;--warn:#d4a72c;--okbg:#0f2a18;--badbg:#341417;--warnbg:#2e2408;--card:#141414}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+img,svg,canvas{max-width:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",Helvetica,Arial,sans-serif}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+main{max-width:880px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 48px max(16px,env(safe-area-inset-right))}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;flex-wrap:wrap}
+header.top h1{font-size:22px;margin:0;font-weight:650}
+header.top .right{display:flex;gap:8px;align-items:center}
+.navbtn,.iconbtn{height:38px;border:1px solid var(--line);border-radius:8px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:600;font-size:14px;background:var(--bg);cursor:pointer}
+.iconbtn{width:38px;padding:0}
+@media (hover:hover){.navbtn:hover,.iconbtn:hover{background:var(--hover)}}
+.lead{color:var(--mut);margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:10px;margin:0 0 16px;overflow:hidden}
+.stats div{padding:8px 10px;border-inline-start:1px solid var(--line)}
+.stats div:first-child{border:0}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.stats span{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:10px}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);min-width:0}
+.controls select,.controls input[type=number]{height:40px;font-size:16px;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px;color:var(--fg)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;color:var(--mut);min-height:40px;font-size:15px;white-space:nowrap;touch-action:manipulation}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.btn{min-height:44px;touch-action:manipulation;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 14px;cursor:pointer;font-weight:600}
+@media (hover:hover){.btn:hover{background:var(--hover)}}
+.btn.primary{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+.btn:disabled{opacity:.45;cursor:default}
+.stage{border:1px solid var(--line);border-radius:12px;padding:20px;min-height:200px;background:var(--card)}
+.prompt{font-size:22px;font-weight:600;margin:0 0 16px;text-align:center}
+.prompt .big{font-size:64px;line-height:1.1;display:block;font-weight:500}
+.prompt small{display:block;color:var(--mut);font-size:14px;font-weight:400}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.choices button{min-height:52px;touch-action:manipulation;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;padding:8px 12px;text-align:start;display:flex;gap:10px;align-items:center}
+@media (hover:hover){.choices button:hover{background:var(--hover)}}
+.choices kbd{color:var(--mut);font-size:12px;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-family:inherit}
+.choices button.right{border-color:var(--ok);background:var(--okbg)}
+.choices button.wrong{border-color:var(--bad);background:var(--badbg)}
+.answer{display:flex;gap:8px;max-width:480px;margin:0 auto}
+.answer input{flex:1;height:48px;font-size:18px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg);font-size:18px;min-width:0}
+.fb{margin:14px auto 0;padding:10px 12px;border-radius:8px;max-width:640px}
+.fb.ok{background:var(--okbg);color:var(--ok)}
+.fb.bad{background:var(--badbg);color:var(--bad)}
+.fb.warn{background:var(--warnbg);color:var(--warn)}
+.fb .more{color:var(--fg);display:block;margin-top:4px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.progress{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:-8px 0 16px}
+.progress i{display:block;height:100%;background:var(--fg);width:0;transition:width .2s}
+.result h2{margin:0 0 4px;text-align:center}
+.result .score{text-align:center;font-size:44px;font-weight:700}
+.misslist{list-style:none;padding:0;margin:16px 0 0;border-top:1px solid var(--line)}
+.misslist li{padding:8px 4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.misslist li span:last-child{color:var(--mut);text-align:end}
+.how{margin-top:28px;color:var(--mut);font-size:14px}
+.how h2{font-size:16px;color:var(--fg);margin:0 0 6px}
+.how ul{padding-inline-start:20px;margin:6px 0}
+.mastery{font-size:13px;color:var(--mut);text-align:center;margin-top:12px}
+table.chart{border-collapse:collapse;font-size:12px;margin:0 auto}
+table.chart td,table.chart th{border:1px solid var(--line);padding:2px 4px;text-align:center;min-width:26px}
+footer{color:var(--mut);font-size:13px;padding:28px 0 8px}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hide{display:none!important}
+@media (max-width:520px){.stats b{font-size:17px}.prompt .big{font-size:52px}.stage{padding:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* tablets: use the extra width */
+@media (min-width:760px) and (max-width:1100px){main{max-width:960px}}
+@media (max-width:520px){.controls{padding:10px;gap:8px 12px}.controls label{flex:1 1 140px}.controls select{width:100%}.stats div{padding:6px 8px}.stats span{font-size:11px}header.top h1{font-size:20px}}
+@media (pointer:coarse){.choices kbd,.acts kbd{display:none}}
+.credits{font-size:12px;color:var(--mut);margin-top:16px}
+.credits a{color:inherit}
+
+</style>
+<script>
+/* Shared helpers for every Learning tool.
+   All tools share the brknue.github.io origin with the other sites, so every
+   localStorage key here starts with "learning." (theme uses "plain.theme" on
+   purpose, so dark mode matches the Projects site). */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('plain.theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+
+var Kit = (function () {
+  'use strict';
+  var K = {};
+
+  K.esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var actx = null;
+  K.audio = function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  };
+  function unlock() {
+    var a = K.audio();
+    if (a) { var b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); }
+    if (window.speechSynthesis && !K._spoke) { try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); K._spoke = 1; } catch (e) {} }
+    ['touchend', 'pointerdown', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, unlock, true); });
+  }
+  ['touchend', 'pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+  K.touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  K.say = function (text, lang, rate) {
+    if (!window.speechSynthesis) return false;
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang || 'en-US'; u.rate = rate || 0.9;
+    var vs = speechSynthesis.getVoices(), l = (lang || 'en').toLowerCase();
+    var v = vs.filter(function (x) { return x.lang && x.lang.toLowerCase().replace('_', '-') === l; })[0] || vs.filter(function (x) { return x.lang && x.lang.toLowerCase().slice(0, 2) === l.slice(0, 2); })[0];
+    if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
+  };
+  K.$ = function (sel, root) { return (root || document).querySelector(sel); };
+  K.el = function (tag, attrs, html) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'text') e.textContent = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+  K.shuffle = function (a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  };
+  K.pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  K.sample = function (a, n) { return K.shuffle(a).slice(0, n); };
+  K.uniq = function (a) { var s = {}, o = []; a.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; };
+
+  K.store = {
+    get: function (k, d) { try { var v = localStorage.getItem('learning.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('learning.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* Loose answer matching for typed answers */
+  K.norm = function (s) {
+    return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/['\u2019`.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+      .replace(/^the /, '').replace(/(^| )saint(?= |$)/g, '$1st').replace(/ /g, '');
+  };
+  K.lev = function (a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) d[i] = [i];
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  };
+  /* returns 'right' | 'close' | 'wrong' */
+  K.grade = function (given, answers, strict) {
+    var g = K.norm(given);
+    if (!g) return 'wrong';
+    var best = 99;
+    for (var i = 0; i < answers.length; i++) {
+      var a = K.norm(answers[i]);
+      if (g === a) return 'right';
+      best = Math.min(best, K.lev(g, a) / Math.max(1, a.length) * 10 + (a.length < 5 ? 5 : 0));
+    }
+    return !strict && best <= 2.6 ? 'close' : 'wrong';
+  };
+
+  /* Page chrome: header with back link + theme toggle, injected into <main> */
+  K.chrome = function () {
+    var main = document.querySelector('main');
+    var title = document.body.getAttribute('data-title') || document.title;
+    var h = K.el('header', { class: 'top' });
+    h.innerHTML = '<h1>' + K.esc(title) + '</h1><div class="right"><a class="navbtn" href="../">All tools</a>' +
+      '<button class="iconbtn" id="themeBtn" type="button"></button></div>';
+    if (window.LEARNING_HOME) h.querySelector('.navbtn').href = window.LEARNING_HOME;
+    main.insertBefore(h, main.firstChild);
+    var b = h.querySelector('#themeBtn');
+    function paint() {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      b.textContent = dark ? '☀' : '☾';
+      b.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode');
+    }
+    b.addEventListener('click', function () {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      var t = dark ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+      try { localStorage.setItem('plain.theme', t); } catch (e) {}
+      paint();
+    });
+    paint();
+    var f = K.el('footer', null, 'Part of <a href="' + (window.LEARNING_HOME || '../') + '">Learning</a> by CRB. Progress is saved only in this browser.');
+    main.appendChild(f);
+  };
+  document.addEventListener('DOMContentLoaded', function () { if (document.body.hasAttribute('data-title')) K.chrome(); });
+
+  /* Segmented control: <div class="seg" data-name="mode"><button data-v="learn">…</button>…</div> */
+  K.seg = function (root, onChange) {
+    var btns = root.querySelectorAll('button');
+    function set(v) {
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v ? 'true' : 'false'); });
+      root.value = v;
+    }
+    btns.forEach(function (b) {
+      b.type = 'button';
+      b.addEventListener('click', function () { set(b.getAttribute('data-v')); if (onChange) onChange(root.value); });
+    });
+    var start = root.querySelector('[aria-pressed=true]') || btns[0];
+    set(start.getAttribute('data-v'));
+    root.set = set;
+    return root;
+  };
+
+  /* Stats bar: accuracy, time, streak, done */
+  K.Stats = function (el) {
+    var s = this;
+    el.classList.add('stats');
+    el.innerHTML = '<div><b data-k="acc">–</b><span>Accuracy</span></div><div><b data-k="time">0:00</b><span>Time</span></div>' +
+      '<div><b data-k="streak">0</b><span>Streak</span></div><div><b data-k="done">0</b><span>Done</span></div>';
+    s.reset = function (total) {
+      s.right = 0; s.wrong = 0; s.half = 0; s.streak = 0; s.best = 0; s.done = 0; s.total = total || 0;
+      s.t0 = Date.now(); s.running = true; s.paint();
+    };
+    s.add = function (result) { /* 'right' | 'close' | 'wrong' */
+      s.done++;
+      if (result === 'right') { s.right++; s.streak++; }
+      else if (result === 'close') { s.half++; s.streak++; }
+      else { s.wrong++; s.streak = 0; }
+      s.best = Math.max(s.best, s.streak);
+      s.paint();
+    };
+    s.score = function () { return s.right + s.half / 2; };
+    s.stop = function () { s.running = false; s.elapsed = Date.now() - s.t0; };
+    s.time = function () {
+      var ms = s.running ? Date.now() - s.t0 : (s.elapsed || 0), sec = Math.floor(ms / 1000);
+      return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+    };
+    s.paint = function () {
+      var q = function (k) { return el.querySelector('[data-k=' + k + ']'); };
+      q('acc').textContent = s.done ? Math.round(s.score() / s.done * 100) + '%' : '–';
+      q('streak').textContent = s.streak + (s.best > s.streak ? ' (' + s.best + ')' : '');
+      q('done').textContent = s.done + (s.total ? '/' + s.total : '');
+      q('time').textContent = s.time();
+    };
+    setInterval(function () { if (s.running) el.querySelector('[data-k=time]').textContent = s.time(); }, 1000);
+    s.reset();
+  };
+
+  /* Leitner boxes, saved per tool: box 0 = new/missed … 4 = mastered */
+  K.Boxes = function (key) {
+    var data = K.store.get(key + '.boxes', {});
+    this.get = function (id) { return data[id] || 0; };
+    this.mark = function (id, ok) { data[id] = ok ? Math.min(4, (data[id] || 0) + 1) : 0; K.store.set(key + '.boxes', data); };
+    this.mastered = function (ids) { return ids.filter(function (i) { return (data[i] || 0) >= 3; }).length; };
+    this.weighted = function (items, idOf, avoid) {
+      var tot = 0, w = items.map(function (it) {
+        var x = idOf(it) === avoid ? 0 : (5 - (data[idOf(it)] || 0)) * (data[idOf(it)] == null ? 0.8 : 1);
+        tot += x; return x;
+      });
+      var r = Math.random() * tot;
+      for (var i = 0; i < items.length; i++) { r -= w[i]; if (r <= 0 && w[i] > 0) return items[i]; }
+      return items[0];
+    };
+    this.clear = function () { data = {}; K.store.set(key + '.boxes', data); };
+  };
+
+  /* Generic question loop.
+     opts: stage, stats, key, pool() -> items, id(item) -> string,
+           ask(item, pool) -> {prompt, answer, choices?, accept?, type, explain?, after?(stageEl)},
+           mode 'learn'|'test', count (number or 0=all), onEnd? */
+  K.Quiz = function (opts) {
+    var q = this, stage = opts.stage, boxes = new K.Boxes(opts.key);
+    var order = [], idx = 0, misses = [], cur = null, answered = false, lastId = null, keyHandler = null;
+    q.boxes = boxes;
+
+    q.start = function (only) {
+      var pool = only || opts.pool();
+      misses = []; idx = 0; lastId = null;
+      if (opts.mode() === 'test') {
+        order = K.shuffle(pool);
+        var n = opts.count();
+        if (n && n < order.length) order = order.slice(0, n);
+        opts.stats.reset(order.length);
+      } else {
+        order = pool;
+        opts.stats.reset(0);
+      }
+      q.only = only || null;
+      next();
+    };
+
+    function poolNow() { return q.only || opts.pool(); }
+
+    function next() {
+      answered = false;
+      var item;
+      if (opts.mode() === 'test') {
+        if (idx >= order.length) return finish();
+        item = order[idx++];
+      } else {
+        item = boxes.weighted(order, opts.id, lastId);
+      }
+      lastId = opts.id(item);
+      cur = { item: item, q: opts.ask(item, poolNow()) };
+      render();
+    }
+
+    function render() {
+      var Q = cur.q, h = '';
+      if (opts.mode() === 'test') h += '<div class="progress"><i style="width:' + ((idx - 1) / order.length * 100) + '%"></i></div>';
+      h += '<div class="prompt">' + Q.prompt + '</div>';
+      if (Q.type === 'type') {
+        h += '<form class="answer" autocomplete="off"><input aria-label="Your answer" spellcheck="false" autocapitalize="off" placeholder="Type your answer">' +
+          '<button class="btn primary">Check</button></form>';
+      } else {
+        h += '<div class="choices">' + Q.choices.map(function (c, i) {
+          return '<button type="button" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + c + '</span></button>';
+        }).join('') + '</div>';
+      }
+      h += '<div class="fbwrap"></div><div class="row act">' +
+        (Q.type === 'type' ? '<button type="button" class="btn" data-a="give">Show answer</button>' : '') + '</div>';
+      stage.innerHTML = h;
+      if (Q.after) Q.after(stage);
+      if (Q.type === 'type') {
+        var inp = stage.querySelector('input');
+        stage.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); if (!answered) check(inp.value); else next(); });
+        stage.querySelector('[data-a=give]').addEventListener('click', function () { if (!answered) check(''); });
+        if (!K.touch) inp.focus();
+      } else {
+        stage.querySelectorAll('.choices button').forEach(function (b) {
+          b.addEventListener('click', function () { if (!answered) check(+b.getAttribute('data-i')); });
+        });
+      }
+    }
+
+    function check(given) {
+      answered = true;
+      var Q = cur.q, res;
+      if (Q.type === 'type') res = K.grade(given, [Q.plain || Q.answer].concat(Q.accept || []), Q.strict);
+      else {
+        res = Q.choices[given] === Q.answer ? 'right' : 'wrong';
+        stage.querySelectorAll('.choices button').forEach(function (b) {
+          var c = Q.choices[+b.getAttribute('data-i')];
+          if (c === Q.answer) b.classList.add('right');
+          else if (+b.getAttribute('data-i') === given) b.classList.add('wrong');
+          b.disabled = true;
+        });
+      }
+      opts.stats.add(res);
+      boxes.mark(opts.id(cur.item), res !== 'wrong');
+      if (res !== 'right') misses.push({ item: cur.item, q: Q, given: given, res: res });
+      if (opts.onAnswer) opts.onAnswer(cur.item, res);
+      var cls = res === 'right' ? 'ok' : res === 'close' ? 'warn' : 'bad';
+      var msg = res === 'right' ? 'Correct' : res === 'close' ? 'Almost — check the spelling: <b>' + Q.answer + '</b> (half point)' : 'The answer is <b>' + Q.answer + '</b>';
+      stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + cls + '">' + msg +
+        (Q.explain ? '<span class="more">' + Q.explain + '</span>' : '') + '</div>';
+      var act = stage.querySelector('.act');
+      act.innerHTML = '<button type="button" class="btn primary" data-a="next">Next ⏎</button>';
+      act.querySelector('[data-a=next]').addEventListener('click', next);
+      var inp = stage.querySelector('input'); if (inp) inp.readOnly = true;
+      if (Q.type !== 'type') act.querySelector('button').focus();
+      if (opts.onShowAnswer) opts.onShowAnswer(cur.item, res, stage);
+      mastery();
+    }
+
+    function mastery() {
+      var ids = poolNow().map(opts.id);
+      var m = stage.querySelector('.mastery') || stage.appendChild(K.el('p', { class: 'mastery' }));
+      m.textContent = 'Mastered ' + boxes.mastered(ids) + ' of ' + ids.length + ' (answered right 3 times in a row)';
+    }
+
+    function finish() {
+      opts.stats.stop();
+      var s = opts.stats, pct = Math.round(s.score() / Math.max(1, s.done) * 100);
+      var best = K.store.get(opts.key + '.best', null);
+      var newBest = best == null || pct > best;
+      if (newBest) K.store.set(opts.key + '.best', pct);
+      var h = '<div class="result"><h2>Finished</h2><div class="score">' + s.score() + ' / ' + s.done + '</div>' +
+        '<p style="text-align:center;color:var(--mut);margin:0">' + pct + '% in ' + s.time() + (newBest ? ' · new personal best' : ' · best ' + best + '%') + '</p>' +
+        '<div class="row"><button class="btn primary" data-a="again">Go again</button>' +
+        (misses.length ? '<button class="btn" data-a="miss">Practise the ' + misses.length + ' miss' + (misses.length > 1 ? 'es' : '') + '</button>' : '') + '</div>';
+      if (misses.length) {
+        h += '<ul class="misslist">' + misses.map(function (m) {
+          var g = m.q.type === 'type' ? (m.given ? K.esc(m.given) : '—') : (m.q.choices[m.given] || '—');
+          return '<li><span>' + (m.q.label || m.q.prompt.replace(/<[^>]+>/g, ' ')) + '</span><span>' + m.q.answer + (m.res === 'close' ? ' (spelling)' : '') + '<br><small>you: ' + g + '</small></span></li>';
+        }).join('') + '</ul>';
+      }
+      h += '</div>';
+      stage.innerHTML = h;
+      stage.querySelector('[data-a=again]').addEventListener('click', function () { q.start(); });
+      var mb = stage.querySelector('[data-a=miss]');
+      if (mb) mb.addEventListener('click', function () { q.start(misses.map(function (m) { return m.item; })); });
+      if (opts.onEnd) opts.onEnd();
+    }
+
+    keyHandler = function (e) {
+      if (!cur || !stage.isConnected || stage.offsetParent === null) return;
+      var tag = e.target && e.target.tagName;
+      if (/INPUT|SELECT|TEXTAREA/.test(tag)) return;
+      if (!answered && cur.q.type !== 'type' && /^[1-9]$/.test(e.key)) {
+        var b = stage.querySelector('.choices button[data-i="' + (+e.key - 1) + '"]');
+        if (b) { e.preventDefault(); b.click(); }
+      } else if (answered && e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+        e.preventDefault(); next();
+      }
+    };
+    document.addEventListener('keydown', keyHandler);
+  };
+
+  /* Build multiple-choice options: answer + n-1 distinct distractors */
+  K.options = function (answer, candidates, n) {
+    var c = K.uniq(candidates.filter(function (x) { return x !== answer; }));
+    return K.shuffle([answer].concat(K.sample(c, (n || 4) - 1)));
+  };
+
+  return K;
+})();
+
+</script>
+<style>
+#mouth{width:100%;max-width:520px;display:block;margin:0 auto;touch-action:manipulation}
+#mouth .t{fill:var(--bg);stroke:var(--fg);stroke-width:1.5;cursor:pointer;transition:fill .15s}
+#mouth .t:hover{fill:var(--hover)}
+#mouth .t.sel{fill:#5b8def}
+#mouth .t.ok{fill:#4ac26b}
+#mouth .t.bad{fill:#ff7b72}
+#mouth .t.dim{opacity:.35}
+#mouth text{font-size:10px;fill:var(--mut);pointer-events:none;text-anchor:middle;dominant-baseline:middle}
+#mouth .side{font-size:11px;fill:var(--mut)}
+.info{text-align:center;min-height:72px}
+.info h3{margin:4px 0}
+.info p{margin:2px 0;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body data-title="Tooth Atlas">
+<main>
+<p class="lead">The 32 adult teeth by name and number, in all three numbering systems dentists use. The chart is drawn as if you are facing the patient: their right is on your left.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore" aria-pressed="true">Explore</button><button data-v="find">Find it</button><button data-v="name">Name it</button><button data-v="convert">Convert</button></div></label>
+  <label>Numbering<select id="sys"><option value="uni">Universal (1–32, USA)</option><option value="fdi">FDI (11–48, most of the world)</option><option value="pal">Palmer (quadrant + 1–8)</option></select></label>
+  <label class="t-opt">Questions<select id="count"><option>10</option><option>20</option><option value="0">All 32</option></select></label>
+</div>
+<div class="stage">
+  <div class="info" id="info"></div>
+  <svg id="mouth" viewBox="0 0 400 470" role="img" aria-label="Chart of the adult teeth"></svg>
+  <div id="ctrl"></div>
+</div>
+<div class="how"><h2>How it works</h2><ul>
+<li><b>Explore</b>: tap a tooth to see its name, its number in every system, how many roots it usually has and when it comes in.</li>
+<li><b>Find it</b>: you get a tooth by name or number; tap it on the chart. <b>Name it</b>: a tooth lights up; pick its name. <b>Convert</b>: translate a number from one system to another.</li>
+<li><b>Universal</b> counts 1–32 starting at the upper right third molar, across the top, then back along the bottom. <b>FDI</b> uses two digits: quadrant (1 upper right, 2 upper left, 3 lower left, 4 lower right) then tooth 1–8 from the middle. <b>Palmer</b> draws the quadrant as a corner symbol around 1–8; here it is written as UR6, LL3 and so on.</li>
+<li>Eruption ages are typical ranges; every child is different.</li>
+</ul></div>
+</main>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+var TYPES = [
+  null,
+  { n: 'central incisor', w: 1.0, roots: [1, 1], age: ['7–8', '6–7'] },
+  { n: 'lateral incisor', w: 0.85, roots: [1, 1], age: ['8–9', '7–8'] },
+  { n: 'canine', w: 0.95, roots: [1, 1], age: ['11–12', '9–10'] },
+  { n: 'first premolar', w: 0.95, roots: [2, 1], age: ['10–11', '10–12'] },
+  { n: 'second premolar', w: 0.95, roots: [1, 1], age: ['10–12', '11–12'] },
+  { n: 'first molar', w: 1.35, roots: [3, 2], age: ['6–7', '6–7'] },
+  { n: 'second molar', w: 1.25, roots: [3, 2], age: ['12–13', '11–13'] },
+  { n: 'third molar', w: 1.15, roots: [3, 2], age: ['17–21', '17–21'] }
+];
+/* quadrants: 1 upper right, 2 upper left, 3 lower left, 4 lower right (patient's view) */
+var TEETH = [];
+[1, 2, 3, 4].forEach(function (q) {
+  for (var k = 1; k <= 8; k++) {
+    var uni = q === 1 ? 9 - k : q === 2 ? 8 + k : q === 3 ? 25 - k : 24 + k;
+    TEETH.push({ q: q, k: k, uni: uni, fdi: '' + q + k, upper: q <= 2, right: q === 1 || q === 4, type: TYPES[k] });
+  }
+});
+function fullName(t) { return (t.upper ? 'upper ' : 'lower ') + (t.right ? 'right ' : 'left ') + t.type.n; }
+function pal(t) { return (t.upper ? 'U' : 'L') + (t.right ? 'R' : 'L') + t.k; }
+function num(t, sys) { sys = sys || $('#sys').value; return sys === 'uni' ? '#' + t.uni : sys === 'fdi' ? t.fdi : pal(t); }
+function sysName(s) { return { uni: 'Universal', fdi: 'FDI', pal: 'Palmer' }[s]; }
+
+/* ---- draw ---- */
+var svg = $('#mouth'), NS = 'http://www.w3.org/2000/svg';
+function arch(upper) {
+  var cx = 200, cy = upper ? 222 : 248, a = 140, b = 175;
+  /* walk from patient's right back molar (viewer left) to patient's left back molar */
+  var order = upper ? [1, 2] : [4, 3];
+  var list = [];
+  for (var k = 8; k >= 1; k--) list.push(TEETH.filter(function (t) { return t.q === order[0] && t.k === k; })[0]);
+  for (k = 1; k <= 8; k++) list.push(TEETH.filter(function (t) { return t.q === order[1] && t.k === k; })[0]);
+  var total = list.reduce(function (s, t) { return s + t.type.w; }, 0);
+  var span = Math.PI * 0.94, start = Math.PI - (Math.PI - span) / 2, acc = 0;
+  list.forEach(function (t) {
+    var mid = start - (acc + t.type.w / 2) / total * span; acc += t.type.w;
+    var x = cx + a * Math.cos(mid), y = cy + (upper ? -1 : 1) * b * Math.sin(mid);
+    var size = 19 * t.type.w + 4, rot = (upper ? -1 : 1) * (90 - mid * 180 / Math.PI);
+    var g = document.createElementNS(NS, 'g');
+    g.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + rot.toFixed(1) + ')');
+    var shape = document.createElementNS(NS, 'rect');
+    var w = size, h = t.k <= 3 ? size * 0.75 : size;
+    shape.setAttribute('x', -w / 2); shape.setAttribute('y', -h / 2); shape.setAttribute('width', w); shape.setAttribute('height', h);
+    shape.setAttribute('rx', t.k <= 2 ? 4 : t.k === 3 ? w / 2.2 : 7);
+    shape.setAttribute('class', 't'); shape.setAttribute('data-id', t.fdi);
+    shape.setAttribute('tabindex', '0'); shape.setAttribute('role', 'button');
+    g.appendChild(shape);
+    svg.appendChild(g);
+    var lx = cx + (a + 34) * Math.cos(mid), ly = cy + (upper ? -1 : 1) * (b + 30) * Math.sin(mid);
+    var tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', lx.toFixed(1)); tx.setAttribute('y', ly.toFixed(1)); tx.setAttribute('data-l', t.fdi);
+    svg.appendChild(tx);
+    t.el = shape;
+  });
+}
+arch(true); arch(false);
+[['← Patient\'s right', 130], ['Patient\'s left →', 270]].forEach(function (p) {
+  var tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', p[1]); tx.setAttribute('y', 235); tx.setAttribute('class', 'side'); tx.textContent = p[0]; svg.appendChild(tx);
+});
+['Upper (maxilla)', 'Lower (mandible)'].forEach(function (s, i) {
+  var tx = document.createElementNS(NS, 'text'); tx.setAttribute('x', 200); tx.setAttribute('y', i ? 365 : 105); tx.setAttribute('class', 'side'); tx.textContent = s; svg.appendChild(tx);
+});
+svg.setAttribute('viewBox', '0 0 400 470');
+var labelsOn = true;
+function labels(on) {
+  labelsOn = on;
+  svg.querySelectorAll('[data-l]').forEach(function (e) { var t = byFdi(e.getAttribute('data-l')); e.textContent = on ? num(t).replace('#', '') : ''; });
+}
+function byFdi(f) { return TEETH.filter(function (t) { return t.fdi === f; })[0]; }
+function clear() { TEETH.forEach(function (t) { t.el.setAttribute('class', 't'); }); }
+
+var stats = new Kit.Stats($('#stats')), info = $('#info'), ctrl = $('#ctrl');
+var saved = Kit.store.get('teeth.settings', {});
+['sys', 'count'].forEach(function (id) { if (saved[id]) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed); if (saved.mode) mode.set(saved.mode);
+var boxes = new Kit.Boxes('teeth');
+var onTap = null;
+svg.addEventListener('click', function (e) { var id = e.target.getAttribute && e.target.getAttribute('data-id'); if (id && onTap) onTap(byFdi(id)); });
+svg.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var id = e.target.getAttribute('data-id'); if (id && onTap) { e.preventDefault(); onTap(byFdi(id)); } } });
+
+function describe(t) {
+  var i = t.upper ? 0 : 1;
+  return '<h3>' + esc(fullName(t).replace(/^./, function (c) { return c.toUpperCase(); })) + '</h3>' +
+    '<p>Universal <b>' + t.uni + '</b> · FDI <b>' + t.fdi + '</b> · Palmer <b>' + pal(t) + '</b></p>' +
+    '<p>Usually ' + t.type.roots[i] + ' root' + (t.type.roots[i] > 1 ? 's' : '') + ' · comes in at age ' + t.type.age[i] + '</p>';
+}
+function explore() {
+  stats.reset(); clear(); labels(true); ctrl.innerHTML = '';
+  info.innerHTML = '<p>Tap any tooth.</p>';
+  onTap = function (t) { clear(); t.el.setAttribute('class', 't sel'); info.innerHTML = describe(t); };
+}
+
+/* question loop shared by find / name / convert */
+var order = [], idx = 0, cur = null, answered = false, misses = [];
+function startQuiz() {
+  var n = +$('#count').value;
+  order = Kit.shuffle(TEETH); if (n) order = order.slice(0, n);
+  idx = 0; misses = []; stats.reset(order.length); ask();
+}
+function ask() {
+  clear(); answered = false; ctrl.innerHTML = '';
+  if (idx >= order.length) return finish();
+  cur = order[idx++];
+  var m = mode.value;
+  if (m === 'find') {
+    labels(false);
+    var byNumber = Math.random() < 0.5;
+    info.innerHTML = '<p>Tap the tooth</p><h3>' + (byNumber ? sysName($('#sys').value) + ' ' + esc(num(cur)) : esc(fullName(cur))) + '</h3>';
+    onTap = function (t) {
+      if (answered) return;
+      answered = true;
+      var ok = t === cur; mark(ok);
+      cur.el.setAttribute('class', 't ok'); if (!ok) t.el.setAttribute('class', 't bad');
+      feedback(ok, ok ? '' : 'That was the ' + fullName(t) + ' (' + num(t) + ').');
+    };
+  } else if (m === 'name') {
+    labels(false);
+    cur.el.setAttribute('class', 't sel');
+    var names = Kit.uniq(TEETH.map(fullName));
+    var same = TEETH.filter(function (t) { return t !== cur && (t.k === cur.k || (t.upper === cur.upper && t.right === cur.right)); }).map(fullName);
+    var opts = Kit.options(fullName(cur), same.length >= 3 ? same : names, 4);
+    info.innerHTML = '<p>What is the highlighted tooth called?</p>';
+    ctrl.innerHTML = '<div class="choices">' + opts.map(function (o, i) { return '<button type="button" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + esc(o) + '</span></button>'; }).join('') + '</div>';
+    var pick = function (i) {
+      if (answered) return; answered = true;
+      var ok = opts[i] === fullName(cur); mark(ok);
+      ctrl.querySelectorAll('button').forEach(function (b) { var o = opts[+b.getAttribute('data-i')]; b.disabled = true; if (o === fullName(cur)) b.classList.add('right'); else if (+b.getAttribute('data-i') === i) b.classList.add('wrong'); });
+      cur.el.setAttribute('class', 't ' + (ok ? 'ok' : 'bad'));
+      feedback(ok, '');
+    };
+    ctrl.querySelectorAll('button').forEach(function (b) { b.onclick = function () { pick(+b.getAttribute('data-i')); }; });
+    keyPick = pick;
+  } else {
+    labels(false);
+    var systems = ['uni', 'fdi', 'pal'], from = $('#sys').value, to = Kit.pick(systems.filter(function (s) { return s !== from; }));
+    info.innerHTML = '<p>' + sysName(from) + ' <b style="font-size:22px">' + esc(num(cur, from)) + '</b> is which number in <b>' + sysName(to) + '</b>?</p>';
+    ctrl.innerHTML = '<form class="answer" autocomplete="off"><input id="cv" placeholder="' + (to === 'pal' ? 'e.g. UR6' : to === 'fdi' ? 'e.g. 36' : 'e.g. 19') + '"><button class="btn primary">Check</button></form>';
+    var inp = $('#cv'); if (!Kit.touch) inp.focus();
+    ctrl.querySelector('form').onsubmit = function (e) {
+      e.preventDefault();
+      if (answered) return ask();
+      answered = true; inp.readOnly = true;
+      var want = num(cur, to).replace('#', '').toUpperCase(), got = inp.value.trim().replace('#', '').toUpperCase().replace(/\s+/g, '');
+      var ok = got === want; mark(ok);
+      cur.el.setAttribute('class', 't ' + (ok ? 'ok' : 'bad'));
+      feedback(ok, 'Answer: ' + sysName(to) + ' ' + want + '.');
+    };
+  }
+}
+var keyPick = null;
+function mark(ok) { stats.add(ok ? 'right' : 'wrong'); boxes.mark(mode.value + cur.fdi, ok); if (!ok) misses.push(cur); }
+function feedback(ok, extra) {
+  labels(true);
+  var d = Kit.el('div', { class: 'fb ' + (ok ? 'ok' : 'bad') }, (ok ? 'Correct. ' : '') + esc(extra) + '<span class="more">' + describe(cur).replace(/<h3>/, '<b>').replace(/<\/h3>/, '</b><br>').replace(/<\/?p>/g, ' ') + '</span>');
+  ctrl.appendChild(d);
+  var row = Kit.el('div', { class: 'row' }), b = Kit.el('button', { class: 'btn primary', type: 'button', text: 'Next ⏎' });
+  b.onclick = ask; row.appendChild(b); ctrl.appendChild(row);
+  if (mode.value !== 'convert') b.focus();
+}
+function finish() {
+  stats.stop(); labels(true); onTap = null;
+  info.innerHTML = '<h3>Finished: ' + stats.score() + ' / ' + stats.done + '</h3><p>' + stats.time() + '</p>';
+  misses.forEach(function (t) { t.el.setAttribute('class', 't bad'); });
+  ctrl.innerHTML = '<div class="row"><button class="btn primary" id="again">Go again</button>' + (misses.length ? '<button class="btn" id="miss">Practise the ' + misses.length + ' miss' + (misses.length > 1 ? 'es' : '') + '</button>' : '') + '</div>';
+  $('#again').onclick = startQuiz;
+  if (misses.length) $('#miss').onclick = function () { order = Kit.shuffle(misses); misses = []; idx = 0; stats.reset(order.length); ask(); };
+}
+document.addEventListener('keydown', function (e) {
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (mode.value === 'name' && !answered && keyPick && /^[1-4]$/.test(e.key)) { keyPick(+e.key - 1); return; }
+});
+function changed() {
+  Kit.store.set('teeth.settings', { mode: mode.value, sys: $('#sys').value, count: $('#count').value });
+  document.querySelectorAll('.t-opt').forEach(function (e) { e.classList.toggle('hide', mode.value === 'explore'); });
+  keyPick = null; onTap = null;
+  if (mode.value === 'explore') explore(); else startQuiz();
+}
+changed();
+})();
+</script>
+</body>
+</html>
