@@ -329,7 +329,7 @@ var Kit = (function () {
   K.chrome = function () {
     var main = document.querySelector('main');
     var title = document.body.getAttribute('data-title') || document.title;
-    var home = window.LEARNING_HOME || '../';
+    var home = window.LEARNING_HOME || document.body.getAttribute('data-home') || '../';
     var words = title.split(' ');
     var h1 = words.length > 1 ? K.esc(words.slice(0, -1).join(' ')) + ' <em>' + K.esc(words[words.length - 1]) + '</em>' : '<em>' + K.esc(title) + '</em>';
     var leadEl = main.querySelector('.lead');
@@ -760,6 +760,7 @@ var ITEMS = [
 "img": "img/volkswagen.png",
 "group": "Germany",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Volkswagen_logo_2019.svg\" rel=\"noopener\">Volkswagen</a>, Public domain",
+"pop": 1,
 "info": "Germany. The 'people's car' maker: V over W in a circle."
 },
 {
@@ -767,6 +768,7 @@ var ITEMS = [
 "img": "img/bmw.png",
 "group": "Germany",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:BMW.svg\" rel=\"noopener\">BMW</a>, Public domain",
+"pop": 1,
 "info": "Germany. Blue and white quarters in a black ring."
 },
 {
@@ -781,6 +783,7 @@ var ITEMS = [
 1.0,
 1.0
 ],
+"pop": 1,
 "info": "Germany. Three-pointed star for land, sea and air."
 },
 {
@@ -788,6 +791,7 @@ var ITEMS = [
 "img": "img/audi.png",
 "group": "Germany",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Audi-Logo_2016.svg\" rel=\"noopener\">Strichpunkt / KMS Team</a>, Public domain",
+"pop": 1,
 "info": "Germany. Four interlocking rings for four merged companies."
 },
 {
@@ -795,6 +799,7 @@ var ITEMS = [
 "img": "img/opel.png",
 "group": "Germany",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Opel-Logo_2017.svg\" rel=\"noopener\">Unknown authorUnknown author</a>, Public domain",
+"pop": 1,
 "info": "Germany. A lightning bolt in a circle."
 },
 {
@@ -816,6 +821,7 @@ var ITEMS = [
 0.7028,
 1.0
 ],
+"pop": 1,
 "info": "Japan. Three ellipses forming a T."
 },
 {
@@ -823,6 +829,7 @@ var ITEMS = [
 "img": "img/honda.png",
 "group": "Japan",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Honda_Logo.svg\" rel=\"noopener\">Honda Motor Co., Ltd.</a>, Public domain",
+"pop": 1,
 "info": "Japan. A bold H."
 },
 {
@@ -830,6 +837,7 @@ var ITEMS = [
 "img": "img/nissan.png",
 "group": "Japan",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Nissan_2020_logo.svg\" rel=\"noopener\">Nissan Motor Corporation</a>, Public domain",
+"pop": 1,
 "info": "Japan. Name across a circle."
 },
 {
@@ -844,6 +852,7 @@ var ITEMS = [
 1.0,
 1.223
 ],
+"pop": 1,
 "info": "Japan. Stylised M shaped like wings."
 },
 {
@@ -858,6 +867,7 @@ var ITEMS = [
 0.6512,
 2.551
 ],
+"pop": 1,
 "info": "Japan. Six stars of the Pleiades cluster."
 },
 {
@@ -865,6 +875,7 @@ var ITEMS = [
 "img": "img/mitsubishi.png",
 "group": "Japan",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Mitsubishi_logo.svg\" rel=\"noopener\">Mitsubishi</a>, Public domain",
+"pop": 1,
 "info": "Japan. Three red diamonds."
 },
 {
@@ -879,6 +890,7 @@ var ITEMS = [
 1.0,
 0.98
 ],
+"pop": 1,
 "info": "Japan. A sharp red S."
 },
 {
@@ -893,6 +905,7 @@ var ITEMS = [
 0.8909,
 1.33
 ],
+"pop": 1,
 "info": "Japan. Toyota's luxury brand; an L in an oval."
 },
 {
@@ -907,6 +920,7 @@ var ITEMS = [
 1.0,
 1.954
 ],
+"pop": 1,
 "info": "Korea. A slanted H, like two people shaking hands."
 },
 {
@@ -914,6 +928,7 @@ var ITEMS = [
 "img": "img/kia.png",
 "group": "Korea",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:KIA_logo3.svg\" rel=\"noopener\">Kia Corporation</a>, Public domain",
+"pop": 1,
 "info": "Korea. The word KIA in one stroke."
 },
 {
@@ -921,6 +936,7 @@ var ITEMS = [
 "img": "img/ford.png",
 "group": "USA",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Ford_logo_flat.svg\" rel=\"noopener\">Ford Motor Company</a>, Public domain",
+"pop": 1,
 "info": "USA. Blue oval with a script signature."
 },
 {
@@ -935,6 +951,7 @@ var ITEMS = [
 0.6985,
 2.732
 ],
+"pop": 1,
 "info": "USA. The golden 'bowtie'."
 },
 {
@@ -942,6 +959,7 @@ var ITEMS = [
 "img": "img/tesla.png",
 "group": "USA",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Tesla_T_symbol.svg\" rel=\"noopener\">Tesla (logo), Fry1989 eh? (vectorization)</a>, Public domain",
+"pop": 1,
 "info": "USA. A T shaped like part of an electric motor."
 },
 {
@@ -956,6 +974,7 @@ var ITEMS = [
 0.6634,
 3.676
 ],
+"pop": 1,
 "info": "USA. A crest; luxury brand of General Motors."
 },
 {
@@ -991,6 +1010,7 @@ var ITEMS = [
 0.7241,
 3.401
 ],
+"pop": 1,
 "info": "Italy. Neptune's trident."
 },
 {
@@ -998,6 +1018,7 @@ var ITEMS = [
 "img": "img/renault.png",
 "group": "France",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Renault_2021.svg\" rel=\"noopener\">Renault</a>, Public domain",
+"pop": 1,
 "info": "France. A diamond."
 },
 {
@@ -1012,6 +1033,7 @@ var ITEMS = [
 0.7582,
 1.027
 ],
+"pop": 1,
 "info": "France. Two chevrons (double V)."
 },
 {
@@ -1024,7 +1046,7 @@ var ITEMS = [
 {
 "name": "SEAT",
 "img": "img/seat.png",
-"group": "Elsewhere",
+"group": "Spain",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:SEAT_Logo_from_2017.svg\" rel=\"noopener\">SEAT S.A.</a>, Public domain",
 "crop": [
 0.0,
@@ -1033,26 +1055,29 @@ var ITEMS = [
 0.6558,
 1.916
 ],
+"pop": 1,
 "info": "Spain. A sharp S."
 },
 {
 "name": "Rolls-Royce",
 "img": "img/rolls-royce.png",
-"group": "Elsewhere",
+"group": "UK",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Rolls-royce.svg\" rel=\"noopener\">Logo der Rolls-Royce Group plc</a>, Public domain",
+"pop": 1,
 "info": "UK. Two overlapping Rs."
 },
 {
 "name": "Mini",
 "img": "img/mini.png",
-"group": "Elsewhere",
+"group": "UK",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:MINI_logo.svg\" rel=\"noopener\">BMW SVG by CMetalCore This W3C-unspecified vector image was created with Inkscape .</a>, Public domain",
+"pop": 1,
 "info": "UK. Wings around a circle with MINI."
 },
 {
 "name": "Dacia",
 "img": "img/dacia.png",
-"group": "Elsewhere",
+"group": "Romania",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Dacia-Logo-2021.svg\" rel=\"noopener\">Renault Group</a>, Public domain",
 "crop": [
 0.0,
@@ -1062,6 +1087,151 @@ var ITEMS = [
 3.906
 ],
 "info": "Romania. Budget brand of Renault."
+},
+{
+"name": "MG",
+"img": "img/mg.png",
+"group": "UK",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:MG_Motor_2021_logo.svg\" rel=\"noopener\">SAIC Motor</a>, Public domain",
+"pop": 1,
+"info": "UK (now owned by SAIC, China). The letters MG in an octagon, from Morris Garages."
+},
+{
+"name": "Vauxhall",
+"img": "img/vauxhall.png",
+"group": "UK",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Vauxhall_logo_2026.svg\" rel=\"noopener\">Vauxhall</a>, Public domain",
+"crop": [
+0.25,
+0.0,
+0.732,
+0.6986,
+1.0
+],
+"pop": 1,
+"info": "UK. A griffin holding a flag, from the arms of the Vauxhall area of London."
+},
+{
+"name": "Koenigsegg",
+"img": "img/koenigsegg.png",
+"group": "Sweden",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Koenigsegg_logo.svg\" rel=\"noopener\">™/® Koenigsegg Automotive AB</a>, Public domain",
+"crop": [
+0.0,
+0.0,
+0.18,
+0.9921,
+0.72
+],
+"info": "Sweden. Hypercar maker; the shield is the founder's family coat of arms."
+},
+{
+"name": "Polestar",
+"img": "img/polestar.png",
+"group": "Sweden",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Polestar_logo_2020.svg\" rel=\"noopener\">Unknown artistUnknown artist</a>, Public domain",
+"pop": 1,
+"info": "Sweden. Electric brand from Volvo; two chevrons forming a four-pointed star."
+},
+{
+"name": "Rivian",
+"img": "img/rivian.png",
+"group": "USA",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Rivian_logo.svg\" rel=\"noopener\">Unknown authorUnknown author</a>, Public domain",
+"crop": [
+0.006,
+0.0286,
+0.21,
+0.9714,
+1.03
+],
+"info": "USA. Electric trucks; two arrows pointing up and down like a compass."
+},
+{
+"name": "Infiniti",
+"img": "img/infiniti.png",
+"group": "Japan",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Infiniti_logo_1989_-_no_text.svg\" rel=\"noopener\">Infiniti</a>, Public domain",
+"pop": 1,
+"info": "Japan. Nissan's luxury brand: a road running to the horizon."
+},
+{
+"name": "Acura",
+"img": "img/acura.png",
+"group": "Japan",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Acura_logo.svg\" rel=\"noopener\">Basavarajtalwar</a>, Public domain",
+"crop": [
+0.324,
+0.0,
+0.654,
+0.6074,
+1.006
+],
+"pop": 1,
+"info": "Japan. Honda's luxury brand: a calliper drawn like a letter A."
+},
+{
+"name": "NIO",
+"img": "img/nio.png",
+"group": "China",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:NIO_logo_emblem.svg\" rel=\"noopener\">Original: NIO (car company) Vectorization: UnknownUnknown</a>, Public domain",
+"info": "China. Electric cars; a sky (dome) above a road."
+},
+{
+"name": "Chery",
+"img": "img/chery.png",
+"group": "China",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Chery_logo.svg\" rel=\"noopener\">Chery</a>, Public domain",
+"crop": [
+0.198,
+0.0,
+0.802,
+0.5181,
+3.02
+],
+"info": "China. A stylised A in an oval, like a diamond shape opened up."
+},
+{
+"name": "XPeng",
+"img": "img/xpeng.png",
+"group": "China",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:XPeng_logo.svg\" rel=\"noopener\">XPeng Motor</a>, Public domain",
+"crop": [
+0.002,
+0.0161,
+0.234,
+0.9839,
+1.933
+],
+"info": "China. Electric cars; a flat X like a pair of wings."
+},
+{
+"name": "Tata",
+"img": "img/tata.png",
+"group": "India",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Tata_logo.svg\" rel=\"noopener\">Tata Group</a>, Public domain",
+"crop": [
+0.15,
+0.0543,
+0.852,
+0.563,
+1.5
+],
+"info": "India. A T in a circle, the mark of the whole Tata group."
+},
+{
+"name": "SsangYong",
+"img": "img/ssangyong.png",
+"group": "Korea",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Ssangyong_logo.svg\" rel=\"noopener\">Ssangyong Group</a>, Public domain",
+"crop": [
+0.0,
+0.0,
+0.336,
+1.0,
+0.971
+],
+"info": "Korea (now KGM). Two wing-like curves for \"twin dragons\"."
 }
 ];
 
@@ -1077,6 +1247,9 @@ Kit.photoQuiz = function (cfg) {
   var hasAudio = cfg.items.some(function (i) { return i.audio; });
   var hasSci = cfg.items.some(function (i) { return i.sci; }), hasPop = cfg.items.some(function (i) { return i.pop; });
   var nPop = cfg.items.filter(function (i) { return i.pop; }).length;
+  var partNames = []; cfg.items.forEach(function (i) { Object.keys(i.parts || {}).forEach(function (k) { if (partNames.indexOf(k) < 0) partNames.push(k); }); });
+  var ORDER = ['leaf', 'bark', 'flower', 'fruit']; partNames.sort(function (a, b) { return ORDER.indexOf(a) - ORDER.indexOf(b); });
+  var whole = cfg.whole || 'whole';
   var main = document.querySelector('main');
   var wrap = Kit.el('div');
   wrap.innerHTML = '<p class="lead">' + cfg.lead + '</p><div id="stats"></div>' +
@@ -1085,6 +1258,7 @@ Kit.photoQuiz = function (cfg) {
     (hasAudio ? '<label>Ask by<select id="ask"><option value="sound">Sound only</option><option value="photo">Photo</option><option value="both">Sound and photo</option></select></label>' : '') +
     (hasPop ? '<label>' + esc(cfg.setName || 'Which') + '<select id="which"><option value="pop">Popular (' + nPop + ')</option><option value="">All (' + cfg.items.length + ')</option></select></label>' : '') +
     (groups.length > 1 ? '<label>' + esc(cfg.groupName || 'Group') + '<select id="group"><option value="">All ' + esc((cfg.groupName || 'groups').toLowerCase()) + '</option>' + groups.map(function (g) { return '<option>' + esc(g) + '</option>'; }).join('') + '</select></label>' : '') +
+    (partNames.length ? '<label>Parts<select id="part"><option value="">All</option>' + partNames.concat([whole]).map(function (k) { return '<option value="' + k + '">' + k.charAt(0).toUpperCase() + k.slice(1) + '</option>'; }).join('') + '</select></label>' : '') +
     (hasSci ? '<label>Names<select id="names"><option value="common">Common</option><option value="sci">Scientific</option></select></label>' : '') +
     '<label class="q-only">Answer by<select id="how"><option value="choice">Picking</option><option value="type">Typing</option></select></label>' +
     '<label class="q-only">Options<select id="diff"><option value="easy">Easy (mixed)</option><option value="hard">Hard (look-alikes)</option></select></label>' +
@@ -1100,12 +1274,13 @@ Kit.photoQuiz = function (cfg) {
     '.pgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}@media (max-width:520px){.pgal{grid-template-columns:1fr 1fr}}.pgal button{border:1px solid var(--line2);border-radius:10px;background:var(--seg);padding:0 0 8px;cursor:pointer;text-align:start;font-size:13.5px;overflow:hidden}.pgal button b{display:block;padding:0 10px}.pgal button small{display:block;padding:0 10px;color:var(--mut);font-family:var(--mono);font-size:11px}' +
     '.pgal img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;margin-bottom:8px;background:#0e161d}' +
     '.pgh{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:18px 0 8px}.pgh:first-of-type{margin-top:0}' +
+    '.pstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}.pstrip figure{margin:0}.pstrip img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}.pstrip figcaption{font-size:10.5px;color:var(--mut);margin-top:2px}.pstrip figcaption a{color:inherit}' +
     '.play{font-size:44px;width:96px;height:96px;border-radius:50%;border:2px solid var(--line);background:var(--bg);cursor:pointer;display:block;margin:6px auto}';
   if (cfg.fit === 'contain') st.textContent += '.pgal img{object-fit:contain;padding:8px;background:#fff}.ph{background:#fff;padding:16px}';
   document.head.appendChild(st);
   var stats = new Kit.Stats($('#stats')), stage = $('#stage');
   var saved = Kit.store.get(cfg.key + '.settings', {});
-  ['ask', 'which', 'group', 'names', 'how', 'diff', 'count'].forEach(function (id) { var e = $('#' + id); if (!e) return; if (saved[id] != null) e.value = saved[id]; if (e.selectedIndex < 0) e.selectedIndex = 0; e.addEventListener('change', changed); });
+  ['ask', 'which', 'part', 'group', 'names', 'how', 'diff', 'count'].forEach(function (id) { var e = $('#' + id); if (!e) return; if (saved[id] != null) e.value = saved[id]; if (e.selectedIndex < 0) e.selectedIndex = 0; e.addEventListener('change', changed); });
   function nm(it) { return $('#names') && $('#names').value === 'sci' && it.sci ? it.sci : it.name; }
   var mode = Kit.seg($('#mode'), changed); if (saved.mode) mode.set(saved.mode);
   var audio = new Audio(); audio.preload = 'none';
@@ -1116,7 +1291,10 @@ Kit.photoQuiz = function (cfg) {
     var c = it.crop, w = c[2] - c[0], h = c[3] - c[1];
     var px = w < 1 ? c[0] / (1 - w) * 100 : 0, py = h < 1 ? c[1] / (1 - h) * 100 : 0;
     return '<div role="img" aria-label="Logo to identify" style="width:min(280px,70vw);max-height:260px;aspect-ratio:' + c[4] + ';margin:6px auto;background:#fff url(' + BASE + it.img + ') no-repeat;background-size:' + (100 / w) + '% ' + (100 / h) + '%;background-position:' + px + '% ' + py + '%;border-radius:10px;border:16px solid #fff;box-sizing:content-box"></div>'; }
-  function bySet() { var w = $('#which') ? $('#which').value : ''; return cfg.items.filter(function (i) { return !w || i.pop; }); }
+  function partSel() { return $('#part') ? $('#part').value : ''; }
+  function bySet() { var w = $('#which') ? $('#which').value : '', pt = partSel(); return cfg.items.filter(function (i) { return (!w || i.pop) && (!pt || pt === whole || (i.parts && i.parts[pt])); }); }
+  function photos(it) { var l = [{ img: it.img, credit: it.credit, part: whole }]; Object.keys(it.parts || {}).forEach(function (k) { l.push({ img: it.parts[k].img, credit: it.parts[k].credit, part: k }); }); return l; }
+  function pickPhoto(it) { var pt = partSel(), l = photos(it).filter(function (x) { return !pt || x.part === pt; }); return l[Math.floor(Math.random() * l.length)] || photos(it)[0]; }
   function pool() { var g = $('#group') ? $('#group').value : ''; return bySet().filter(function (i) { return !g || i.group === g; }); }
   function counts() { /* learned / total per group, shown in the list on the left */
     var gs = $('#group'); if (!gs || !quiz) return;
@@ -1132,11 +1310,12 @@ Kit.photoQuiz = function (cfg) {
     mode: function () { return mode.value; }, count: function () { return +$('#count').value; },
     ask: function (it, p) {
       var how = $('#ask') ? $('#ask').value : 'photo', snd = it.audio && how !== 'photo', pic = !it.audio || how !== 'sound';
+      var ph = pickPhoto(it), shown = Object.assign({}, it, { img: ph.img, credit: ph.credit });
       var same = p.filter(function (x) { return x !== it && x.group === it.group; });
       var cands = ($('#diff').value === 'hard' && same.length >= 3 ? same : p.filter(function (x) { return x !== it; })).map(function (x) { return esc(nm(x)); });
       var q = {
         type: $('#how').value,
-        prompt: '<small>' + esc(cfg.prompt || 'What is this?') + '</small>' + (snd ? '<button class="play" type="button" aria-label="Play the sound">🔊</button>' : '') + (pic ? (it.crop ? emblem(it) : photo(it) + credit(it)) : ''),
+        prompt: '<small>' + esc(cfg.prompt || 'What is this?') + (partNames.length ? ' · ' + esc(ph.part) : '') + '</small>' + (snd ? '<button class="play" type="button" aria-label="Play the sound">🔊</button>' : '') + (pic ? (it.crop ? emblem(it) : photo(shown) + credit(shown)) : ''),
         label: esc(nm(it)), answer: esc(nm(it)), plain: nm(it), accept: nm(it) === it.name ? it.alt || [] : [],
         explain: (nm(it) !== it.name ? esc(it.name) + '. ' : it.sci ? '<i>' + esc(it.sci) + '</i>. ' : '') + (it.info ? esc(it.info) : '') + (!pic || it.crop ? photo(it, true) + credit(it) : ''),
         after: function (s) { if (snd) { var b = s.querySelector('.play'); b.onclick = function () { play(it); }; play(it); } }
@@ -1148,14 +1327,14 @@ Kit.photoQuiz = function (cfg) {
   function explore() {
     stats.reset();
     var p = pool();
-    var card = function (it) { var i = p.indexOf(it); return '<button type="button" data-i="' + i + '"><img src="' + BASE + it.img + '" alt="" loading="lazy"><b>' + esc(nm(it)) + '</b>' + (it.sci && nm(it) === it.name ? '<small><i>' + esc(it.sci) + '</i></small>' : nm(it) !== it.name ? '<small>' + esc(it.name) + '</small>' : '') + '</button>'; };
+    var card = function (it) { var i = p.indexOf(it), im = partSel() ? pickPhoto(it).img : it.img; return '<button type="button" data-i="' + i + '"><img src="' + BASE + im + '" alt="" loading="lazy"><b>' + esc(nm(it)) + '</b>' + (it.sci && nm(it) === it.name ? '<small><i>' + esc(it.sci) + '</i></small>' : nm(it) !== it.name ? '<small>' + esc(it.name) + '</small>' : '') + '</button>'; };
     var gs = Kit.uniq(p.map(function (i) { return i.group || ''; }));
     stage.innerHTML = '<div id="big"></div>' + gs.map(function (g) { var its = p.filter(function (i) { return (i.group || '') === g; }); return (g ? '<p class="pgh">' + esc(g) + ' · ' + its.length + '</p>' : '') + '<div class="pgal">' + its.map(card).join('') + '</div>'; }).join('');
     stage.querySelectorAll('[data-i]').forEach(function (b) {
       b.onclick = function () {
         var it = p[+b.getAttribute('data-i')];
         $('#big').innerHTML = '<div style="margin-bottom:14px">' + photo(it, true) + credit(it) + '<h3 style="margin:8px 0 4px;text-align:center">' + esc(it.name) + '</h3>' +
-          (it.info ? '<p style="text-align:center;margin:0">' + esc(it.info) + '</p>' : '') + (it.audio ? '<button class="play" type="button" id="bp" aria-label="Play">🔊</button>' : '') + '</div>';
+          (it.info ? '<p style="text-align:center;margin:0">' + esc(it.info) + '</p>' : '') + (it.parts ? '<div class="pstrip">' + photos(it).slice(1).map(function (x) { return '<figure><img src="' + BASE + x.img + '" alt="' + esc(it.name + ', ' + x.part) + '" loading="lazy"><figcaption>' + esc(x.part) + ' · ' + x.credit.replace(/^Photo: /, '') + '</figcaption></figure>'; }).join('') + '</div>' : '') + (it.audio ? '<button class="play" type="button" id="bp" aria-label="Play">🔊</button>' : '') + '</div>';
         if (it.audio) { $('#bp').onclick = function () { play(it); }; play(it); }
         $('#big').scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
@@ -1164,7 +1343,7 @@ Kit.photoQuiz = function (cfg) {
   function changed() {
     audio.pause();
     counts();
-    var s = { mode: mode.value }; ['ask', 'which', 'group', 'names', 'how', 'diff', 'count'].forEach(function (id) { var e = $('#' + id); if (e) s[id] = e.value; });
+    var s = { mode: mode.value }; ['ask', 'which', 'part', 'group', 'names', 'how', 'diff', 'count'].forEach(function (id) { var e = $('#' + id); if (e) s[id] = e.value; });
     Kit.store.set(cfg.key + '.settings', s);
     document.querySelectorAll('.q-only').forEach(function (e) { e.classList.toggle('hide', mode.value === 'explore'); });
     document.querySelectorAll('.t-only').forEach(function (e) { e.classList.toggle('hide', mode.value !== 'test'); });
@@ -1176,7 +1355,7 @@ Kit.photoQuiz = function (cfg) {
 
 </script>
 <script>
-var CFG = {"key": "cars", "lead": "Recognise car brands by their logo.", "how": "<li>Logos are trademarks of their owners, shown here only so you can learn to recognise them.</li>", "groupName": "Country", "prompt": "Which brand is this?", "fit": "contain"}; CFG.items = ITEMS;
+var CFG = {"key": "cars", "lead": "Recognise 42 car brands by their logo.", "how": "<li>Logos are trademarks of their owners, shown here only so you can learn to recognise them.</li>", "groupName": "Countries", "prompt": "Which brand is this?", "fit": "contain", "setName": "Brands"}; CFG.items = ITEMS;
 Kit.photoQuiz(CFG);
 </script>
 </body>

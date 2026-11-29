@@ -5,14 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Bone Atlas — Learning</title>
-<link rel="stylesheet" href="../assets/kit.css?v=bfad7347">
-<script src="../assets/kit.js?v=5a62ea9d"></script>
+<link rel="stylesheet" href="../assets/kit.css?v=b6855c47">
+<script src="../assets/kit.js?v=478755e8"></script>
 </head>
-<body data-title="Bone Atlas">
+<body data-title="Bone Atlas" data-key="bones3d">
 <main></main>
-<script src="../assets/atlas.js?v=15d4ed23"></script>
+<script src="model.js?v=ff725516"></script>
+<script src="../assets/viewer3d.js?v=56e33b9a"></script>
+<script src="../assets/atlas3d.js?v=6e99e54d"></script>
 <script>
-Kit.atlas({"key": "bones", "lead": "Find every major bone of the skeleton and the bones of the skull.", "how": "<li>The skeleton is drawn from the front. The skull is shown from the front and from the side; colours mark each bone.</li>", "diagrams": [{"id": "skel", "name": "Skeleton (front)", "src": "svg/Human_skeleton_front_en.svg", "items": [["Cranium", 281, 48], ["Mandible", 282, 113], ["Clavicle", 344, 147], ["Manubrium", 352, 163], ["Scapula", 344, 176], ["Sternum", 345, 191], ["Ribs", 335, 215], ["Humerus", 359, 283], ["Ulna", 378, 325], ["Radius", 384, 338], ["Pelvic girdle", 398, 354], ["Carpals", 304, 409], ["Metacarpals", 306, 432], ["Phalanges (hand)", 301, 450], ["Femur", 292, 555], ["Patella", 292, 589], ["Tibia", 286, 621], ["Fibula", 290, 657], ["Tarsals", 292, 764], ["Metatarsals", 303, 783], ["Phalanges (foot)", 304, 806], ["Cervical vertebrae", 54, 103], ["Thoracic vertebrae", 61, 139], ["Lumbar vertebrae", 59, 283], ["Sacrum", 40, 366], ["Coccyx", 40, 381]], "credit": "<a href=\"https://commons.wikimedia.org/wiki/File%3AHuman_skeleton_front_en.svg\" rel=\"noopener\">Human skeleton front en.svg</a> by LadyofHats Mariana Ruiz Villarreal, Public domain. Labels hidden and numbered dots added for this quiz."}, {"id": "skf", "name": "Skull (front)", "src": "svg/Human_skull_front_simplified_bones_.svg", "items": [["Frontal bone", 350.3, 137.5], ["Maxilla", 53.3, 305.8], ["Parietal bone", 42.4, 118.8], ["Sphenoid bone", 42.1, 211.6], ["Temporal bone", 350, 189.2], ["Lacrimal bone", 47.1, 85.5], ["Ethmoid bone", 349.3, 291.8], ["Mandible", 62.6, 351.8], ["Nasal bone", 68.7, 57], ["Zygomatic bone", 354.4, 264.1]], "credit": "<a href=\"https://commons.wikimedia.org/wiki/File%3AHuman_skull_front_simplified_(bones).svg\" rel=\"noopener\">Human skull front simplified (bones).svg</a> by LadyofHats Mariana Ruiz Villarreal, Public domain. Labels hidden and numbered dots added for this quiz.", "hide": "102-176"}, {"id": "sks", "name": "Skull (side)", "src": "svg/Human_skull_side_simplified_bones_.svg", "items": [["Parietal bone", 388.2, 89], ["Temporal bone", 173.5, 296.8], ["Frontal bone", -60.6, 132.3], ["Maxilla", -130.5, 356.8], ["Sphenoid bone", -108.9, 191.3], ["Ethmoid bone", -117.8, 230.3], ["Mandible", -131.1, 496], ["Nasal bone", -100.8, 265.2], ["Lacrimal bone", -139.9, 330.7], ["Occipital bone", 436.2, 377.8], ["Zygomatic bone", 194.7, 468.9]], "credit": "<a href=\"https://commons.wikimedia.org/wiki/File%3AHuman_skull_side_simplified_(bones).svg\" rel=\"noopener\">Human skull side simplified (bones).svg</a> by LadyofHats Mariana Ruiz Villarreal, Public domain. Labels hidden and numbered dots added for this quiz.", "hide": "101-138,141-186"}]});
+Kit.atlas3d({"key": "bones3d", "lead": "Every bone of the skeleton in 3D: turn it, zoom in, tap a bone.", "how": "<li>The skeleton has 200 separate bones; the quiz uses 54 names (the vertebrae, ribs, metacarpals, metatarsals and phalanges are asked as groups; tap any one of them).</li>", "noun": "bone", "nouns": "bones", "regions": [["Whole body", null], ["Head", ["Head"]], ["Spine", ["Spine"]], ["Torso", ["Torso"]], ["Pelvis", ["Pelvis"]], ["Arm", ["Arm"]], ["Hand", ["Hand"]], ["Leg", ["Leg"]], ["Foot", ["Foot"]]], "twoD": "2d/"});
 </script>
 </body>
 </html>

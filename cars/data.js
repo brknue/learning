@@ -5,6 +5,7 @@ var ITEMS = [
 "img": "img/volkswagen.png",
 "group": "Germany",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Volkswagen_logo_2019.svg\" rel=\"noopener\">Volkswagen</a>, Public domain",
+"pop": 1,
 "info": "Germany. The 'people's car' maker: V over W in a circle."
 },
 {
@@ -12,6 +13,7 @@ var ITEMS = [
 "img": "img/bmw.png",
 "group": "Germany",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:BMW.svg\" rel=\"noopener\">BMW</a>, Public domain",
+"pop": 1,
 "info": "Germany. Blue and white quarters in a black ring."
 },
 {
@@ -26,6 +28,7 @@ var ITEMS = [
 1.0,
 1.0
 ],
+"pop": 1,
 "info": "Germany. Three-pointed star for land, sea and air."
 },
 {
@@ -33,6 +36,7 @@ var ITEMS = [
 "img": "img/audi.png",
 "group": "Germany",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Audi-Logo_2016.svg\" rel=\"noopener\">Strichpunkt / KMS Team</a>, Public domain",
+"pop": 1,
 "info": "Germany. Four interlocking rings for four merged companies."
 },
 {
@@ -40,6 +44,7 @@ var ITEMS = [
 "img": "img/opel.png",
 "group": "Germany",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Opel-Logo_2017.svg\" rel=\"noopener\">Unknown authorUnknown author</a>, Public domain",
+"pop": 1,
 "info": "Germany. A lightning bolt in a circle."
 },
 {
@@ -61,6 +66,7 @@ var ITEMS = [
 0.7028,
 1.0
 ],
+"pop": 1,
 "info": "Japan. Three ellipses forming a T."
 },
 {
@@ -68,6 +74,7 @@ var ITEMS = [
 "img": "img/honda.png",
 "group": "Japan",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Honda_Logo.svg\" rel=\"noopener\">Honda Motor Co., Ltd.</a>, Public domain",
+"pop": 1,
 "info": "Japan. A bold H."
 },
 {
@@ -75,6 +82,7 @@ var ITEMS = [
 "img": "img/nissan.png",
 "group": "Japan",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Nissan_2020_logo.svg\" rel=\"noopener\">Nissan Motor Corporation</a>, Public domain",
+"pop": 1,
 "info": "Japan. Name across a circle."
 },
 {
@@ -89,6 +97,7 @@ var ITEMS = [
 1.0,
 1.223
 ],
+"pop": 1,
 "info": "Japan. Stylised M shaped like wings."
 },
 {
@@ -103,6 +112,7 @@ var ITEMS = [
 0.6512,
 2.551
 ],
+"pop": 1,
 "info": "Japan. Six stars of the Pleiades cluster."
 },
 {
@@ -110,6 +120,7 @@ var ITEMS = [
 "img": "img/mitsubishi.png",
 "group": "Japan",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Mitsubishi_logo.svg\" rel=\"noopener\">Mitsubishi</a>, Public domain",
+"pop": 1,
 "info": "Japan. Three red diamonds."
 },
 {
@@ -124,6 +135,7 @@ var ITEMS = [
 1.0,
 0.98
 ],
+"pop": 1,
 "info": "Japan. A sharp red S."
 },
 {
@@ -138,6 +150,7 @@ var ITEMS = [
 0.8909,
 1.33
 ],
+"pop": 1,
 "info": "Japan. Toyota's luxury brand; an L in an oval."
 },
 {
@@ -152,6 +165,7 @@ var ITEMS = [
 1.0,
 1.954
 ],
+"pop": 1,
 "info": "Korea. A slanted H, like two people shaking hands."
 },
 {
@@ -159,6 +173,7 @@ var ITEMS = [
 "img": "img/kia.png",
 "group": "Korea",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:KIA_logo3.svg\" rel=\"noopener\">Kia Corporation</a>, Public domain",
+"pop": 1,
 "info": "Korea. The word KIA in one stroke."
 },
 {
@@ -166,6 +181,7 @@ var ITEMS = [
 "img": "img/ford.png",
 "group": "USA",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Ford_logo_flat.svg\" rel=\"noopener\">Ford Motor Company</a>, Public domain",
+"pop": 1,
 "info": "USA. Blue oval with a script signature."
 },
 {
@@ -180,6 +196,7 @@ var ITEMS = [
 0.6985,
 2.732
 ],
+"pop": 1,
 "info": "USA. The golden 'bowtie'."
 },
 {
@@ -187,6 +204,7 @@ var ITEMS = [
 "img": "img/tesla.png",
 "group": "USA",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Tesla_T_symbol.svg\" rel=\"noopener\">Tesla (logo), Fry1989 eh? (vectorization)</a>, Public domain",
+"pop": 1,
 "info": "USA. A T shaped like part of an electric motor."
 },
 {
@@ -201,6 +219,7 @@ var ITEMS = [
 0.6634,
 3.676
 ],
+"pop": 1,
 "info": "USA. A crest; luxury brand of General Motors."
 },
 {
@@ -236,6 +255,7 @@ var ITEMS = [
 0.7241,
 3.401
 ],
+"pop": 1,
 "info": "Italy. Neptune's trident."
 },
 {
@@ -243,6 +263,7 @@ var ITEMS = [
 "img": "img/renault.png",
 "group": "France",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Renault_2021.svg\" rel=\"noopener\">Renault</a>, Public domain",
+"pop": 1,
 "info": "France. A diamond."
 },
 {
@@ -257,6 +278,7 @@ var ITEMS = [
 0.7582,
 1.027
 ],
+"pop": 1,
 "info": "France. Two chevrons (double V)."
 },
 {
@@ -269,7 +291,7 @@ var ITEMS = [
 {
 "name": "SEAT",
 "img": "img/seat.png",
-"group": "Elsewhere",
+"group": "Spain",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:SEAT_Logo_from_2017.svg\" rel=\"noopener\">SEAT S.A.</a>, Public domain",
 "crop": [
 0.0,
@@ -278,26 +300,29 @@ var ITEMS = [
 0.6558,
 1.916
 ],
+"pop": 1,
 "info": "Spain. A sharp S."
 },
 {
 "name": "Rolls-Royce",
 "img": "img/rolls-royce.png",
-"group": "Elsewhere",
+"group": "UK",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Rolls-royce.svg\" rel=\"noopener\">Logo der Rolls-Royce Group plc</a>, Public domain",
+"pop": 1,
 "info": "UK. Two overlapping Rs."
 },
 {
 "name": "Mini",
 "img": "img/mini.png",
-"group": "Elsewhere",
+"group": "UK",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:MINI_logo.svg\" rel=\"noopener\">BMW SVG by CMetalCore This W3C-unspecified vector image was created with Inkscape .</a>, Public domain",
+"pop": 1,
 "info": "UK. Wings around a circle with MINI."
 },
 {
 "name": "Dacia",
 "img": "img/dacia.png",
-"group": "Elsewhere",
+"group": "Romania",
 "credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Dacia-Logo-2021.svg\" rel=\"noopener\">Renault Group</a>, Public domain",
 "crop": [
 0.0,
@@ -307,5 +332,150 @@ var ITEMS = [
 3.906
 ],
 "info": "Romania. Budget brand of Renault."
+},
+{
+"name": "MG",
+"img": "img/mg.png",
+"group": "UK",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:MG_Motor_2021_logo.svg\" rel=\"noopener\">SAIC Motor</a>, Public domain",
+"pop": 1,
+"info": "UK (now owned by SAIC, China). The letters MG in an octagon, from Morris Garages."
+},
+{
+"name": "Vauxhall",
+"img": "img/vauxhall.png",
+"group": "UK",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Vauxhall_logo_2026.svg\" rel=\"noopener\">Vauxhall</a>, Public domain",
+"crop": [
+0.25,
+0.0,
+0.732,
+0.6986,
+1.0
+],
+"pop": 1,
+"info": "UK. A griffin holding a flag, from the arms of the Vauxhall area of London."
+},
+{
+"name": "Koenigsegg",
+"img": "img/koenigsegg.png",
+"group": "Sweden",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Koenigsegg_logo.svg\" rel=\"noopener\">™/® Koenigsegg Automotive AB</a>, Public domain",
+"crop": [
+0.0,
+0.0,
+0.18,
+0.9921,
+0.72
+],
+"info": "Sweden. Hypercar maker; the shield is the founder's family coat of arms."
+},
+{
+"name": "Polestar",
+"img": "img/polestar.png",
+"group": "Sweden",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Polestar_logo_2020.svg\" rel=\"noopener\">Unknown artistUnknown artist</a>, Public domain",
+"pop": 1,
+"info": "Sweden. Electric brand from Volvo; two chevrons forming a four-pointed star."
+},
+{
+"name": "Rivian",
+"img": "img/rivian.png",
+"group": "USA",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Rivian_logo.svg\" rel=\"noopener\">Unknown authorUnknown author</a>, Public domain",
+"crop": [
+0.006,
+0.0286,
+0.21,
+0.9714,
+1.03
+],
+"info": "USA. Electric trucks; two arrows pointing up and down like a compass."
+},
+{
+"name": "Infiniti",
+"img": "img/infiniti.png",
+"group": "Japan",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Infiniti_logo_1989_-_no_text.svg\" rel=\"noopener\">Infiniti</a>, Public domain",
+"pop": 1,
+"info": "Japan. Nissan's luxury brand: a road running to the horizon."
+},
+{
+"name": "Acura",
+"img": "img/acura.png",
+"group": "Japan",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Acura_logo.svg\" rel=\"noopener\">Basavarajtalwar</a>, Public domain",
+"crop": [
+0.324,
+0.0,
+0.654,
+0.6074,
+1.006
+],
+"pop": 1,
+"info": "Japan. Honda's luxury brand: a calliper drawn like a letter A."
+},
+{
+"name": "NIO",
+"img": "img/nio.png",
+"group": "China",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:NIO_logo_emblem.svg\" rel=\"noopener\">Original: NIO (car company) Vectorization: UnknownUnknown</a>, Public domain",
+"info": "China. Electric cars; a sky (dome) above a road."
+},
+{
+"name": "Chery",
+"img": "img/chery.png",
+"group": "China",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Chery_logo.svg\" rel=\"noopener\">Chery</a>, Public domain",
+"crop": [
+0.198,
+0.0,
+0.802,
+0.5181,
+3.02
+],
+"info": "China. A stylised A in an oval, like a diamond shape opened up."
+},
+{
+"name": "XPeng",
+"img": "img/xpeng.png",
+"group": "China",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:XPeng_logo.svg\" rel=\"noopener\">XPeng Motor</a>, Public domain",
+"crop": [
+0.002,
+0.0161,
+0.234,
+0.9839,
+1.933
+],
+"info": "China. Electric cars; a flat X like a pair of wings."
+},
+{
+"name": "Tata",
+"img": "img/tata.png",
+"group": "India",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Tata_logo.svg\" rel=\"noopener\">Tata Group</a>, Public domain",
+"crop": [
+0.15,
+0.0543,
+0.852,
+0.563,
+1.5
+],
+"info": "India. A T in a circle, the mark of the whole Tata group."
+},
+{
+"name": "SsangYong",
+"img": "img/ssangyong.png",
+"group": "Korea",
+"credit": "Logo: <a href=\"https://commons.wikimedia.org/wiki/File:Ssangyong_logo.svg\" rel=\"noopener\">Ssangyong Group</a>, Public domain",
+"crop": [
+0.0,
+0.0,
+0.336,
+1.0,
+0.971
+],
+"info": "Korea (now KGM). Two wing-like curves for \"twin dragons\"."
 }
 ];

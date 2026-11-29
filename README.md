@@ -24,6 +24,7 @@ Inspired by the list of trainers at samplesize1.com/tools; all code here is writ
 - **Map**: [Natural Earth](https://www.naturalearthdata.com/) 1:50m, public domain, via [world-atlas](https://github.com/topojson/world-atlas) (ISC). Drawn with [d3-geo](https://github.com/d3/d3-geo) and [topojson-client](https://github.com/topojson/topojson-client) (ISC) — see `assets/vendor/LICENSES.txt`.
 - **Flags**: [flag-icons](https://github.com/lipis/flag-icons) (MIT) — `flags/svg/LICENSE-flag-icons.txt`.
 - **Stars and constellations**: [d3-celestial](https://github.com/ofrohn/d3-celestial) data by Olaf Frohn (BSD-3-Clause) — `nightsky/LICENSE-d3-celestial.txt`.
+- **3D anatomy** (Bone, Muscle, Brain, Heart and Organ Atlas): [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/), © The Database Center for Life Science, CC BY 4.0. Simplified and coloured for this site; drawn with our own small WebGL viewer (`assets/viewer3d.js`), no 3D library. The earlier 2D diagrams of these atlases are kept at `<tool>/2d/`.
 - **Anatomy diagrams, photos, logos, hand signs and bird recordings**: Wikimedia Commons, public domain or Creative Commons. Every item names its author and licence on the page and links to the original file. Labels on the diagrams were hidden and replaced with numbered dots.
 - **Drawn for this site**: tooth chart, engine, animal tracks, fingerprints (generated from a ridge-flow model; none are real prints), playing cards, chess board.
 - **Accent Trainer** and **Language ID** "by ear" use the voices built into your device, so no recordings are downloaded.
@@ -33,6 +34,7 @@ Inspired by the list of trainers at samplesize1.com/tools; all code here is writ
 
 - `index.html` — the home page; `tools.json` — the list of tools (edit this); `tools.js` — generated
 - `assets/kit.js`, `kit.css` — shared stats bar, quiz engine (spaced repetition), theme, audio unlock for iOS
+- `assets/viewer3d.js`, `assets/atlas3d.js` — the 3D viewer and 3D atlas quizzes; each 3D tool has its model in `model.js`
 - `assets/atlas.js` — labelled-diagram quizzes; `assets/photos.js` — photo/sound quizzes; `assets/pairs.js` — A→B fact quizzes
 - `assets/geo/` — world map, globe and country codes; `assets/cards.*` — playing cards
 - `dl/` — generated single-file downloads; one folder per tool

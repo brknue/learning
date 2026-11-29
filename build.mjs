@@ -16,7 +16,7 @@ const walk = d => readdirSync(d).flatMap(f => { const p = join(d, f); return sta
 const errors = [];
 
 // ---- 1. version stamps ----
-const pages = TOOLS.map(t => join(ROOT, t.id, 'index.html'));
+const pages = TOOLS.map(t => join(ROOT, t.id, 'index.html')).concat(TOOLS.map(t => join(ROOT, t.id, '2d', 'index.html')).filter(existsSync));
 for (const page of pages) {
   if (!existsSync(page)) { console.warn('skipping (not built yet): ' + rel(page)); continue; }
   let html = readFileSync(page, 'utf8');
