@@ -13,7 +13,9 @@ Each tool is its own page (`https://brknue.github.io/learning/<tool>/`). On the 
 | Skills | [Morse Code](morse/) · [Fingerprint Trainer](fingerprint/) · [Engine Atlas](engine/) · [Car Brands](cars/) |
 | Games | [Blackjack Trainer](blackjack/) · [Poker Trainer](poker/) · [Chess Openings](chess/) |
 
-Every quiz has a learn mode with spaced repetition (what you miss comes back sooner), a test mode with "practise the misses", keyboard shortcuts, dark mode shared with the Projects site, and works on phones, iPads and computers (touch, pinch-zoom, no hover-only controls, inputs big enough that iOS does not zoom). No trackers, no third-party fonts, nothing loaded from other sites. Progress is stored only in the browser (`localStorage` keys start with `learning.`).
+Every tool page has the same layout: a dark navy page with the tool's name and Accuracy / Time / Streak / Done at the top, the list of groups to study on the left, the question or diagram in the middle, and Settings on the right (Mode: Explore / Learn / Test, the tool's own options, Restart, Clean view, Preferences, Keys, How it works, Credits). Opening a tool asks "What would you like to do?". On phones and iPads in portrait the list becomes a row of chips and Settings opens from a button at the bottom. Preferences has a light theme and a bigger text size.
+
+Every quiz has a learn mode with spaced repetition (what you miss comes back sooner), a test mode with "practise the misses", keyboard shortcuts,  and works on phones, iPads and computers (touch, pinch-zoom, no hover-only controls, inputs big enough that iOS does not zoom). No trackers, no third-party fonts, nothing loaded from other sites. Progress is stored only in the browser (`localStorage` keys start with `learning.`).
 
 Inspired by the list of trainers at samplesize1.com/tools; all code here is written from scratch.
 

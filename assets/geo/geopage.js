@@ -18,7 +18,7 @@ Kit.geoTool = function (cfg) {
     '<label>Region<select id="region"><option value="">Whole world</option>' + ['Africa', 'Asia', 'Europe', 'North America', 'South America', 'Oceania'].map(function (r) { return '<option>' + r + '</option>'; }).join('') + '</select></label>' +
     '<label class="o-type">Answer by<select id="how"><option value="choice">Choosing</option><option value="type">Typing</option></select></label>' +
     '<label class="o-quiz">Session<select id="qmode"><option value="learn">Learn (endless)</option><option value="test">Test</option></select></label>' +
-    '<label class="o-count">Questions<select id="count"><option>10</option><option>25</option><option value="0">All</option></select></label>' +
+    '<label class="o-count">Questions<select id="count"><option>10</option><option>25</option><option>50</option><option value="0">All</option></select></label>' +
     '<label>Map<select id="view"><option value="globe">3D globe</option><option value="flat">Flat map</option></select></label>' +
     '</div>' +
     '<div class="stage" id="qbox" style="min-height:0;margin-bottom:10px;position:sticky;top:0;z-index:3"></div>' +
@@ -35,6 +35,8 @@ Kit.geoTool = function (cfg) {
   var stats = new Kit.Stats($('#stats')), qbox = $('#qbox');
   var saved = Kit.store.get(cfg.kind + '.settings', {});
   ['region', 'how', 'qmode', 'count', 'view'].forEach(function (id) { if (saved[id]) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+  [].forEach.call($('#region').options, function (o) { o.setAttribute('data-n', COUNTRIES.filter(function (c) { return !o.value || c.region === o.value; }).length); });
+  Kit.hints(cfg.key);
   var mode = Kit.seg($('#mode'), changed); if (saved.mode) mode.set(saved.mode);
   var map = new WorldMap($('#map'), { globe: $('#view').value === 'globe', onTap: tapped }); window._map = map;
   $('#zin').onclick = function () { map.zoom(1.5); };

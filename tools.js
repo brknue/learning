@@ -14,8 +14,8 @@ window.LEARNING_TOOLS = [
    "bones/svg/Human_skull_front_simplified_bones_.svg",
    "bones/svg/Human_skull_side_simplified_bones_.svg"
   ],
-  "bytes": 1086678,
-  "single": 1113512,
+  "bytes": 1110755,
+  "single": 1137589,
   "media": false
  },
  {
@@ -30,8 +30,8 @@ window.LEARNING_TOOLS = [
    "landmarks/index.html",
    "landmarks/svg/Human_arm_bones_diagram.svg"
   ],
-  "bytes": 444914,
-  "single": 454208,
+  "bytes": 468991,
+  "single": 478285,
   "media": false
  },
  {
@@ -47,8 +47,8 @@ window.LEARNING_TOOLS = [
    "brain/svg/Brain_human_sagittal_section.svg",
    "brain/svg/Gehirn_lateral_-_Lobi_Stammhirn_Cerebellum_eng.svg"
   ],
-  "bytes": 282446,
-  "single": 285714,
+  "bytes": 306523,
+  "single": 309791,
   "media": false
  },
  {
@@ -63,8 +63,8 @@ window.LEARNING_TOOLS = [
    "heart/index.html",
    "heart/svg/Diagram_of_the_human_heart_cropped_.svg"
   ],
-  "bytes": 137727,
-  "single": 141314,
+  "bytes": 161804,
+  "single": 165391,
   "media": false
  },
  {
@@ -80,8 +80,8 @@ window.LEARNING_TOOLS = [
    "joints/svg/Ankle_en.svg",
    "joints/svg/Knee_diagram.svg"
   ],
-  "bytes": 156812,
-  "single": 163208,
+  "bytes": 180889,
+  "single": 187285,
   "media": false
  },
  {
@@ -96,8 +96,8 @@ window.LEARNING_TOOLS = [
    "lymph/index.html",
    "lymph/svg/Lymph_node_regions.svg"
   ],
-  "bytes": 127140,
-  "single": 130502,
+  "bytes": 151217,
+  "single": 154579,
   "media": false
  },
  {
@@ -112,8 +112,8 @@ window.LEARNING_TOOLS = [
    "muscles/index.html",
    "muscles/svg/Muscles_front_and_back.svg"
   ],
-  "bytes": 389380,
-  "single": 397777,
+  "bytes": 413457,
+  "single": 421854,
   "media": false
  },
  {
@@ -128,8 +128,8 @@ window.LEARNING_TOOLS = [
    "nerves/index.html",
    "nerves/svg/Nervous_system_diagram-en.svg"
   ],
-  "bytes": 537926,
-  "single": 552752,
+  "bytes": 562003,
+  "single": 576829,
   "media": false
  },
  {
@@ -146,8 +146,8 @@ window.LEARNING_TOOLS = [
    "organs/svg/Endocrine_English.svg",
    "organs/svg/Respiratory_system_complete_en.svg"
   ],
-  "bytes": 1138446,
-  "single": 1158078,
+  "bytes": 1162523,
+  "single": 1182155,
   "media": false
  },
  {
@@ -160,8 +160,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "teeth/index.html"
   ],
-  "bytes": 38127,
-  "single": 38194,
+  "bytes": 62228,
+  "single": 62295,
   "media": false
  },
  {
@@ -176,8 +176,8 @@ window.LEARNING_TOOLS = [
    "capitals/data.js",
    "capitals/index.html"
   ],
-  "bytes": 38086,
-  "single": 38099,
+  "bytes": 62206,
+  "single": 62219,
   "media": false
  },
  {
@@ -395,8 +395,8 @@ window.LEARNING_TOOLS = [
    "flags/svg/zm.svg",
    "flags/svg/zw.svg"
   ],
-  "bytes": 2266821,
-  "single": 2733057,
+  "bytes": 2291134,
+  "single": 2757370,
   "media": false
  },
  {
@@ -614,8 +614,8 @@ window.LEARNING_TOOLS = [
    "flags/svg/zm.svg",
    "flags/svg/zw.svg"
   ],
-  "bytes": 2266860,
-  "single": 2733092,
+  "bytes": 2291173,
+  "single": 2757405,
   "media": false
  },
  {
@@ -630,8 +630,8 @@ window.LEARNING_TOOLS = [
    "states/data.js",
    "states/index.html"
   ],
-  "bytes": 33947,
-  "single": 33958,
+  "bytes": 58067,
+  "single": 58078,
   "media": false
  },
  {
@@ -649,8 +649,8 @@ window.LEARNING_TOOLS = [
    "nightsky/data.js",
    "nightsky/index.html"
   ],
-  "bytes": 203393,
-  "single": 199870,
+  "bytes": 227728,
+  "single": 224205,
   "media": false
  },
  {
@@ -722,8 +722,8 @@ window.LEARNING_TOOLS = [
    "birds/img/tawny-owl.jpg",
    "birds/index.html"
   ],
-  "bytes": 10120227,
-  "single": 47837,
+  "bytes": 10147519,
+  "single": 75129,
   "media": true
  },
  {
@@ -774,8 +774,8 @@ window.LEARNING_TOOLS = [
    "trees/img/yew.jpg",
    "trees/index.html"
   ],
-  "bytes": 12168959,
-  "single": 44919,
+  "bytes": 12196495,
+  "single": 72455,
   "media": true
  },
  {
@@ -827,74 +827,142 @@ window.LEARNING_TOOLS = [
    "plants/img/zz-plant.jpg",
    "plants/index.html"
   ],
-  "bytes": 10369819,
-  "single": 44995,
+  "bytes": 10397401,
+  "single": 72577,
   "media": true
  },
  {
   "id": "dogs",
   "title": "Dog Breeds",
   "tag": "Nature",
-  "desc": "Recognise 50 dog breeds from real photos.",
+  "desc": "Recognise 118 dog breeds in the 10 FCI groups from real photos; start with the 60 most popular.",
   "files": [
    "assets/kit.css",
    "assets/kit.js",
    "assets/photos.js",
    "dogs/data.js",
+   "dogs/img/affenpinscher.jpg",
    "dogs/img/afghan-hound.jpg",
+   "dogs/img/airedale-terrier.jpg",
    "dogs/img/akita.png",
    "dogs/img/alaskan-malamute.jpg",
+   "dogs/img/american-cocker-spaniel.jpg",
+   "dogs/img/american-staffordshire-terrier.jpg",
+   "dogs/img/australian-cattle-dog.jpg",
    "dogs/img/australian-shepherd.jpg",
+   "dogs/img/azawakh.jpg",
+   "dogs/img/basenji.jpg",
    "dogs/img/basset-hound.jpg",
    "dogs/img/beagle.jpg",
+   "dogs/img/bearded-collie.jpg",
+   "dogs/img/bedlington-terrier.jpg",
+   "dogs/img/belgian-malinois.jpg",
    "dogs/img/bernese-mountain-dog.jpg",
    "dogs/img/bichon-frise.jpg",
+   "dogs/img/black-and-tan-coonhound.jpg",
    "dogs/img/bloodhound.jpg",
+   "dogs/img/bluetick-coonhound.jpg",
    "dogs/img/border-collie.jpg",
+   "dogs/img/border-terrier.jpg",
+   "dogs/img/borzoi.jpg",
    "dogs/img/boston-terrier.jpg",
    "dogs/img/boxer.jpg",
+   "dogs/img/briard.jpg",
+   "dogs/img/brittany.jpg",
+   "dogs/img/brussels-griffon.jpg",
    "dogs/img/bull-terrier.jpg",
    "dogs/img/bulldog.jpg",
+   "dogs/img/bullmastiff.jpg",
+   "dogs/img/cairn-terrier.jpg",
+   "dogs/img/cane-corso.png",
+   "dogs/img/cardigan-welsh-corgi.png",
    "dogs/img/cavalier-king-charles-spaniel.jpg",
+   "dogs/img/chesapeake-bay-retriever.jpg",
    "dogs/img/chihuahua.jpg",
+   "dogs/img/chinese-crested.jpg",
    "dogs/img/chow-chow.jpg",
+   "dogs/img/coton-de-tulear.jpg",
    "dogs/img/dachshund.jpg",
    "dogs/img/dalmatian.jpg",
    "dogs/img/dobermann.jpg",
+   "dogs/img/dogue-de-bordeaux.jpg",
    "dogs/img/english-cocker-spaniel.jpg",
+   "dogs/img/english-mastiff.jpg",
+   "dogs/img/english-pointer.jpg",
+   "dogs/img/english-setter.jpg",
+   "dogs/img/english-springer-spaniel.jpg",
+   "dogs/img/finnish-spitz.jpg",
+   "dogs/img/flat-coated-retriever.jpg",
    "dogs/img/french-bulldog.jpg",
    "dogs/img/german-shepherd.jpg",
+   "dogs/img/german-shorthaired-pointer.jpg",
+   "dogs/img/german-wirehaired-pointer.jpg",
+   "dogs/img/giant-schnauzer.jpg",
    "dogs/img/golden-retriever.jpg",
+   "dogs/img/gordon-setter.jpg",
    "dogs/img/great-dane.jpg",
+   "dogs/img/great-pyrenees.png",
    "dogs/img/greyhound.jpg",
+   "dogs/img/havanese.jpg",
+   "dogs/img/irish-setter.jpg",
    "dogs/img/irish-wolfhound.jpg",
+   "dogs/img/italian-greyhound.jpg",
    "dogs/img/jack-russell-terrier.jpg",
+   "dogs/img/japanese-chin.jpg",
+   "dogs/img/japanese-spitz.jpg",
+   "dogs/img/keeshond.jpg",
+   "dogs/img/komondor.jpg",
    "dogs/img/labrador-retriever.jpg",
+   "dogs/img/lagotto-romagnolo.jpg",
+   "dogs/img/leonberger.jpg",
+   "dogs/img/lhasa-apso.jpg",
    "dogs/img/maltese.jpg",
+   "dogs/img/miniature-pinscher.jpg",
    "dogs/img/miniature-schnauzer.jpg",
+   "dogs/img/neapolitan-mastiff.jpg",
    "dogs/img/newfoundland.jpg",
+   "dogs/img/norwegian-elkhound.jpg",
+   "dogs/img/nova-scotia-duck-tolling-retriever.jpg",
+   "dogs/img/old-english-sheepdog.jpg",
    "dogs/img/papillon.jpg",
+   "dogs/img/pekingese.jpg",
    "dogs/img/pembroke-welsh-corgi.jpg",
+   "dogs/img/petit-basset-griffon-vendeen.jpg",
+   "dogs/img/pharaoh-hound.jpg",
    "dogs/img/pomeranian.jpg",
    "dogs/img/poodle.jpg",
+   "dogs/img/portuguese-water-dog.jpg",
    "dogs/img/pug.jpg",
    "dogs/img/rhodesian-ridgeback.jpg",
    "dogs/img/rottweiler.jpg",
+   "dogs/img/rough-collie.jpg",
+   "dogs/img/saluki.jpg",
    "dogs/img/samoyed.jpg",
+   "dogs/img/scottish-deerhound.jpg",
+   "dogs/img/scottish-terrier.jpg",
    "dogs/img/shar-pei.jpg",
    "dogs/img/shetland-sheepdog.jpg",
    "dogs/img/shiba-inu.jpg",
    "dogs/img/shih-tzu.jpg",
    "dogs/img/siberian-husky.jpg",
+   "dogs/img/soft-coated-wheaten-terrier.jpg",
    "dogs/img/st-bernard.jpg",
+   "dogs/img/staffordshire-bull-terrier.jpg",
+   "dogs/img/standard-schnauzer.jpg",
+   "dogs/img/tibetan-mastiff.jpg",
+   "dogs/img/tibetan-terrier.jpg",
+   "dogs/img/treeing-walker-coonhound.jpg",
    "dogs/img/vizsla.jpg",
    "dogs/img/weimaraner.jpg",
+   "dogs/img/west-highland-white-terrier.jpg",
    "dogs/img/whippet.jpg",
+   "dogs/img/wire-fox-terrier.jpg",
+   "dogs/img/xoloitzcuintle.jpg",
    "dogs/img/yorkshire-terrier.jpg",
    "dogs/index.html"
   ],
-  "bytes": 9019100,
-  "single": 48838,
+  "bytes": 25149650,
+  "single": 100432,
   "media": true
  },
  {
@@ -907,8 +975,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "tracks/index.html"
   ],
-  "bytes": 39459,
-  "single": 39527,
+  "bytes": 63598,
+  "single": 63666,
   "media": false
  },
  {
@@ -921,8 +989,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "languages/index.html"
   ],
-  "bytes": 36062,
-  "single": 36133,
+  "bytes": 60334,
+  "single": 60405,
   "media": false
  },
  {
@@ -935,8 +1003,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.css",
    "assets/kit.js"
   ],
-  "bytes": 32859,
-  "single": 32928,
+  "bytes": 57112,
+  "single": 57181,
   "media": false
  },
  {
@@ -949,8 +1017,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "writing/index.html"
   ],
-  "bytes": 37966,
-  "single": 38035,
+  "bytes": 62086,
+  "single": 62155,
   "media": false
  },
  {
@@ -990,8 +1058,8 @@ window.LEARNING_TOOLS = [
    "signs/img/z.png",
    "signs/index.html"
   ],
-  "bytes": 407653,
-  "single": 32121,
+  "bytes": 431888,
+  "single": 56356,
   "media": true
  },
  {
@@ -1004,8 +1072,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "morse/index.html"
   ],
-  "bytes": 40171,
-  "single": 40238,
+  "bytes": 64272,
+  "single": 64339,
   "media": false
  },
  {
@@ -1019,8 +1087,8 @@ window.LEARNING_TOOLS = [
    "fingerprint/index.html",
    "fingerprint/print.js"
   ],
-  "bytes": 41248,
-  "single": 41297,
+  "bytes": 65480,
+  "single": 65529,
   "media": false
  },
  {
@@ -1033,8 +1101,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "engine/index.html"
   ],
-  "bytes": 45237,
-  "single": 45305,
+  "bytes": 69376,
+  "single": 69444,
   "media": false
  },
  {
@@ -1079,8 +1147,8 @@ window.LEARNING_TOOLS = [
    "cars/img/volkswagen.png",
    "cars/index.html"
   ],
-  "bytes": 624190,
-  "single": 41593,
+  "bytes": 650705,
+  "single": 68108,
   "media": true
  },
  {
@@ -1096,8 +1164,8 @@ window.LEARNING_TOOLS = [
    "blackjack/index.html",
    "blackjack/strategy.js"
   ],
-  "bytes": 57609,
-  "single": 57575,
+  "bytes": 81710,
+  "single": 81676,
   "media": false
  },
  {
@@ -1113,8 +1181,8 @@ window.LEARNING_TOOLS = [
    "poker/index.html",
    "poker/poker.js"
   ],
-  "bytes": 46137,
-  "single": 46102,
+  "bytes": 70238,
+  "single": 70203,
   "media": false
  },
  {
@@ -1127,8 +1195,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "chess/index.html"
   ],
-  "bytes": 39784,
-  "single": 39851,
+  "bytes": 63635,
+  "single": 63702,
   "media": false
  }
 ];

@@ -16,7 +16,7 @@ Kit.pairs = function (cfg) {
     '<label>Question<select id="dir"><option value="ab">' + esc(cfg.aName) + ' → ' + esc(cfg.bName) + '</option><option value="ba">' + esc(cfg.bName) + ' → ' + esc(cfg.aName) + '</option></select></label>' +
     '<label>Answer by<select id="how"><option value="choice">Choosing</option><option value="type">Typing</option></select></label>' +
     '<label class="t-only">Difficulty<select id="diff"><option value="easy">Easy</option><option value="hard">Hard (look-alike options)</option></select></label>' +
-    '<label class="t-only">Questions<select id="count"><option>10</option><option>25</option><option value="0">All</option></select></label>' +
+    '<label class="t-only">Questions<select id="count"><option>10</option><option>25</option><option>50</option><option value="0">All</option></select></label>' +
     '<button class="btn" id="reset" type="button" title="Forget what you have mastered">Reset progress</button>' +
     '</div>' +
     '<div class="stage" id="stage"></div>' +

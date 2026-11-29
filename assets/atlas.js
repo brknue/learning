@@ -11,10 +11,10 @@ Kit.atlas = function (cfg) {
   wrap.innerHTML = '<p class="lead">' + cfg.lead + '</p><div id="stats"></div>' +
     '<div class="controls">' +
     '<label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="find" aria-pressed="true">Find it</button><button data-v="name">Name it</button></div></label>' +
-    (multi ? '<label>Diagram<select id="dia">' + cfg.diagrams.map(function (d, i) { return '<option value="' + i + '">' + esc(d.name) + '</option>'; }).join('') + '</select></label>' : '') +
+    (multi ? '<label>Diagram<select id="dia">' + cfg.diagrams.map(function (d, i) { return '<option value="' + i + '" data-n="' + d.items.length + '">' + esc(d.name) + '</option>'; }).join('') + '</select></label>' : '') +
     '<label class="o-type">Answer by<select id="how"><option value="choice">Choosing</option><option value="type">Typing</option></select></label>' +
     '<label class="o-quiz">Session<select id="qmode"><option value="learn">Learn (endless)</option><option value="test">Test</option></select></label>' +
-    '<label class="o-count">Questions<select id="count"><option>10</option><option>20</option><option value="0">All</option></select></label>' +
+    '<label class="o-count">Questions<select id="count"><option>10</option><option>25</option><option>50</option><option value="0">All</option></select></label>' +
     '</div>' +
     '<div class="atl-grid"><div class="stage atl-q" id="qbox"></div>' +
     '<div class="atl-fig"><div class="atl-tools"><button class="iconbtn" id="zin" aria-label="Zoom in">+</button><button class="iconbtn" id="zout" aria-label="Zoom out">−</button></div><div id="fig" class="atl-svg"></div></div></div>' +
@@ -27,12 +27,12 @@ Kit.atlas = function (cfg) {
   if (!document.getElementById('atl-css')) {
     var st = document.createElement('style'); st.id = 'atl-css';
     st.textContent = '.atl-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}' +
-      '@media (min-width:900px){.atl-grid{grid-template-columns:320px minmax(0,1fr);align-items:start}.atl-q{position:sticky;top:12px}}' +
+      '.atl-q{padding:12px 16px;min-height:0!important}.atl-q.pin{position:sticky;top:8px;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.25)}.atl-q .prompt{margin-bottom:8px}.atl-q .choices{max-width:none}' +
       '.atl-fig{position:relative;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:auto;max-height:82vh;-webkit-overflow-scrolling:touch}' +
-      '.atl-svg svg{display:block;width:100%;height:auto}' +
+      '.atl-svg svg{display:block;width:100%;height:auto;max-height:76vh}.atl-svg.zoomed svg{max-height:none}' +
       '.atl-tools{position:sticky;top:8px;float:right;margin:8px;display:flex;flex-direction:column;gap:6px;z-index:2;height:0;overflow:visible}' +
       '.atl-q{min-height:0}.atl-q .prompt{font-size:20px}' +
-      '@media (max-width:899px){.atl-q.pin{position:sticky;top:0;z-index:3;box-shadow:0 4px 12px rgba(0,0,0,.15)}}' +
+      '@media (max-width:899px){.atl-q.pin{top:0}}' +
       '.mk{cursor:pointer}.mk .dot{fill:#1f6feb;stroke:#fff}.mk text{fill:#fff;font-family:system-ui,sans-serif;font-weight:700;text-anchor:middle;dominant-baseline:central;pointer-events:none}' +
       '.mk.sel .dot{fill:#d29922}.mk.ok .dot{fill:#1a7f37}.mk.bad .dot{fill:#cf222e}.mk.dim{opacity:.35}' +
       '.mk.pulse .dot{animation:atlp 1s ease-in-out infinite}@keyframes atlp{50%{stroke-width:var(--sw2)}}' +
@@ -47,7 +47,7 @@ Kit.atlas = function (cfg) {
   function dia() { return cfg.diagrams[multi ? +$('#dia').value : 0]; }
   $('#zin').onclick = function () { setZoom(zoom * 1.5); };
   $('#zout').onclick = function () { setZoom(zoom / 1.5); };
-  function setZoom(z) { zoom = Math.max(1, Math.min(4, z)); fig.style.width = (zoom * 100) + '%'; }
+  function setZoom(z) { zoom = Math.max(1, Math.min(4, z)); fig.style.width = (zoom * 100) + '%'; fig.classList.toggle('zoomed', zoom > 1); }
 
   function ranges(s) {
     var out = {}; (s || '').split(',').forEach(function (p) { if (!p) return; var a = p.split('-'), x = +a[0], y = a[1] ? +a[1] : x; for (var i = x; i <= y; i++) out[i] = 1; }); return out;

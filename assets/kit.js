@@ -1,12 +1,13 @@
 /* Shared helpers for every Learning tool.
    All tools share the brknue.github.io origin with the other sites, so every
-   localStorage key here starts with "learning." (theme uses "plain.theme" on
-   purpose, so dark mode matches the Projects site). */
+   localStorage key here starts with "learning." (tools use their own
+   dark theme, learning.theme). */
 (function () {
-  var t = null;
-  try { t = localStorage.getItem('plain.theme'); } catch (e) {}
-  if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-  document.documentElement.setAttribute('data-theme', t);
+  /* Tools are dark by default; Preferences can switch to light (saved as learning.theme, not shared with the home page). */
+  var t = null, z = null;
+  try { t = JSON.parse(localStorage.getItem('learning.theme')); z = JSON.parse(localStorage.getItem('learning.size')); } catch (e) {}
+  document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+  if (z) document.documentElement.setAttribute('data-size', z);
 })();
 
 var Kit = (function () {
@@ -95,34 +96,235 @@ var Kit = (function () {
     return !strict && best <= 2.6 ? 'close' : 'wrong';
   };
 
-  /* Page chrome: header with back link + theme toggle, injected into <main> */
+  /* Page shell: header with stats, list panel (left), stage (middle), settings (right).
+     Built after the tool has made its own .controls / #stats / .stage inside <main>, so every tool gets it. */
+  var LIST_IDS = ['dia', 'region', 'group', 'set', 'drill', 'script', 'fam', 'course'];
+  var LIST_NAMES = { dia: 'Study one diagram at a time', region: 'Regions', group: 'Groups', set: 'Sets', drill: 'Drills, in order', script: 'Scripts', fam: 'Families', course: 'Courses' };
+  var MODE_INFO = {
+    explore: 'Go through everything at your own pace, tap anything to see its name. No score.',
+    learn: 'Questions without an end. Misses come back a few questions later until you get them right.',
+    test: 'Each one once, timed, no help. Your best score is saved in this browser.'
+  };
+  function fire(el) {
+    if (!el) return;
+    if (el.classList && el.classList.contains('seg')) { var b = el.querySelector('[aria-pressed=true]'); if (b) b.click(); }
+    else el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function segBtn(seg, v) { return seg && seg.querySelector('button[data-v="' + v + '"]'); }
+  function modal(html, cls) {
+    var m = K.el('div', { class: 'sh-modal' + (cls ? ' ' + cls : ''), role: 'dialog', 'aria-modal': 'true' });
+    m.innerHTML = '<div><button class="x" type="button" aria-label="Close">×</button>' + html + '</div>';
+    function close() { m.remove(); document.removeEventListener('keydown', esc); }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.classList.contains('x')) close(); });
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(m);
+    var f = m.querySelector('.sh-pick button, button.x'); if (f && !K.touch) f.focus();
+    m.close = close;
+    return m;
+  }
+  K.modal = modal;
+
   K.chrome = function () {
     var main = document.querySelector('main');
     var title = document.body.getAttribute('data-title') || document.title;
-    var h = K.el('header', { class: 'top' });
-    h.innerHTML = '<h1>' + K.esc(title) + '</h1><div class="right"><a class="navbtn" href="../">All tools</a>' +
-      '<button class="iconbtn" id="themeBtn" type="button"></button></div>';
-    if (window.LEARNING_HOME) h.querySelector('.navbtn').href = window.LEARNING_HOME;
-    main.insertBefore(h, main.firstChild);
-    var b = h.querySelector('#themeBtn');
-    function paint() {
-      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      b.textContent = dark ? '☀' : '☾';
-      b.setAttribute('aria-label', dark ? 'Light mode' : 'Dark mode');
-    }
-    b.addEventListener('click', function () {
-      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
-      var t = dark ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', t);
-      try { localStorage.setItem('plain.theme', t); } catch (e) {}
-      paint();
+    var home = window.LEARNING_HOME || '../';
+    var words = title.split(' ');
+    var h1 = words.length > 1 ? K.esc(words.slice(0, -1).join(' ')) + ' <em>' + K.esc(words[words.length - 1]) + '</em>' : '<em>' + K.esc(title) + '</em>';
+    var leadEl = main.querySelector('.lead');
+    var statsEl = main.querySelector('.stats');
+    var controls = main.querySelector('.controls');
+    var stage = main.querySelector('.stage');
+    var how = main.querySelector('.how');
+    var credits = how && how.querySelector('.credits');
+    if (!stage) { oldChrome(main, title, home); return; }
+
+    var top = K.el('header', { class: 'sh-top' });
+    top.innerHTML = '<div class="sh-brand"><a class="sh-home" href="' + home + '">← All tools</a><h1>' + h1 + '</h1>' +
+      (leadEl ? '<p>' + leadEl.innerHTML + '</p>' : '') + '</div><div class="sh-stats"></div>';
+    if (statsEl) top.querySelector('.sh-stats').appendChild(statsEl);
+
+    var grid = K.el('div', { class: 'sh-grid' });
+    var left = K.el('aside', { class: 'sh-l panel', 'aria-label': 'Choose what to study' });
+    var mid = K.el('section', { class: 'sh-c' });
+    var right = K.el('aside', { class: 'sh-r panel', id: 'settings', 'aria-label': 'Settings' });
+    // everything the tool made goes in the middle, in order (lead/how are hidden there by CSS)
+    while (main.firstChild) mid.appendChild(main.firstChild);
+    // unwrap plain wrapper divs so lead/how/controls sit directly in the middle column
+    [].slice.call(mid.children).forEach(function (c) {
+      if (c.tagName === 'DIV' && !c.className && !c.id && c.querySelector('.stage')) { while (c.firstChild) mid.insertBefore(c.firstChild, c); c.remove(); }
     });
-    paint();
-    var f = K.el('footer', null, 'Part of <a href="' + (window.LEARNING_HOME || '../') + '">Learning</a> by CRB. Progress is saved only in this browser.');
-    main.appendChild(f);
+
+    // ---- left list from the first suitable <select> ----
+    var listSel = null;
+    if (controls) for (var i = 0; i < LIST_IDS.length && !listSel; i++) {
+      var s = controls.querySelector('select#' + LIST_IDS[i]);
+      if (s && s.options.length >= 2 && s.options.length <= 40) listSel = s;
+    }
+    if (listSel) {
+      var lab = listSel.closest('label');
+      var name = lab ? (lab.firstChild && lab.firstChild.nodeType === 3 ? lab.firstChild.textContent.trim() : '') : '';
+      left.innerHTML = '<p class="ph3">' + K.esc(LIST_NAMES[listSel.id] && !/^(Diagram|Region|Group|Set)$/.test(name) ? name || LIST_NAMES[listSel.id] : LIST_NAMES[listSel.id] || name) + '</p><ul class="sh-list"></ul>';
+      var ul = left.querySelector('ul');
+      var paintList = function () {
+        ul.innerHTML = [].map.call(listSel.options, function (o) {
+          var cnt = o.getAttribute('data-n');
+          return '<li><button type="button" data-v="' + K.esc(o.value) + '" aria-pressed="' + (o.value === listSel.value) + '"><span>' + K.esc(o.textContent) + '</span>' + (cnt ? '<small>' + K.esc(cnt) + '</small>' : '') + '</button></li>';
+        }).join('');
+      };
+      paintList();
+      ul.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        listSel.value = b.getAttribute('data-v');
+        listSel.dispatchEvent(new Event('change', { bubbles: true }));
+        paintList();
+      });
+      listSel.addEventListener('change', paintList);
+      if (lab) lab.classList.add('sh-gone');
+      K.refreshList = paintList;
+    } else grid.classList.add('nolist');
+
+    // ---- one Mode control: Explore / Learn / Test, like every tool ----
+    var modeSeg = controls && controls.querySelector('.seg#mode');
+    var qmode = controls && controls.querySelector('#qmode');
+    var unified = null;
+    if (modeSeg && qmode && segBtn(modeSeg, 'explore')) {
+      var mlab = modeSeg.closest('label');
+      var qlab = qmode.closest('label');
+      unified = K.el('label', { class: 'sh-mode' });
+      unified.innerHTML = 'Mode<div class="seg"><button type="button" data-v="explore">Explore</button><button type="button" data-v="learn">Learn</button><button type="button" data-v="test">Test</button></div>';
+      var useg = unified.querySelector('.seg');
+      var qmodeIsSeg = qmode.classList.contains('seg');
+      var setQ = function (v) { if (qmodeIsSeg) qmode.set(v); else qmode.value = v; };
+      var getQ = function () { return qmodeIsSeg ? qmode.value : qmode.value; };
+      var paintU = function () {
+        var v = modeSeg.value === 'explore' ? 'explore' : getQ();
+        useg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v); });
+        if (mlab) mlab.classList.toggle('sh-gone', v === 'explore');
+      };
+      useg.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var v = b.getAttribute('data-v');
+        if (v === 'explore') segBtn(modeSeg, 'explore').click();
+        else {
+          setQ(v);
+          if (modeSeg.value === 'explore') { var nb = [].filter.call(modeSeg.querySelectorAll('button'), function (x) { return x.getAttribute('data-v') !== 'explore'; })[0]; nb.click(); }
+          else if (qmodeIsSeg) fire(qmode); else qmode.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        paintU();
+      });
+      modeSeg.addEventListener('click', function () { setTimeout(paintU); });
+      segBtn(modeSeg, 'explore').classList.add('sh-gone');
+      if (mlab && mlab.firstChild && mlab.firstChild.nodeType === 3) mlab.firstChild.textContent = 'Questions';
+      if (qlab) qlab.classList.add('sh-gone');
+      controls.insertBefore(unified, controls.firstChild);
+      paintU();
+      K.setMode = function (v) { var b = useg.querySelector('[data-v="' + v + '"]'); if (b) b.click(); };
+    } else if (modeSeg) {
+      K.setMode = function (v) { var b = segBtn(modeSeg, v); if (b) b.click(); };
+      var ml = modeSeg.closest('label'); if (ml) controls.insertBefore(ml, controls.firstChild);
+    }
+
+    // ---- right panel: settings ----
+    right.innerHTML = '<div class="sh-done"><b>Settings</b><button class="btn" type="button" data-a="close">Done</button></div>';
+    if (controls) right.appendChild(controls);
+    var acts = K.el('div', { class: 'sh-acts' });
+    acts.innerHTML = '<button class="btn primary" type="button" data-a="restart">Restart</button><button class="btn" type="button" data-a="clean">Clean view</button>';
+    right.appendChild(acts);
+    var note = K.el('p', { class: 'sh-note' });
+    right.appendChild(note);
+    var links = K.el('div', { class: 'sh-links' });
+    links.innerHTML = '<button type="button" data-a="prefs">Preferences</button><button type="button" data-a="keys">Keys</button>' + (how ? '<button type="button" data-a="how">How it works</button>' : '');
+    right.appendChild(links);
+    if (credits) {
+      var d = K.el('details'); d.innerHTML = '<summary>Credits</summary>'; d.appendChild(credits); right.appendChild(d);
+    }
+    right.appendChild(K.el('p', { class: 'sh-foot' }, 'Part of <a href="' + home + '">Learning</a>. Progress stays in this browser.'));
+
+    if (listSel) grid.appendChild(left); grid.appendChild(mid); grid.appendChild(right);
+    main.appendChild(top); main.appendChild(grid);
+    var bar = K.el('div', { class: 'sh-bar' }, '<button class="btn" type="button" data-a="open">Settings</button>');
+    main.appendChild(bar);
+    document.body.appendChild(K.el('div', { class: 'sh-scrim' }));
+    document.body.appendChild(K.el('button', { class: 'btn sh-exit', type: 'button' }, 'Exit clean view'));
+
+    // ---- notes: best score and how much is learned ----
+    var key = document.body.getAttribute('data-key') || (location.pathname.split('/').filter(Boolean).slice(-1)[0] || '').replace(/\.html$/, '');
+    function paintNote() {
+      var best = K.store.get(key + '.best', null), bx = K.store.get(key + '.boxes', null);
+      var known = 0; if (bx) for (var j in bx) if (bx[j] >= 3) known++;
+      note.innerHTML = (best == null ? 'No test taken here yet.' : 'Best test: ' + best + '%') + '<br>You know ' + known + (bx ? ' of the ones you have seen' : '') + '.';
+    }
+    paintNote();
+    setInterval(paintNote, 4000);
+
+    // ---- actions ----
+    function openSheet(on) { document.body.classList.toggle('sheet', on); }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]');
+      if (e.target.classList.contains('sh-scrim')) return openSheet(false);
+      if (e.target.classList.contains('sh-exit')) return document.body.classList.remove('clean');
+      if (!b || !b.closest('.sh-r,.sh-bar')) return;
+      var a = b.getAttribute('data-a');
+      if (a === 'open') openSheet(true);
+      else if (a === 'close') openSheet(false);
+      else if (a === 'restart') { openSheet(false); restart(); }
+      else if (a === 'clean') { openSheet(false); document.body.classList.add('clean'); }
+      else if (a === 'prefs') prefs();
+      else if (a === 'keys') keys();
+      else if (a === 'how') { var c = how.cloneNode(true); var cr = c.querySelector('.credits'); if (cr) cr.remove(); modal('<p class="k">' + K.esc(title) + '</p><h2>How it works</h2>' + c.outerHTML); }
+    });
+    function restart() {
+      if (modeSeg) fire(modeSeg);
+      else if (controls) { var f = controls.querySelector('select,.seg'); fire(f); }
+    }
+    K.restart = restart;
+    function keys() {
+      var rows = [['1 – 9', 'Pick an answer'], ['Enter', 'Check, then next question'], ['Esc', 'Close a window']];
+      if (document.querySelector('.play,[data-a=replay]') || /morse|birds|accents|languages/.test(key)) rows.push(['Space', 'Play the sound again (where there is one)']);
+      if (document.querySelector('canvas')) rows.push(['Drag · pinch · wheel', 'Move and zoom the map']);
+      modal('<p class="k">' + K.esc(title) + '</p><h2>Keys</h2><table class="keys">' + rows.map(function (r) { return '<tr><td><kbd>' + r[0] + '</kbd></td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>');
+    }
+    function prefs() {
+      var th = document.documentElement.getAttribute('data-theme'), sz = document.documentElement.getAttribute('data-size') || '100';
+      var m = modal('<p class="k">' + K.esc(title) + '</p><h2>Preferences</h2>' +
+        '<div class="sh-pref"><span>Theme</span><div class="seg" id="pTheme"><button data-v="dark">Dark</button><button data-v="light">Light</button></div></div>' +
+        '<div class="sh-pref"><span>Text size</span><div class="seg" id="pSize"><button data-v="100">100%</button><button data-v="115">115%</button><button data-v="130">130%</button></div></div>' +
+        '<p class="small">Saved in this browser for every tool.</p>');
+      var t = K.seg(m.querySelector('#pTheme'), function (v) { document.documentElement.setAttribute('data-theme', v); K.store.set('theme', v); }); t.set(th);
+      var z = K.seg(m.querySelector('#pSize'), function (v) { document.documentElement.setAttribute('data-size', v); K.store.set('size', v); }); z.set(sz);
+    }
+
+    // ---- start dialog: what would you like to do? ----
+    if (K.setMode && !window.LEARNING_NO_START) {
+      var have = modeSeg ? (unified ? ['explore', 'learn', 'test'] : ['explore', 'learn', 'test'].filter(function (v) { return segBtn(modeSeg, v); })) : [];
+      if (have.length >= 2) {
+        var m = modal('<p class="k">' + K.esc(title) + '</p><h2>What would you like to do?</h2><div class="sh-pick">' +
+          have.map(function (v) { return '<button type="button" data-v="' + v + '"><b>' + v + '</b><span>' + MODE_INFO[v] + '</span></button>'; }).join('') +
+          '</div><p class="small">You can switch at any time in Settings.</p>');
+        m.querySelector('.sh-pick').addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          K.setMode(b.getAttribute('data-v')); m.close();
+        });
+      }
+    }
   };
+  function oldChrome(main, title, home) {
+    var h = K.el('header', { class: 'sh-top' });
+    h.innerHTML = '<div class="sh-brand"><a class="sh-home" href="' + home + '">← All tools</a><h1><em>' + K.esc(title) + '</em></h1></div>';
+    main.insertBefore(h, main.firstChild);
+  }
   document.addEventListener('DOMContentLoaded', function () { if (document.body.hasAttribute('data-title')) K.chrome(); });
 
+  /* Hints On/Off setting (hides the Show me / Hint buttons) */
+  K.hints = function (key) {
+    var c = document.querySelector('.controls'); if (!c) return;
+    var l = K.el('label', null, 'Hints<div class="seg" id="hints"><button data-v="on">On</button><button data-v="off">Off</button></div>');
+    c.appendChild(l);
+    var st = K.store.get(key + '.hints', 'on');
+    var seg = K.seg(l.querySelector('.seg'), function (v) { K.store.set(key + '.hints', v); document.body.classList.toggle('nohints', v === 'off'); });
+    seg.set(st); document.body.classList.toggle('nohints', st === 'off');
+  };
   /* Segmented control: <div class="seg" data-name="mode"><button data-v="learn">…</button>…</div> */
   K.seg = function (root, onChange) {
     var btns = root.querySelectorAll('button');
@@ -148,10 +350,10 @@ var Kit = (function () {
       '<div><b data-k="streak">0</b><span>Streak</span></div><div><b data-k="done">0</b><span>Done</span></div>';
     s.reset = function (total) {
       s.right = 0; s.wrong = 0; s.half = 0; s.streak = 0; s.best = 0; s.done = 0; s.total = total || 0;
-      s.t0 = Date.now(); s.running = true; s.paint();
+      s.t0 = 0; s.running = true; s.paint(); /* the clock starts at the first answer */
     };
     s.add = function (result) { /* 'right' | 'close' | 'wrong' */
-      s.done++;
+      s.done++; if (!s.t0) s.t0 = Date.now() - 4000;
       if (result === 'right') { s.right++; s.streak++; }
       else if (result === 'close') { s.half++; s.streak++; }
       else { s.wrong++; s.streak = 0; }
@@ -159,9 +361,9 @@ var Kit = (function () {
       s.paint();
     };
     s.score = function () { return s.right + s.half / 2; };
-    s.stop = function () { s.running = false; s.elapsed = Date.now() - s.t0; };
+    s.stop = function () { s.running = false; s.elapsed = s.t0 ? Date.now() - s.t0 : 0; };
     s.time = function () {
-      var ms = s.running ? Date.now() - s.t0 : (s.elapsed || 0), sec = Math.floor(ms / 1000);
+      var ms = s.running ? (s.t0 ? Date.now() - s.t0 : 0) : (s.elapsed || 0), sec = Math.floor(ms / 1000);
       return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
     };
     s.paint = function () {

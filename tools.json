@@ -17,7 +17,7 @@
  { "id": "birds", "title": "Bird Sounds", "tag": "Nature", "desc": "Recognise 27 common birds of Europe and North America by song and call." },
  { "id": "trees", "title": "Trees", "tag": "Nature", "desc": "Recognise broadleaf, conifer and warm-climate trees from photos." },
  { "id": "plants", "title": "Plants", "tag": "Nature", "desc": "Dangerous plants and their look-alikes, crops and houseplants." },
- { "id": "dogs", "title": "Dog Breeds", "tag": "Nature", "desc": "Recognise 50 dog breeds from real photos." },
+ { "id": "dogs", "title": "Dog Breeds", "tag": "Nature", "desc": "Recognise 118 dog breeds in the 10 FCI groups from real photos; start with the 60 most popular." },
  { "id": "tracks", "title": "Animal Tracks", "tag": "Nature", "desc": "Identify mammals from their footprints: toes, claws, heel pads and size." },
  { "id": "languages", "title": "Language ID", "tag": "Languages", "desc": "Tell 30 languages apart by sight or by ear, with the clue for each." },
  { "id": "accents", "title": "Accent Trainer", "tag": "Languages", "desc": "Tell English accents apart by ear: American, British, Australian, Indian, Irish and more." },
