@@ -253,7 +253,7 @@ var Kit = (function () {
     function paintNote() {
       var best = K.store.get(key + '.best', null), bx = K.store.get(key + '.boxes', null);
       var known = 0; if (bx) for (var j in bx) if (bx[j] >= 3) known++;
-      note.innerHTML = (best == null ? 'No test taken here yet.' : 'Best test: ' + best + '%') + '<br>You know ' + known + (bx ? ' of the ones you have seen' : '') + '.';
+      note.innerHTML = (best == null ? 'No test taken here yet.' : 'Best test: ' + best + '%') + '<br>Learned so far: ' + known;
     }
     paintNote();
     setInterval(paintNote, 4000);

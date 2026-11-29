@@ -52,7 +52,7 @@ main{max-width:1560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)
 .sh-r .controls .btn{width:auto}
 .sh-acts{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
 .sh-acts .btn{min-height:34px;padding:4px 12px;font-size:12.5px}
-.sh-note{font-family:var(--mono);font-size:11.5px;color:var(--mut);margin:0 0 12px;line-height:1.55}
+.sh-note{overflow-wrap:anywhere;font-family:var(--mono);font-size:11.5px;color:var(--mut);margin:0 0 12px;line-height:1.55}
 .sh-links{border-top:1px solid var(--line);padding-top:10px;display:flex;gap:4px 14px;flex-wrap:wrap}
 .sh-links button{background:none;border:0;padding:4px 0;cursor:pointer;font-size:12.5px;color:var(--fg)}
 @media (hover:hover){.sh-links button:hover{color:var(--acc)}}
@@ -474,7 +474,7 @@ var Kit = (function () {
     function paintNote() {
       var best = K.store.get(key + '.best', null), bx = K.store.get(key + '.boxes', null);
       var known = 0; if (bx) for (var j in bx) if (bx[j] >= 3) known++;
-      note.innerHTML = (best == null ? 'No test taken here yet.' : 'Best test: ' + best + '%') + '<br>You know ' + known + (bx ? ' of the ones you have seen' : '') + '.';
+      note.innerHTML = (best == null ? 'No test taken here yet.' : 'Best test: ' + best + '%') + '<br>Learned so far: ' + known;
     }
     paintNote();
     setInterval(paintNote, 4000);

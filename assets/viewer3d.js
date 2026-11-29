@@ -57,12 +57,15 @@
     var cam = { yaw: 0, pitch: 0.05, dist: 1, tx: 0, ty: 0, tz: 0 }, home = null, anim = null;
     function fit(lo2, hi2, keepAngle) {
       var c = [(lo2[0] + hi2[0]) / 2, (lo2[1] + hi2[1]) / 2, (lo2[2] + hi2[2]) / 2];
-      var r = Math.max(hi2[0] - lo2[0], hi2[1] - lo2[1], hi2[2] - lo2[2]) / 2;
+      /* model is z-up: its height is z, its width on screen is at most the larger of x and y */
+      var h = (hi2[2] - lo2[2]) / 2, w = Math.max(hi2[0] - lo2[0], hi2[1] - lo2[1]) / 2, t = Math.tan(0.35);
       var aspect = cv.clientWidth / Math.max(1, cv.clientHeight);
-      var dist = r / Math.tan(0.35) * (aspect < 1 ? 1.05 / aspect : 1.05) + r;
+      var dist = Math.max(h / t, w / (t * aspect)) * 1.12 + w;
       return { yaw: keepAngle ? cam.yaw : 0, pitch: keepAngle ? cam.pitch : 0.05, dist: Math.max(dist, 40), tx: c[0], ty: c[1], tz: c[2] };
     }
+    var moved3d = false;
     function tween(to) {
+      moved3d = true;
       var from = Object.assign({}, cam), t0 = performance.now();
       if (to.yaw - from.yaw > Math.PI) from.yaw += 2 * Math.PI; if (from.yaw - to.yaw > Math.PI) from.yaw -= 2 * Math.PI;
       anim = function (now) { var k = Math.min(1, (now - t0) / 450), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; for (var q in to) cam[q] = from[q] + (to[q] - from[q]) * e; if (k >= 1) anim = null; };
@@ -87,9 +90,16 @@
     }
     // ---- drawing ----
     v.xray = false; v.sel = -1;
-    var need = true;
+    var need = false; /* true while a frame is already requested */
     function kick() { if (!need) { need = true; requestAnimationFrame(frame); } }
-    function frame(now) { need = false; if (anim) anim(now); draw(); if (anim || spin) { need = true; requestAnimationFrame(frame); } }
+    function frame(now) {
+      need = false; if (anim) anim(now);
+      if (spin) { /* momentum after a flick */
+        cam.yaw += vel.x; cam.pitch = Math.max(-1.55, Math.min(1.55, cam.pitch + vel.y));
+        vel.x *= 0.92; vel.y *= 0.92; if (Math.abs(vel.x) + Math.abs(vel.y) < 0.0006) spin = false;
+      }
+      draw(); if (anim || spin) { need = true; requestAnimationFrame(frame); }
+    }
     function size() {
       var dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
@@ -167,9 +177,9 @@
     v.setGhost = function (i, g) { parts[i].ghost = g; kick(); };
     v.clearColors = function () { parts.forEach(function (p) { p.color = null; }); kick(); };
     // ---- input ----
-    var pts = {}, down = null, moved = 0, spin = false, lastDist = 0, lastMid = null;
+    var pts = {}, down = null, moved = 0, spin = false, vel = { x: 0, y: 0 }, lastMove = 0, lastDist = 0, lastMid = null;
     cv.style.touchAction = 'none';
-    cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY }; down = { x: e.clientX, y: e.clientY, b: e.button, t: Date.now() }; moved = 0; lastDist = 0; lastMid = null; });
+    cv.addEventListener('pointerdown', function (e) { spin = false; vel.x = vel.y = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) {} pts[e.pointerId] = { x: e.clientX, y: e.clientY }; down = { x: e.clientX, y: e.clientY, b: e.button, t: Date.now() }; moved = 0; lastDist = 0; lastMid = null; });
     cv.addEventListener('pointermove', function (e) {
       var p = pts[e.pointerId]; if (!p) return;
       var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
@@ -181,7 +191,7 @@
         if (lastMid) panBy(mid.x - lastMid.x, mid.y - lastMid.y);
         lastDist = d; lastMid = mid;
       } else if (down && (down.b === 2 || e.shiftKey)) panBy(dx, dy);
-      else { cam.yaw += dx * 0.008; cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch + dy * 0.008)); }
+      else { var k = 0.009; cam.yaw += dx * k; cam.pitch = Math.max(-1.55, Math.min(1.55, cam.pitch + dy * k)); vel.x = dx * k; vel.y = dy * k; lastMove = performance.now(); }
       anim = null; kick();
     });
     function panBy(dx, dy) {
@@ -193,11 +203,19 @@
       var wasTap = down && moved < 8 && Object.keys(pts).length === 1 && Date.now() - down.t < 600 && down.b !== 2;
       delete pts[e.pointerId];
       if (wasTap && v.onPick) v.onPick(v.pick(e.clientX, e.clientY), e);
+      else if (down && Object.keys(pts).length === 0 && moved > 8 && performance.now() - lastMove < 120 && Math.abs(vel.x) + Math.abs(vel.y) > 0.004) { spin = true; anim = null; kick(); }
       if (!Object.keys(pts).length) down = null;
       lastDist = 0; lastMid = null;
     }
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', function (e) { delete pts[e.pointerId]; });
     cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    cv.tabIndex = 0; cv.setAttribute('aria-label', '3D model: drag to turn, arrow keys to turn, + and - to zoom');
+    cv.addEventListener('keydown', function (e) {
+      var d = { ArrowLeft: [-0.15, 0], ArrowRight: [0.15, 0], ArrowUp: [0, -0.12], ArrowDown: [0, 0.12] }[e.key];
+      if (d) { e.preventDefault(); cam.yaw += d[0]; cam.pitch = Math.max(-1.55, Math.min(1.55, cam.pitch + d[1])); anim = null; kick(); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); v.zoom(0.75); }
+      else if (e.key === '-') { e.preventDefault(); v.zoom(1.33); }
+    });
     cv.addEventListener('wheel', function (e) { e.preventDefault(); cam.dist = Math.max(30, Math.min(home ? home.dist * 3 : 1e5, cam.dist * Math.exp(e.deltaY * 0.0012))); anim = null; kick(); }, { passive: false });
     v.zoom = function (f) { var to = Object.assign({}, cam); to.dist = Math.max(30, cam.dist * f); tween(to); };
     v.turn = function (yaw, pitch) { var to = Object.assign({}, cam); to.yaw = yaw; if (pitch != null) to.pitch = pitch; tween(to); };
@@ -205,6 +223,6 @@
     if (window.ResizeObserver) new ResizeObserver(function () { kick(); }).observe(cv);
     window.addEventListener('resize', kick);
     home = fit(box.lo, box.hi); Object.assign(cam, home);
-    requestAnimationFrame(function () { home = fit(box.lo, box.hi); Object.assign(cam, home); kick(); });
+    requestAnimationFrame(function () { home = fit(box.lo, box.hi); if (!moved3d) Object.assign(cam, home); kick(); });
   };
 })();

@@ -136,10 +136,11 @@ var WorldMap = (function () {
     };
 
     /* ---- gestures: one finger drag, two finger pinch, wheel, tap ---- */
-    var pts = {}, start = null, moved = false, pinch0 = 0, k0 = 1;
+    var pts = {}, start = null, moved = false, pinch0 = 0, k0 = 1, queued = false;
+    function queue() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; self.draw(); }); } /* one redraw per frame while dragging */
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', function (e) {
-      canvas.setPointerCapture(e.pointerId); self._fly = null;
+      try { canvas.setPointerCapture(e.pointerId); } catch (er) {} self._fly = null;
       pts[e.pointerId] = [e.offsetX, e.offsetY];
       var ids = Object.keys(pts);
       if (ids.length === 1) { start = { x: e.offsetX, y: e.offsetY, rot: rot.slice(), center: center.slice() }; moved = false; }
@@ -151,7 +152,7 @@ var WorldMap = (function () {
       var ids = Object.keys(pts);
       if (ids.length === 2) {
         var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        scaleK = Math.max(0.8, Math.min(30, k0 * d / pinch0)); makeProj(); self.draw(); return;
+        scaleK = Math.max(0.8, Math.min(30, k0 * d / pinch0)); makeProj(); queue(); return;
       }
       if (!start) return;
       var dx = e.offsetX - start.x, dy = e.offsetY - start.y;
@@ -160,7 +161,7 @@ var WorldMap = (function () {
       var s = 180 / (Math.PI * proj.scale());
       if (globe) rot = [start.rot[0] + dx * s * 1.0, Math.max(-85, Math.min(85, start.rot[1] - dy * s))];
       else center = [start.center[0] - dx * s, Math.max(-80, Math.min(85, start.center[1] + dy * s))];
-      makeProj(); self.draw();
+      makeProj(); queue();
     });
     function up(e) {
       var wasTap = start && !moved && Object.keys(pts).length === 1;

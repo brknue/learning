@@ -34,7 +34,7 @@ Kit.atlas3d = function (cfg) {
     '.v3q{padding:14px 16px 6px;text-align:center;position:relative;z-index:2}.v3q .prompt{margin:0 0 6px}.v3q .choices{max-width:none}' +
     '.v3nav{display:flex;align-items:center;justify-content:center;gap:14px}.v3nav .prompt{margin:0;min-width:0}.v3nav button{flex:0 0 auto}' +
     '.v3count{font-family:var(--mono);font-size:11px;color:var(--mut)}' +
-    '.v3view{position:relative;height:min(72vh,820px);min-height:380px}.v3view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}' +
+    '.v3view{position:relative;height:calc(100vh - 210px);height:calc(100dvh - 210px);max-height:900px;min-height:360px}.v3view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}' +
     '.v3view canvas:active{cursor:grabbing}' +
     '.v3card{position:absolute;z-index:3;pointer-events:none;background:var(--panel);border:1px solid var(--acc);color:var(--head);border-radius:6px;padding:4px 10px;font-weight:600;font-size:14px;white-space:nowrap;transform:translate(-50%,-100%)}' +
     '.v3card small{display:block;font-family:var(--mono);font-weight:400;font-size:10.5px;color:var(--mut)}' +
@@ -127,7 +127,7 @@ Kit.atlas3d = function (cfg) {
     tap = function (p) { exploreShow(p.name); };
   }
   document.addEventListener('keydown', function (e) {
-    if (mode.value !== 'explore' || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+    if (mode.value !== 'explore' || /INPUT|SELECT|TEXTAREA|CANVAS/.test(e.target.tagName)) return;
     if (e.key === 'ArrowRight') $('#next').click(); else if (e.key === 'ArrowLeft') $('#prev').click();
   });
 

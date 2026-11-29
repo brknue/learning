@@ -52,7 +52,7 @@ main{max-width:1560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)
 .sh-r .controls .btn{width:auto}
 .sh-acts{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
 .sh-acts .btn{min-height:34px;padding:4px 12px;font-size:12.5px}
-.sh-note{font-family:var(--mono);font-size:11.5px;color:var(--mut);margin:0 0 12px;line-height:1.55}
+.sh-note{overflow-wrap:anywhere;font-family:var(--mono);font-size:11.5px;color:var(--mut);margin:0 0 12px;line-height:1.55}
 .sh-links{border-top:1px solid var(--line);padding-top:10px;display:flex;gap:4px 14px;flex-wrap:wrap}
 .sh-links button{background:none;border:0;padding:4px 0;cursor:pointer;font-size:12.5px;color:var(--fg)}
 @media (hover:hover){.sh-links button:hover{color:var(--acc)}}
@@ -454,7 +454,7 @@ var Kit = (function () {
     function paintNote() {
       var best = K.store.get(key + '.best', null), bx = K.store.get(key + '.boxes', null);
       var known = 0; if (bx) for (var j in bx) if (bx[j] >= 3) known++;
-      note.innerHTML = (best == null ? 'No test taken here yet.' : 'Best test: ' + best + '%') + '<br>You know ' + known + (bx ? ' of the ones you have seen' : '') + '.';
+      note.innerHTML = (best == null ? 'No test taken here yet.' : 'Best test: ' + best + '%') + '<br>Learned so far: ' + known;
     }
     paintNote();
     setInterval(paintNote, 4000);
@@ -1137,10 +1137,11 @@ var WorldMap = (function () {
     };
 
     /* ---- gestures: one finger drag, two finger pinch, wheel, tap ---- */
-    var pts = {}, start = null, moved = false, pinch0 = 0, k0 = 1;
+    var pts = {}, start = null, moved = false, pinch0 = 0, k0 = 1, queued = false;
+    function queue() { if (queued) return; queued = true; requestAnimationFrame(function () { queued = false; self.draw(); }); } /* one redraw per frame while dragging */
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', function (e) {
-      canvas.setPointerCapture(e.pointerId); self._fly = null;
+      try { canvas.setPointerCapture(e.pointerId); } catch (er) {} self._fly = null;
       pts[e.pointerId] = [e.offsetX, e.offsetY];
       var ids = Object.keys(pts);
       if (ids.length === 1) { start = { x: e.offsetX, y: e.offsetY, rot: rot.slice(), center: center.slice() }; moved = false; }
@@ -1152,7 +1153,7 @@ var WorldMap = (function () {
       var ids = Object.keys(pts);
       if (ids.length === 2) {
         var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        scaleK = Math.max(0.8, Math.min(30, k0 * d / pinch0)); makeProj(); self.draw(); return;
+        scaleK = Math.max(0.8, Math.min(30, k0 * d / pinch0)); makeProj(); queue(); return;
       }
       if (!start) return;
       var dx = e.offsetX - start.x, dy = e.offsetY - start.y;
@@ -1161,7 +1162,7 @@ var WorldMap = (function () {
       var s = 180 / (Math.PI * proj.scale());
       if (globe) rot = [start.rot[0] + dx * s * 1.0, Math.max(-85, Math.min(85, start.rot[1] - dy * s))];
       else center = [start.center[0] - dx * s, Math.max(-80, Math.min(85, start.center[1] + dy * s))];
-      makeProj(); self.draw();
+      makeProj(); queue();
     });
     function up(e) {
       var wasTap = start && !moved && Object.keys(pts).length === 1;

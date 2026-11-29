@@ -17,8 +17,8 @@ window.LEARNING_TOOLS = [
    "bones/svg/Human_skull_front_simplified_bones_.svg",
    "bones/svg/Human_skull_side_simplified_bones_.svg"
   ],
-  "bytes": 3314585,
-  "single": 2264825,
+  "bytes": 3316594,
+  "single": 2266834,
   "media": false
  },
  {
@@ -33,8 +33,8 @@ window.LEARNING_TOOLS = [
    "landmarks/index.html",
    "landmarks/svg/Human_arm_bones_diagram.svg"
   ],
-  "bytes": 468847,
-  "single": 478141,
+  "bytes": 469376,
+  "single": 478670,
   "media": false
  },
  {
@@ -53,8 +53,8 @@ window.LEARNING_TOOLS = [
    "brain/svg/Brain_human_sagittal_section.svg",
    "brain/svg/Gehirn_lateral_-_Lobi_Stammhirn_Cerebellum_eng.svg"
   ],
-  "bytes": 2158977,
-  "single": 1913452,
+  "bytes": 2160986,
+  "single": 1915461,
   "media": false
  },
  {
@@ -72,8 +72,8 @@ window.LEARNING_TOOLS = [
    "heart/model.js",
    "heart/svg/Diagram_of_the_human_heart_cropped_.svg"
   ],
-  "bytes": 1180686,
-  "single": 1079883,
+  "bytes": 1182695,
+  "single": 1081892,
   "media": false
  },
  {
@@ -89,8 +89,8 @@ window.LEARNING_TOOLS = [
    "joints/svg/Ankle_en.svg",
    "joints/svg/Knee_diagram.svg"
   ],
-  "bytes": 180745,
-  "single": 187141,
+  "bytes": 181274,
+  "single": 187670,
   "media": false
  },
  {
@@ -105,8 +105,8 @@ window.LEARNING_TOOLS = [
    "lymph/index.html",
    "lymph/svg/Lymph_node_regions.svg"
   ],
-  "bytes": 151073,
-  "single": 154435,
+  "bytes": 151602,
+  "single": 154964,
   "media": false
  },
  {
@@ -124,8 +124,8 @@ window.LEARNING_TOOLS = [
    "muscles/model.js",
    "muscles/svg/Muscles_front_and_back.svg"
   ],
-  "bytes": 3834167,
-  "single": 3481713,
+  "bytes": 3836176,
+  "single": 3483722,
   "media": false
  },
  {
@@ -140,8 +140,8 @@ window.LEARNING_TOOLS = [
    "nerves/index.html",
    "nerves/svg/Nervous_system_diagram-en.svg"
   ],
-  "bytes": 561859,
-  "single": 576685,
+  "bytes": 562388,
+  "single": 577214,
   "media": false
  },
  {
@@ -161,8 +161,8 @@ window.LEARNING_TOOLS = [
    "organs/svg/Endocrine_English.svg",
    "organs/svg/Respiratory_system_complete_en.svg"
   ],
-  "bytes": 2642762,
-  "single": 1541235,
+  "bytes": 2644771,
+  "single": 1543244,
   "media": false
  },
  {
@@ -175,8 +175,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "teeth/index.html"
   ],
-  "bytes": 61912,
-  "single": 61979,
+  "bytes": 62441,
+  "single": 62508,
   "media": false
  },
  {
@@ -191,8 +191,8 @@ window.LEARNING_TOOLS = [
    "capitals/data.js",
    "capitals/index.html"
   ],
-  "bytes": 61916,
-  "single": 61929,
+  "bytes": 62445,
+  "single": 62458,
   "media": false
  },
  {
@@ -410,8 +410,8 @@ window.LEARNING_TOOLS = [
    "flags/svg/zm.svg",
    "flags/svg/zw.svg"
   ],
-  "bytes": 2290843,
-  "single": 2757079,
+  "bytes": 2291753,
+  "single": 2757989,
   "media": false
  },
  {
@@ -629,8 +629,8 @@ window.LEARNING_TOOLS = [
    "flags/svg/zm.svg",
    "flags/svg/zw.svg"
   ],
-  "bytes": 2290882,
-  "single": 2757114,
+  "bytes": 2291792,
+  "single": 2758024,
   "media": false
  },
  {
@@ -645,8 +645,8 @@ window.LEARNING_TOOLS = [
    "states/data.js",
    "states/index.html"
   ],
-  "bytes": 57777,
-  "single": 57788,
+  "bytes": 58306,
+  "single": 58317,
   "media": false
  },
  {
@@ -664,8 +664,8 @@ window.LEARNING_TOOLS = [
    "nightsky/data.js",
    "nightsky/index.html"
   ],
-  "bytes": 227412,
-  "single": 223889,
+  "bytes": 227941,
+  "single": 224418,
   "media": false
  },
  {
@@ -737,8 +737,8 @@ window.LEARNING_TOOLS = [
    "birds/img/tawny-owl.jpg",
    "birds/index.html"
   ],
-  "bytes": 10149205,
-  "single": 76815,
+  "bytes": 10149734,
+  "single": 77344,
   "media": true
  },
  {
@@ -906,8 +906,8 @@ window.LEARNING_TOOLS = [
    "trees/img/yew.jpg",
    "trees/index.html"
   ],
-  "bytes": 25101663,
-  "single": 101525,
+  "bytes": 25102192,
+  "single": 102054,
   "media": true
  },
  {
@@ -1041,8 +1041,8 @@ window.LEARNING_TOOLS = [
    "plants/img/zz-plant.jpg",
    "plants/index.html"
   ],
-  "bytes": 17698174,
-  "single": 93558,
+  "bytes": 17698703,
+  "single": 94087,
   "media": true
  },
  {
@@ -1175,8 +1175,8 @@ window.LEARNING_TOOLS = [
    "dogs/img/yorkshire-terrier.jpg",
    "dogs/index.html"
   ],
-  "bytes": 25151334,
-  "single": 102116,
+  "bytes": 25151863,
+  "single": 102645,
   "media": true
  },
  {
@@ -1189,8 +1189,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "tracks/index.html"
   ],
-  "bytes": 63282,
-  "single": 63350,
+  "bytes": 63811,
+  "single": 63879,
   "media": false
  },
  {
@@ -1203,8 +1203,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "languages/index.html"
   ],
-  "bytes": 60018,
-  "single": 60089,
+  "bytes": 60547,
+  "single": 60618,
   "media": false
  },
  {
@@ -1217,8 +1217,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.css",
    "assets/kit.js"
   ],
-  "bytes": 56796,
-  "single": 56865,
+  "bytes": 57325,
+  "single": 57394,
   "media": false
  },
  {
@@ -1231,8 +1231,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "writing/index.html"
   ],
-  "bytes": 61770,
-  "single": 61839,
+  "bytes": 62299,
+  "single": 62368,
   "media": false
  },
  {
@@ -1272,8 +1272,8 @@ window.LEARNING_TOOLS = [
    "signs/img/z.png",
    "signs/index.html"
   ],
-  "bytes": 431572,
-  "single": 56040,
+  "bytes": 432101,
+  "single": 56569,
   "media": true
  },
  {
@@ -1286,8 +1286,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "morse/index.html"
   ],
-  "bytes": 63956,
-  "single": 64023,
+  "bytes": 64485,
+  "single": 64552,
   "media": false
  },
  {
@@ -1301,8 +1301,8 @@ window.LEARNING_TOOLS = [
    "fingerprint/index.html",
    "fingerprint/print.js"
   ],
-  "bytes": 65164,
-  "single": 65213,
+  "bytes": 65693,
+  "single": 65742,
   "media": false
  },
  {
@@ -1315,8 +1315,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "engine/index.html"
   ],
-  "bytes": 69060,
-  "single": 69128,
+  "bytes": 69589,
+  "single": 69657,
   "media": false
  },
  {
@@ -1373,8 +1373,8 @@ window.LEARNING_TOOLS = [
    "cars/img/xpeng.png",
    "cars/index.html"
   ],
-  "bytes": 759043,
-  "single": 74078,
+  "bytes": 759572,
+  "single": 74607,
   "media": true
  },
  {
@@ -1390,8 +1390,8 @@ window.LEARNING_TOOLS = [
    "blackjack/index.html",
    "blackjack/strategy.js"
   ],
-  "bytes": 81394,
-  "single": 81360,
+  "bytes": 81923,
+  "single": 81889,
   "media": false
  },
  {
@@ -1407,8 +1407,8 @@ window.LEARNING_TOOLS = [
    "poker/index.html",
    "poker/poker.js"
   ],
-  "bytes": 69922,
-  "single": 69887,
+  "bytes": 70451,
+  "single": 70416,
   "media": false
  },
  {
@@ -1421,8 +1421,8 @@ window.LEARNING_TOOLS = [
    "assets/kit.js",
    "chess/index.html"
   ],
-  "bytes": 63575,
-  "single": 63642,
+  "bytes": 64104,
+  "single": 64171,
   "media": false
  }
 ];
