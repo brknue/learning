@@ -2,6 +2,8 @@
 
 31 small browser tools to learn things by practising. Live site: https://brknue.github.io/learning/
 
+The home page has "CRB" top left and a language menu like plain: 20 built-in languages (`i18n.js` for the interface, `i18n-tools.js` for tool names and descriptions) plus any other language through Google Translate (only when a visitor picks one). The language is shared with the other CRB sites (`plain.lang` in `localStorage`). The tools themselves are in English.
+
 Each tool is its own page (`https://brknue.github.io/learning/<tool>/`). On the home page, tap a tool for **Open**, **Download ZIP** (everything, works offline), **Download HTML** (one file you can open on any phone, tablet or computer) and **GitHub**.
 
 | Topic | Tools |

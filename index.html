@@ -22,7 +22,8 @@ a{color:inherit}
 button,select,input{font:inherit;color:inherit}
 .wrap{max-width:880px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;flex-wrap:wrap}
-.logo{font-weight:800;font-size:20px;letter-spacing:.02em;text-decoration:none}
+.logo{font-weight:800;font-size:20px;letter-spacing:.06em;text-decoration:none}
+select{height:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 10px;cursor:pointer;max-width:46vw}
 .right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .iconbtn{height:40px;width:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;display:inline-grid;place-items:center}
 .navbtn{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 12px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600}
@@ -58,35 +59,37 @@ dialog::backdrop{background:rgba(0,0,0,.4)}
 footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap:wrap;gap:6px 14px}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:14px;z-index:9}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-width:480px){.navbtn{padding:0 10px}}
+@media (max-width:480px){.navbtn{padding:0 10px}select{max-width:34vw}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <a class="logo" href="./">Learning</a>
+    <a class="logo" href="./" aria-label="CRB — Learning">CRB</a>
     <div class="right">
-      <a class="navbtn" href="/Claude/">Projects</a>
-      <a class="navbtn" href="/research/">Research</a>
-      <a class="navbtn" href="/games/">Games</a>
+      <a class="navbtn" href="/Claude/" data-t="projects">Projects</a>
+      <a class="navbtn" href="/research/" data-t="research">Research</a>
+      <a class="navbtn" href="/games/" data-t="games">Games</a>
+      <label class="vh" for="lang" data-t="language">Language</label>
+      <select id="lang"></select>
       <button class="iconbtn" id="theme" type="button" aria-label="Dark mode"></button>
     </div>
   </header>
   <main>
     <h1 class="vh">Learning</h1>
-    <label class="vh" for="q">Search tools</label>
+    <label class="vh" for="q" data-t="search">Search tools</label>
     <input class="search" id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search tools">
     <div class="bar">
       <span class="tags" id="tags" role="group" aria-label="Topic"></span>
-      <span class="views" role="group" aria-label="View"><button type="button" id="vList" aria-pressed="true">List</button><button type="button" id="vGrid" aria-pressed="false">Grid</button></span>
+      <span class="views" role="group" aria-label="View" id="views"><button type="button" id="vList" data-t="list" aria-pressed="true">List</button><button type="button" id="vGrid" data-t="grid" aria-pressed="false">Grid</button></span>
     </div>
     <p class="note" id="count" aria-live="polite" style="margin:4px 0 8px"></p>
     <ul id="items"></ul>
-    <p class="empty" id="empty" hidden>No tool matches your search.</p>
+    <p class="empty" id="empty" hidden data-t="none">No tool matches your search.</p>
   </main>
   <footer>
     <span>Learning</span>
-    <span>Made by CRB with Claude. Every tool keeps your progress only in your own browser.</span>
+    <span data-t="footer">Made by CRB with Claude. Every tool keeps your progress only in your own browser.</span>
     <a href="https://github.com/brknue/learning" rel="noopener">GitHub</a>
   </footer>
 </div>
@@ -101,25 +104,68 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
   </div>
 </dialog>
 <noscript><p style="padding:16px">This list needs JavaScript. All tools are also on <a href="https://github.com/brknue/learning">GitHub</a>.</p></noscript>
+<script src="i18n.js?v=856e8496"></script>
+<script src="i18n-tools.js?v=0f8d1fac"></script>
 <script src="tools.js?v=3a448870"></script>
 <script src="assets/zip.js?v=f158dcaa"></script>
 <script>
 (function () {
   'use strict';
   var REPO = 'https://github.com/brknue/learning/tree/main/';
-  var T = window.LEARNING_TOOLS || [], $ = function (id) { return document.getElementById(id); };
+  var T = window.LEARNING_TOOLS || [], I18N = window.LEARNING_I18N || { en: {} }, TI = window.LEARNING_TOOLS_I18N || {};
+  var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var store = { get: function (k) { try { return localStorage.getItem('learning.home.' + k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem('learning.home.' + k, v); } catch (e) {} } };
   function size(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+  /* language (shared with plain and the other CRB sites through plain.lang) */
+  function pickLang() {
+    var q = new URLSearchParams(location.search).get('lang'); if (q && I18N[q]) return q;
+    var s = null; try { s = localStorage.getItem('plain.lang'); } catch (e) {} if (s && I18N[s]) return s;
+    var nav = navigator.languages || [navigator.language || 'en'];
+    for (var i = 0; i < nav.length; i++) { var c = String(nav[i]).toLowerCase().split('-')[0]; if (I18N[c]) return c; }
+    return 'en';
+  }
+  var lang = pickLang();
+  function t(k, v) { var s = (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; if (v) for (var x in v) s = s.replace('{' + x + '}', v[x]); return s; }
+  function title(x) { var o = TI[lang] && TI[lang][x.id]; return o ? o[0] : x.title; }
+  function desc(x) { var o = TI[lang] && TI[lang][x.id]; return o ? o[1] : x.desc; }
+  function tagName(g) { return g === 'All' ? t('all') : t('t_' + g) === 't_' + g ? g : t('t_' + g); }
+  function fillLangSelect() {
+    var html = '';
+    Object.keys(I18N).forEach(function (c) { html += '<option value="' + c + '"' + (c === lang ? ' selected' : '') + '>' + esc(I18N[c]._n) + '</option>'; });
+    html += '<optgroup label="' + esc(t('more')) + '">';
+    (window.LEARNING_MORE_LANGS || []).forEach(function (l) { html += '<option value="gt:' + l[0] + '">' + esc(l[1]) + '</option>'; });
+    $('lang').innerHTML = html + '</optgroup>';
+  }
+  function googleTranslate(code) {
+    var host = location.hostname.replace(/-/g, '--').replace(/\./g, '-') + '.translate.goog';
+    location.href = 'https://' + host + location.pathname + '?lang=en&_x_tr_sl=en&_x_tr_tl=' + encodeURIComponent(code) + '&_x_tr_hl=' + encodeURIComponent(code);
+  }
+  function applyLang() {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = I18N[lang] && I18N[lang]._rtl ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach(function (el) { el.textContent = t(el.getAttribute('data-t')); });
+    $('q').placeholder = t('search');
+    $('lang').setAttribute('aria-label', t('language'));
+    $('tags').setAttribute('aria-label', t('topic'));
+    $('views').setAttribute('aria-label', t('view'));
+    $('dClose').setAttribute('aria-label', t('close'));
+    paintTheme(); paintTags(); render();
+    if (current) fill(current);
+  }
+  $('lang').onchange = function () {
+    var v = this.value;
+    if (v.indexOf('gt:') === 0) { if (confirm(t('moreNote'))) googleTranslate(v.slice(3)); this.value = lang; return; }
+    lang = v; try { localStorage.setItem('plain.lang', v); } catch (e) {} applyLang();
+  };
   /* theme (shared with Projects) */
   function theme() { return document.documentElement.getAttribute('data-theme'); }
-  function paintTheme() { var d = theme() === 'dark'; $('theme').textContent = d ? '☀' : '☾'; $('theme').setAttribute('aria-label', d ? 'Light mode' : 'Dark mode'); $('themeColor').setAttribute('content', d ? '#000000' : '#ffffff'); }
+  function paintTheme() { var d = theme() === 'dark'; $('theme').textContent = d ? '☀' : '☾'; $('theme').setAttribute('aria-label', t(d ? 'light' : 'dark')); $('theme').title = t(d ? 'light' : 'dark'); $('themeColor').setAttribute('content', d ? '#000000' : '#ffffff'); }
   $('theme').onclick = function () { var n = theme() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); try { localStorage.setItem('plain.theme', n); } catch (e) {} paintTheme(); };
-  paintTheme();
   /* topic filter */
   var tags = ['All'].concat(T.map(function (t) { return t.tag; }).filter(function (t, i, a) { return a.indexOf(t) === i; }));
   var tag = store.get('tag') || 'All'; if (tags.indexOf(tag) < 0) tag = 'All';
-  $('tags').innerHTML = tags.map(function (g) { return '<button type="button" data-g="' + esc(g) + '" aria-pressed="' + (g === tag) + '">' + esc(g) + '</button>'; }).join('');
+  function paintTags() { $('tags').innerHTML = tags.map(function (g) { return '<button type="button" data-g="' + esc(g) + '" aria-pressed="' + (g === tag) + '">' + esc(tagName(g)) + '</button>'; }).join(''); }
   $('tags').onclick = function (e) { var b = e.target.closest('[data-g]'); if (!b) return; tag = b.getAttribute('data-g'); store.set('tag', tag); $('tags').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render(); };
   /* view */
   var view = store.get('view') === 'grid' ? 'grid' : 'list';
@@ -130,32 +176,31 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function render() {
     var words = norm($('q').value).split(/\s+/).filter(Boolean);
-    var list = T.filter(function (t) { var h = norm(t.title + ' ' + t.desc + ' ' + t.tag + ' ' + t.id); return (tag === 'All' || t.tag === tag) && words.every(function (w) { return h.indexOf(w) >= 0; }); });
-    $('items').innerHTML = list.map(function (t) { return '<li class="item"><button type="button" data-id="' + esc(t.id) + '"><span class="name">' + esc(t.title) + '</span><span class="desc">' + esc(t.desc) + '</span><span class="meta">' + esc(t.tag) + '</span></button></li>'; }).join('');
+    var list = T.filter(function (x) { var h = norm(title(x) + ' ' + desc(x) + ' ' + tagName(x.tag) + ' ' + x.title + ' ' + x.desc + ' ' + x.tag + ' ' + x.id); return (tag === 'All' || x.tag === tag) && words.every(function (w) { return h.indexOf(w) >= 0; }); });
+    $('items').innerHTML = list.map(function (x) { return '<li class="item"><button type="button" data-id="' + esc(x.id) + '"><span class="name">' + esc(title(x)) + '</span><span class="desc">' + esc(desc(x)) + '</span><span class="meta">' + esc(tagName(x.tag)) + '</span></button></li>'; }).join('');
     $('empty').hidden = list.length > 0;
-    $('count').textContent = list.length === 1 ? '1 tool' : list.length + ' tools';
+    $('count').textContent = list.length === 1 ? t('count1') : t('countN', { n: list.length });
   }
   $('q').addEventListener('input', render);
   $('q').addEventListener('keydown', function (e) { if (e.key === 'Escape') { this.value = ''; render(); } });
   /* dialog */
   var current = null;
-  function fill(t) {
-    $('dName').textContent = t.title; $('dDesc').textContent = t.desc; $('dMeta').textContent = t.tag;
+  function fill(x) {
+    $('dName').textContent = title(x); $('dDesc').textContent = desc(x); $('dMeta').textContent = tagName(x.tag);
     var a = [];
-    a.push('<a class="primary" href="' + esc(t.id) + '/" target="_blank" rel="noopener">Open ↗</a>');
-    a.push('<button type="button" id="zipBtn">Download ZIP · ' + size(t.bytes) + '</button>');
-    a.push('<a href="dl/' + esc(t.id) + '.html" download="' + esc(t.id) + '.html">Download HTML · ' + size(t.single) + '</a>');
-    a.push('<a href="' + REPO + esc(t.id) + '" target="_blank" rel="noopener">GitHub ↗</a>');
-    a.push('<button type="button" id="shareBtn">Share</button>');
+    a.push('<a class="primary" href="' + esc(x.id) + '/" target="_blank" rel="noopener">' + esc(t('open')) + '</a>');
+    a.push('<button type="button" id="zipBtn">' + esc(t('zip')) + ' · ' + size(x.bytes) + '</button>');
+    a.push('<a href="dl/' + esc(x.id) + '.html" download="' + esc(x.id) + '.html">' + esc(t('html')) + ' · ' + size(x.single) + '</a>');
+    a.push('<a href="' + REPO + esc(x.id) + '" target="_blank" rel="noopener">' + esc(t('github')) + '</a>');
+    a.push('<button type="button" id="shareBtn">' + esc(t('share')) + '</button>');
     $('dActions').innerHTML = a.join('');
-    $('dNotes').textContent = 'Open runs it on its own page. Download HTML is one file you can open on any phone, tablet or computer, even offline' +
-      (t.media ? ' (its photos and sounds load from the web; the ZIP has everything for offline use).' : '.') + ' Progress is saved in your browser.';
-    $('zipBtn').onclick = function () { zip(t, this); };
-    $('shareBtn').onclick = function () { share(t); };
+    $('dNotes').textContent = t('note') + (x.media ? ' ' + t('noteMedia') : '') + ' ' + t('progress') + (lang !== 'en' ? ' ' + t('toolsEn') : '');
+    $('zipBtn').onclick = function () { zip(x, this); };
+    $('shareBtn').onclick = function () { share(x); };
   }
   function openDlg(id, push) {
-    var t = T.filter(function (x) { return x.id === id; })[0]; if (!t) return;
-    current = t; fill(t);
+    var x = T.filter(function (y) { return y.id === id; })[0]; if (!x) return;
+    current = x; fill(x);
     if (push && location.hash !== '#' + id) history.pushState(null, '', '#' + id);
     var d = $('dlg'); if (!d.open) { if (d.showModal) d.showModal(); else d.setAttribute('open', ''); }
   }
@@ -166,23 +211,23 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
   $('items').addEventListener('click', function (e) { var b = e.target.closest('button[data-id]'); if (b) openDlg(b.getAttribute('data-id'), true); });
   window.addEventListener('popstate', function () { var id = location.hash.slice(1); if (id) openDlg(id, false); else closeDlg(); });
   function toast(m) { var el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status'); el.textContent = m; document.body.appendChild(el); setTimeout(function () { el.remove(); }, 2200); }
-  function share(t) {
-    var url = location.origin + location.pathname.replace(/index\.html$/, '') + t.id + '/';
-    if (navigator.share && matchMedia('(pointer:coarse)').matches) { navigator.share({ title: t.title, url: url }).catch(function () {}); return; }
-    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast('Link copied'); }, function () { prompt('', url); });
+  function share(x) {
+    var url = location.origin + location.pathname.replace(/index\.html$/, '') + x.id + '/';
+    if (navigator.share && matchMedia('(pointer:coarse)').matches) { navigator.share({ title: title(x), url: url }).catch(function () {}); return; }
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { toast(t('copied')); }, function () { prompt('', url); });
   }
-  function zip(t, btn) {
-    if (btn.disabled) return; var label = btn.textContent; btn.disabled = true; btn.textContent = 'Packing…';
-    Promise.all(t.files.map(function (p) { return fetch(p, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(p); return r.arrayBuffer(); }).then(function (b) { return { name: 'learning/' + p, data: new Uint8Array(b) }; }); }))
+  function zip(x, btn) {
+    if (btn.disabled) return; var label = btn.textContent; btn.disabled = true; btn.textContent = t('packing');
+    Promise.all(x.files.map(function (p) { return fetch(p, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(p); return r.arrayBuffer(); }).then(function (b) { return { name: 'learning/' + p, data: new Uint8Array(b) }; }); }))
       .then(function (files) {
-        files.push({ name: 'learning/README.txt', data: new TextEncoder().encode(t.title + '\n\nOpen ' + t.id + '/index.html in your browser.\nFrom https://brknue.github.io/learning/\n') });
+        files.push({ name: 'learning/README.txt', data: new TextEncoder().encode(x.title + '\n\nOpen ' + x.id + '/index.html in your browser.\nFrom https://brknue.github.io/learning/\n') });
         var blob = window.PlainZip.make(files), a = document.createElement('a');
-        a.href = URL.createObjectURL(blob); a.download = t.id + '.zip'; document.body.appendChild(a); a.click();
+        a.href = URL.createObjectURL(blob); a.download = x.id + '.zip'; document.body.appendChild(a); a.click();
         setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-      }).catch(function () { toast('Could not pack the ZIP. Try again.'); })
+      }).catch(function () { toast(t('zipfail')); })
       .then(function () { btn.disabled = false; btn.textContent = label; });
   }
-  applyView(); render();
+  fillLangSelect(); applyView(); applyLang();
   if (location.hash.length > 1) openDlg(decodeURIComponent(location.hash.slice(1)), false);
 })();
 </script>
