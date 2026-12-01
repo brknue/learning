@@ -1424,5 +1424,18 @@ window.LEARNING_TOOLS = [
   "bytes": 64104,
   "single": 64171,
   "media": false
+ },
+ {
+  "id": "code",
+  "title": "Code Atlas",
+  "tag": "Computing",
+  "desc": "Computer science and cybersecurity from zero: 40 lessons, real Python in the browser, auto-graded challenges, a code workspace and a cyber lab.",
+  "files": [
+   "code/index.html",
+   "code/lessons.js"
+  ],
+  "bytes": 210134,
+  "single": 210248,
+  "media": false
  }
 ];

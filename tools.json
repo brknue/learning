@@ -29,5 +29,6 @@
  {"id": "cars", "title": "Car Brands", "tag": "Skills", "desc": "Recognise 42 car brands by their logo, country by country."},
  {"id": "blackjack", "title": "Blackjack Trainer", "tag": "Games", "desc": "Basic strategy for your table rules, card counting, true count, index plays and a full table."},
  {"id": "poker", "title": "Poker Trainer", "tag": "Games", "desc": "Hand ranks, starting hands by seat, outs, odds and pot odds."},
- {"id": "chess", "title": "Chess Openings", "tag": "Games", "desc": "Play 12 famous openings against the book; it stops you at your first mistake."}
+ {"id": "chess", "title": "Chess Openings", "tag": "Games", "desc": "Play 12 famous openings against the book; it stops you at your first mistake."},
+ {"id": "code", "title": "Code Atlas", "tag": "Computing", "desc": "Computer science and cybersecurity from zero: 40 lessons, real Python in the browser, auto-graded challenges, a code workspace and a cyber lab."}
 ]
