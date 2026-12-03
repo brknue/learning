@@ -32,7 +32,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Automarken', 'Erkenne 42 Automarken am Logo, Land für Land.'],
     blackjack: ['Blackjack-Trainer', 'Grundstrategie für deine Tischregeln, Kartenzählen, True Count, Index-Spielzüge und ein ganzer Tisch.'],
     poker: ['Poker-Trainer', 'Handwerte, Starthände nach Position, Outs, Odds und Pot Odds.'],
-    chess: ['Schacheröffnungen', 'Spiele 12 berühmte Eröffnungen gegen das Buch; es stoppt dich beim ersten Fehler.']
+    chess: ['Schacheröffnungen', 'Spiele 12 berühmte Eröffnungen gegen das Buch; es stoppt dich beim ersten Fehler.'],
+    elements: ['Periodensystem', 'Alle 118 Elemente: Symbole, Namen, Ordnungszahlen, Gruppen und wo jedes im Periodensystem steht.'],
+    notes: ['Noten lesen', 'Noten im Violin- und Bassschlüssel, Tasten am Klavier, Vorzeichen und Intervalle sehen und hören.'],
+    maths: ['Kopfrechnen', 'Einmaleins, Plus, Minus, Quadrate, Prozente, Brüche und Zweierpotenzen – mit Zeitdrills, 60-Sekunden-Sprint und den Tricks dahinter.']
   },
   tr: {
     bones: ['Kemik Atlası', 'İskeletin her kemiği 3B: döndür, yakınlaştır, bir kemiğe dokun. Röntgen, soyma modu ve eski 2B çizimler de var.'],
@@ -65,7 +68,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Araba Markaları', '42 araba markasını logosundan tanı, ülke ülke.'],
     blackjack: ['Blackjack Eğitmeni', 'Masa kurallarına göre temel strateji, kart sayma, gerçek sayım, indeks oyunları ve tam masa.'],
     poker: ['Poker Eğitmeni', 'El sıralamaları, pozisyona göre başlangıç elleri, outlar, olasılıklar ve pot oranları.'],
-    chess: ['Satranç Açılışları', '12 ünlü açılışı kitaba karşı oyna; ilk hatanda seni durdurur.']
+    chess: ['Satranç Açılışları', '12 ünlü açılışı kitaba karşı oyna; ilk hatanda seni durdurur.'],
+    elements: ['Periyodik Tablo', '118 elementin tümü: semboller, adlar, atom numaraları, gruplar ve her birinin tablodaki yeri.'],
+    notes: ['Nota Okuma', 'Sol ve fa anahtarında notalar, piyanoda tuşlar, donanımlar ve aralıklar – görerek ve duyarak.'],
+    maths: ['Zihinden Matematik', 'Çarpım tablosu, toplama, çıkarma, kareler, yüzdeler, kesirler ve 2’nin kuvvetleri – süreli alıştırmalar, 60 saniyelik yarış ve püf noktaları.']
   },
   es: {
     bones: ['Atlas de huesos', 'Cada hueso del esqueleto en 3D: gíralo, amplía, toca un hueso. También rayos X, modo de capas y los antiguos diagramas 2D.'],
@@ -98,7 +104,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Marcas de coches', 'Reconoce 42 marcas de coches por su logotipo, país por país.'],
     blackjack: ['Entrenador de blackjack', 'Estrategia básica para las reglas de tu mesa, conteo de cartas, true count, jugadas de índice y una mesa completa.'],
     poker: ['Entrenador de póker', 'Rangos de manos, manos iniciales por posición, outs, probabilidades y pot odds.'],
-    chess: ['Aperturas de ajedrez', 'Juega 12 aperturas famosas contra el libro; te detiene en tu primer error.']
+    chess: ['Aperturas de ajedrez', 'Juega 12 aperturas famosas contra el libro; te detiene en tu primer error.'],
+    elements: ['Tabla periódica', 'Los 118 elementos: símbolos, nombres, números atómicos, familias y dónde está cada uno en la tabla.'],
+    notes: ['Leer música', 'Notas en clave de sol y de fa, teclas del piano, armaduras e intervalos a la vista y de oído.'],
+    maths: ['Cálculo mental', 'Tablas de multiplicar, sumas, restas, cuadrados, porcentajes, fracciones y potencias de dos: ejercicios cronometrados, sprint de 60 segundos y trucos.']
   },
   fr: {
     bones: ['Atlas des os', 'Chaque os du squelette en 3D : faites-le tourner, zoomez, touchez un os. Rayons X, mode pelure et les anciens schémas 2D aussi.'],
@@ -131,7 +140,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Marques automobiles', 'Reconnaissez 42 marques automobiles à leur logo, pays par pays.'],
     blackjack: ['Entraîneur de blackjack', 'Stratégie de base selon les règles de votre table, comptage des cartes, true count, jeux d’index et une table complète.'],
     poker: ['Entraîneur de poker', 'Rangs des mains, mains de départ selon la position, outs, probabilités et cotes du pot.'],
-    chess: ['Ouvertures d’échecs', 'Jouez 12 ouvertures célèbres contre la théorie ; il vous arrête à votre première erreur.']
+    chess: ['Ouvertures d’échecs', 'Jouez 12 ouvertures célèbres contre la théorie ; il vous arrête à votre première erreur.'],
+    elements: ['Tableau périodique', 'Les 118 éléments : symboles, noms, numéros atomiques, familles et la place de chacun dans le tableau.'],
+    notes: ['Lire la musique', 'Notes en clé de sol et de fa, touches du piano, armures et intervalles, à l’œil et à l’oreille.'],
+    maths: ['Calcul mental', 'Tables de multiplication, additions, soustractions, carrés, pourcentages, fractions et puissances de deux : exercices chronométrés, sprint de 60 secondes et astuces.']
   },
   it: {
     bones: ['Atlante delle ossa', 'Ogni osso dello scheletro in 3D: ruotalo, ingrandisci, tocca un osso. Anche raggi X, modalità a strati e i vecchi schemi 2D.'],
@@ -164,7 +176,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Marche di auto', 'Riconosci 42 marche di auto dal logo, paese per paese.'],
     blackjack: ['Allenatore di blackjack', 'Strategia di base per le regole del tuo tavolo, conteggio delle carte, true count, giocate a indice e un tavolo completo.'],
     poker: ['Allenatore di poker', 'Punteggi delle mani, mani iniziali per posizione, out, probabilità e pot odds.'],
-    chess: ['Aperture di scacchi', 'Gioca 12 aperture famose contro la teoria; ti ferma al primo errore.']
+    chess: ['Aperture di scacchi', 'Gioca 12 aperture famose contro la teoria; ti ferma al primo errore.'],
+    elements: ['Tavola periodica', 'Tutti i 118 elementi: simboli, nomi, numeri atomici, famiglie e la posizione di ognuno nella tavola.'],
+    notes: ['Leggere la musica', 'Note in chiave di violino e di basso, tasti del pianoforte, armature e intervalli a vista e a orecchio.'],
+    maths: ['Calcolo mentale', 'Tabelline, addizioni, sottrazioni, quadrati, percentuali, frazioni e potenze di due: esercizi a tempo, sprint di 60 secondi e trucchi.']
   },
   pt: {
     bones: ['Atlas dos ossos', 'Cada osso do esqueleto em 3D: gire, aproxime, toque em um osso. Também raio X, modo de camadas e os antigos diagramas 2D.'],
@@ -197,7 +212,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Marcas de carros', 'Reconheça 42 marcas de carros pelo logotipo, país por país.'],
     blackjack: ['Treino de blackjack', 'Estratégia básica para as regras da sua mesa, contagem de cartas, true count, jogadas de índice e uma mesa completa.'],
     poker: ['Treino de pôquer', 'Ranking de mãos, mãos iniciais por posição, outs, probabilidades e pot odds.'],
-    chess: ['Aberturas de xadrez', 'Jogue 12 aberturas famosas contra a teoria; ele para você no primeiro erro.']
+    chess: ['Aberturas de xadrez', 'Jogue 12 aberturas famosas contra a teoria; ele para você no primeiro erro.'],
+    elements: ['Tabela periódica', 'Os 118 elementos: símbolos, nomes, números atómicos, famílias e onde cada um fica na tabela.'],
+    notes: ['Ler música', 'Notas na clave de sol e de fá, teclas do piano, armaduras de clave e intervalos, a ver e a ouvir.'],
+    maths: ['Cálculo mental', 'Tabuada, somas, subtrações, quadrados, percentagens, frações e potências de dois: exercícios cronometrados, sprint de 60 segundos e truques.']
   },
   nl: {
     bones: ['Botatlas', 'Elk bot van het skelet in 3D: draaien, inzoomen, op een bot tikken. Ook röntgen, pelmodus en de oude 2D-tekeningen.'],
@@ -230,7 +248,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Automerken', 'Herken 42 automerken aan hun logo, land voor land.'],
     blackjack: ['Blackjacktrainer', 'Basisstrategie voor jouw tafelregels, kaarten tellen, true count, indexspelen en een volledige tafel.'],
     poker: ['Pokertrainer', 'Handrangen, starthanden per positie, outs, kansen en pot odds.'],
-    chess: ['Schaakopeningen', 'Speel 12 beroemde openingen tegen het boek; het stopt je bij je eerste fout.']
+    chess: ['Schaakopeningen', 'Speel 12 beroemde openingen tegen het boek; het stopt je bij je eerste fout.'],
+    elements: ['Periodiek systeem', 'Alle 118 elementen: symbolen, namen, atoomnummers, groepen en waar elk element in het systeem staat.'],
+    notes: ['Noten lezen', 'Noten in de vioolsleutel en de bassleutel, toetsen op de piano, voortekens en intervallen, zien en horen.'],
+    maths: ['Hoofdrekenen', 'Tafels, optellen, aftrekken, kwadraten, procenten, breuken en machten van twee – drills op tijd, een sprint van 60 seconden en de trucs erachter.']
   },
   pl: {
     bones: ['Atlas kości', 'Każda kość szkieletu w 3D: obracaj, przybliżaj, dotknij kości. Także rentgen, tryb warstw i dawne schematy 2D.'],
@@ -263,7 +284,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Marki samochodów', 'Rozpoznawaj 42 marki samochodów po logo, kraj po kraju.'],
     blackjack: ['Trener blackjacka', 'Strategia podstawowa dla zasad twojego stołu, liczenie kart, true count, zagrania indeksowe i pełny stół.'],
     poker: ['Trener pokera', 'Starszeństwo układów, ręce startowe według pozycji, outy, szanse i pot odds.'],
-    chess: ['Debiuty szachowe', 'Graj 12 słynnych debiutów przeciw teorii; zatrzyma cię przy pierwszym błędzie.']
+    chess: ['Debiuty szachowe', 'Graj 12 słynnych debiutów przeciw teorii; zatrzyma cię przy pierwszym błędzie.'],
+    elements: ['Układ okresowy', 'Wszystkie 118 pierwiastków: symbole, nazwy, liczby atomowe, grupy i miejsce każdego w układzie.'],
+    notes: ['Czytanie nut', 'Nuty w kluczu wiolinowym i basowym, klawisze fortepianu, znaki przykluczowe i interwały – wzrokiem i słuchem.'],
+    maths: ['Liczenie w pamięci', 'Tabliczka mnożenia, dodawanie, odejmowanie, kwadraty, procenty, ułamki i potęgi dwójki – ćwiczenia na czas, 60-sekundowy sprint i triki.']
   },
   ru: {
     bones: ['Атлас костей', 'Каждая кость скелета в 3D: вращайте, приближайте, нажмите на кость. Есть рентген, послойный режим и старые 2D-схемы.'],
@@ -296,7 +320,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Автомобильные марки', 'Узнавайте 42 автомобильные марки по логотипу, страна за страной.'],
     blackjack: ['Тренажёр блэкджека', 'Базовая стратегия для правил вашего стола, счёт карт, true count, индексные ходы и полный стол.'],
     poker: ['Тренажёр покера', 'Старшинство комбинаций, стартовые руки по позиции, ауты, шансы и шансы банка.'],
-    chess: ['Шахматные дебюты', 'Играйте 12 знаменитых дебютов против теории; он остановит вас на первой ошибке.']
+    chess: ['Шахматные дебюты', 'Играйте 12 знаменитых дебютов против теории; он остановит вас на первой ошибке.'],
+    elements: ['Периодическая таблица', 'Все 118 элементов: символы, названия, атомные номера, группы и место каждого в таблице.'],
+    notes: ['Чтение нот', 'Ноты в скрипичном и басовом ключе, клавиши фортепиано, ключевые знаки и интервалы — на глаз и на слух.'],
+    maths: ['Устный счёт', 'Таблица умножения, сложение, вычитание, квадраты, проценты, дроби и степени двойки — тренировки на время, 60-секундный спринт и приёмы.']
   },
   uk: {
     bones: ['Атлас кісток', 'Кожна кістка скелета в 3D: обертайте, наближайте, торкніться кістки. Є рентген, пошаровий режим і старі 2D-схеми.'],
@@ -329,7 +356,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Автомобільні марки', 'Впізнавайте 42 автомобільні марки за логотипом, країна за країною.'],
     blackjack: ['Тренажер блекджеку', 'Базова стратегія для правил вашого столу, лічба карт, true count, індексні ходи й повний стіл.'],
     poker: ['Тренажер покеру', 'Старшинство комбінацій, стартові руки за позицією, аути, шанси й шанси банку.'],
-    chess: ['Шахові дебюти', 'Грайте 12 відомих дебютів проти теорії; він зупинить вас на першій помилці.']
+    chess: ['Шахові дебюти', 'Грайте 12 відомих дебютів проти теорії; він зупинить вас на першій помилці.'],
+    elements: ['Періодична таблиця', 'Усі 118 елементів: символи, назви, атомні номери, групи й місце кожного в таблиці.'],
+    notes: ['Читання нот', 'Ноти в скрипковому та басовому ключі, клавіші фортепіано, ключові знаки та інтервали — на око й на слух.'],
+    maths: ['Усний рахунок', 'Таблиця множення, додавання, віднімання, квадрати, відсотки, дроби й степені двійки — вправи на час, 60-секундний спринт і прийоми.']
   },
   ar: {
     bones: ['أطلس العظام', 'كل عظمة في الهيكل العظمي بتقنية ثلاثية الأبعاد: أدِرها وكبّرها والمس أي عظمة. وفيه أيضًا الأشعة السينية ووضع التقشير والمخططات الثنائية الأبعاد القديمة.'],
@@ -362,7 +392,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['ماركات السيارات', 'تعرّف على 42 ماركة سيارات من شعارها، دولة تلو الأخرى.'],
     blackjack: ['مدرّب البلاك جاك', 'الاستراتيجية الأساسية لقواعد طاولتك، وعدّ الأوراق، والعدّ الحقيقي، ولعبات المؤشر، وطاولة كاملة.'],
     poker: ['مدرّب البوكر', 'ترتيب الأيدي، وأيدي البداية حسب المقعد، والأوتس، والاحتمالات، واحتمالات الرهان.'],
-    chess: ['افتتاحيات الشطرنج', 'العب 12 افتتاحية شهيرة ضد النظرية؛ يوقفك عند أول خطأ.']
+    chess: ['افتتاحيات الشطرنج', 'العب 12 افتتاحية شهيرة ضد النظرية؛ يوقفك عند أول خطأ.'],
+    elements: ['الجدول الدوري', 'العناصر الـ118 كلها: الرموز والأسماء والأعداد الذرية والمجموعات ومكان كل عنصر في الجدول.'],
+    notes: ['قراءة النوتة', 'النوتات على مفتاح صول ومفتاح فا، ومفاتيح البيانو، والعلامات الأساسية، والمسافات الموسيقية نظرًا وسمعًا.'],
+    maths: ['الحساب الذهني', 'جدول الضرب والجمع والطرح والمربعات والنسب المئوية والكسور وقوى العدد 2 – تمارين موقوتة وسباق 60 ثانية والحيل التي وراءها.']
   },
   fa: {
     bones: ['اطلس استخوان‌ها', 'همهٔ استخوان‌های اسکلت به‌صورت سه‌بعدی: بچرخانید، بزرگ کنید، روی استخوان بزنید. پرتو ایکس، حالت لایه‌برداری و نمودارهای دوبعدی قدیمی هم هست.'],
@@ -395,7 +428,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['برندهای خودرو', '۴۲ برند خودرو را از نشانشان بشناسید، کشور به کشور.'],
     blackjack: ['مربی بلک‌جک', 'استراتژی پایه برای قوانین میز شما، شمارش کارت، شمارش واقعی، حرکت‌های شاخص و یک میز کامل.'],
     poker: ['مربی پوکر', 'رتبهٔ دست‌ها، دست‌های شروع بر اساس جایگاه، اوت‌ها، احتمال‌ها و نسبت پات.'],
-    chess: ['گشایش‌های شطرنج', '۱۲ گشایش معروف را در برابر کتاب بازی کنید؛ در نخستین اشتباه متوقفتان می‌کند.']
+    chess: ['گشایش‌های شطرنج', '۱۲ گشایش معروف را در برابر کتاب بازی کنید؛ در نخستین اشتباه متوقفتان می‌کند.'],
+    elements: ['جدول تناوبی', 'همهٔ ۱۱۸ عنصر: نماد، نام، عدد اتمی، گروه و جای هر عنصر در جدول.'],
+    notes: ['نت‌خوانی', 'نت‌ها در کلید سل و کلید فا، کلیدهای پیانو، نشانه‌های سرکلید و فاصله‌ها، با چشم و با گوش.'],
+    maths: ['حساب ذهنی', 'جدول ضرب، جمع، تفریق، مربع‌ها، درصد، کسر و توان‌های ۲ – تمرین‌های زمان‌دار، دوی ۶۰ ثانیه‌ای و ترفندها.']
   },
   hi: {
     bones: ['हड्डी एटलस', 'कंकाल की हर हड्डी 3D में: घुमाएँ, ज़ूम करें, किसी हड्डी पर टैप करें। एक्स-रे, परत मोड और पुराने 2D चित्र भी।'],
@@ -428,7 +464,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['कार ब्रांड', '42 कार ब्रांड को उनके लोगो से पहचानें, देश-दर-देश।'],
     blackjack: ['ब्लैकजैक ट्रेनर', 'आपकी टेबल के नियमों के लिए बुनियादी रणनीति, कार्ड गिनना, ट्रू काउंट, इंडेक्स चालें और पूरी टेबल।'],
     poker: ['पोकर ट्रेनर', 'हाथों की रैंक, सीट के अनुसार शुरुआती हाथ, आउट्स, संभावनाएँ और पॉट ऑड्स।'],
-    chess: ['शतरंज ओपनिंग', '12 मशहूर ओपनिंग किताब के ख़िलाफ़ खेलें; पहली गलती पर यह आपको रोक देता है।']
+    chess: ['शतरंज ओपनिंग', '12 मशहूर ओपनिंग किताब के ख़िलाफ़ खेलें; पहली गलती पर यह आपको रोक देता है।'],
+    elements: ['आवर्त सारणी', 'सभी 118 तत्व: प्रतीक, नाम, परमाणु क्रमांक, समूह और सारणी में हर तत्व की जगह।'],
+    notes: ['संगीत लिपि पढ़ें', 'ट्रेबल और बास क्लेफ़ पर स्वर, पियानो की कुंजियाँ, की सिग्नेचर और अंतराल – देखकर और सुनकर।'],
+    maths: ['मन में गणित', 'पहाड़े, जोड़, घटाव, वर्ग, प्रतिशत, भिन्न और 2 की घातें – समयबद्ध अभ्यास, 60 सेकंड की दौड़ और तरकीबें।']
   },
   zh: {
     bones: ['骨骼图谱', '3D 展示全身每一块骨头：旋转、缩放、点选骨头。还有 X 光、剥层模式和旧版 2D 图。'],
@@ -461,7 +500,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['汽车品牌', '按国家通过标志识别 42 个汽车品牌。'],
     blackjack: ['二十一点训练', '按你的牌桌规则学基本策略、算牌、真数、指数打法，还有完整牌桌。'],
     poker: ['扑克训练', '牌型大小、按位置的起手牌、补牌数、概率和底池赔率。'],
-    chess: ['国际象棋开局', '对照棋谱练习 12 个著名开局；一出错就会停下提醒你。']
+    chess: ['国际象棋开局', '对照棋谱练习 12 个著名开局；一出错就会停下提醒你。'],
+    elements: ['元素周期表', '全部 118 种元素：符号、名称、原子序数、族，以及每种元素在表中的位置。'],
+    notes: ['识读五线谱', '高音谱号与低音谱号上的音符、钢琴琴键、调号，以及看谱和听辨音程。'],
+    maths: ['心算', '乘法表、加减法、平方、百分比、分数和 2 的幂——限时练习、60 秒冲刺和背后的技巧。']
   },
   ja: {
     bones: ['骨アトラス', '全身の骨を 3D で：回転、ズーム、骨をタップ。X 線、ピールモード、旧 2D 図もあります。'],
@@ -494,7 +536,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['自動車ブランド', '42 の自動車ブランドをロゴで国別に見分けよう。'],
     blackjack: ['ブラックジャック練習', 'テーブルルールに合わせたベーシックストラテジー、カウンティング、トゥルーカウント、インデックスプレイ、フルテーブル。'],
     poker: ['ポーカー練習', '役の強さ、席ごとのスターティングハンド、アウツ、確率、ポットオッズ。'],
-    chess: ['チェスの定跡', '有名な 12 の定跡を定跡書相手に指そう。最初のミスで止めてくれます。']
+    chess: ['チェスの定跡', '有名な 12 の定跡を定跡書相手に指そう。最初のミスで止めてくれます。'],
+    elements: ['周期表', '118の元素すべて：元素記号、名前、原子番号、族、そして表のどこにあるか。'],
+    notes: ['楽譜を読む', 'ト音記号とヘ音記号の音符、ピアノの鍵盤、調号、音程を目と耳で。'],
+    maths: ['暗算', '九九、足し算、引き算、平方、パーセント、分数、2のべき乗――時間制限ドリル、60秒スプリントとコツ。']
   },
   ko: {
     bones: ['뼈 아틀라스', '골격의 모든 뼈를 3D로: 돌리고, 확대하고, 뼈를 탭하세요. X선, 벗기기 모드와 예전 2D 그림도 있습니다.'],
@@ -527,7 +572,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['자동차 브랜드', '42개 자동차 브랜드를 로고로 나라별로 알아보세요.'],
     blackjack: ['블랙잭 트레이너', '테이블 규칙에 맞춘 기본 전략, 카드 카운팅, 트루 카운트, 인덱스 플레이와 전체 테이블.'],
     poker: ['포커 트레이너', '족보, 자리별 시작 패, 아웃, 확률과 팟 오즈.'],
-    chess: ['체스 오프닝', '유명한 오프닝 12개를 정석과 겨뤄 보세요. 첫 실수에서 멈춰 줍니다.']
+    chess: ['체스 오프닝', '유명한 오프닝 12개를 정석과 겨뤄 보세요. 첫 실수에서 멈춰 줍니다.'],
+    elements: ['주기율표', '118개 원소 전부: 기호, 이름, 원자 번호, 족, 그리고 표에서의 위치.'],
+    notes: ['악보 읽기', '높은음자리표와 낮은음자리표의 음표, 피아노 건반, 조표, 음정을 눈과 귀로.'],
+    maths: ['암산', '구구단, 덧셈, 뺄셈, 제곱, 백분율, 분수, 2의 거듭제곱 – 시간 제한 연습, 60초 스프린트와 요령.']
   },
   id: {
     bones: ['Atlas Tulang', 'Setiap tulang kerangka dalam 3D: putar, perbesar, ketuk tulang. Ada juga sinar X, mode kupas, dan diagram 2D lama.'],
@@ -560,7 +608,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Merek Mobil', 'Kenali 42 merek mobil dari logonya, negara demi negara.'],
     blackjack: ['Pelatih Blackjack', 'Strategi dasar untuk aturan mejamu, menghitung kartu, true count, permainan indeks, dan meja lengkap.'],
     poker: ['Pelatih Poker', 'Peringkat tangan, tangan awal per posisi, outs, peluang, dan pot odds.'],
-    chess: ['Pembukaan Catur', 'Mainkan 12 pembukaan terkenal melawan buku; kamu dihentikan pada kesalahan pertama.']
+    chess: ['Pembukaan Catur', 'Mainkan 12 pembukaan terkenal melawan buku; kamu dihentikan pada kesalahan pertama.'],
+    elements: ['Tabel Periodik', 'Ke-118 unsur: lambang, nama, nomor atom, golongan, dan letak setiap unsur di tabel.'],
+    notes: ['Membaca Not', 'Not pada kunci G dan kunci F, tuts piano, tanda kunci, dan interval – dilihat dan didengar.'],
+    maths: ['Hitung Cepat', 'Perkalian, penjumlahan, pengurangan, kuadrat, persen, pecahan, dan pangkat dua – latihan berwaktu, sprint 60 detik, dan triknya.']
   },
   vi: {
     bones: ['Atlas xương', 'Mọi xương của bộ xương ở dạng 3D: xoay, phóng to, chạm vào xương. Có cả X-quang, chế độ bóc lớp và sơ đồ 2D cũ.'],
@@ -593,7 +644,10 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Hãng xe', 'Nhận biết 42 hãng xe qua logo, theo từng nước.'],
     blackjack: ['Luyện blackjack', 'Chiến thuật cơ bản theo luật bàn của bạn, đếm bài, true count, nước đi theo chỉ số và một bàn đầy đủ.'],
     poker: ['Luyện poker', 'Thứ hạng bài, bài khởi đầu theo vị trí, outs, xác suất và pot odds.'],
-    chess: ['Khai cuộc cờ vua', 'Chơi 12 khai cuộc nổi tiếng theo sách; dừng bạn lại ở lỗi đầu tiên.']
+    chess: ['Khai cuộc cờ vua', 'Chơi 12 khai cuộc nổi tiếng theo sách; dừng bạn lại ở lỗi đầu tiên.'],
+    elements: ['Bảng tuần hoàn', 'Cả 118 nguyên tố: ký hiệu, tên, số hiệu nguyên tử, nhóm và vị trí của từng nguyên tố trong bảng.'],
+    notes: ['Đọc nhạc', 'Nốt trên khóa Sol và khóa Fa, phím đàn piano, hóa biểu và quãng – nhìn và nghe.'],
+    maths: ['Tính nhẩm', 'Bảng cửu chương, cộng, trừ, bình phương, phần trăm, phân số và lũy thừa của 2 – bài luyện bấm giờ, chạy nước rút 60 giây và mẹo.']
   },
   sv: {
     bones: ['Skelettatlas', 'Varje ben i skelettet i 3D: vrid, zooma, tryck på ett ben. Även röntgen, skalningsläge och de gamla 2D-bilderna.'],
@@ -626,6 +680,9 @@ window.LEARNING_TOOLS_I18N = {
     cars: ['Bilmärken', 'Känn igen 42 bilmärken på logotypen, land för land.'],
     blackjack: ['Blackjacktränare', 'Grundstrategi för dina bordsregler, korträkning, true count, indexspel och ett helt bord.'],
     poker: ['Pokertränare', 'Handrankning, starthänder per position, outs, odds och pottodds.'],
-    chess: ['Schacköppningar', 'Spela 12 berömda öppningar mot boken; den stoppar dig vid ditt första misstag.']
+    chess: ['Schacköppningar', 'Spela 12 berömda öppningar mot boken; den stoppar dig vid ditt första misstag.'],
+    elements: ['Periodiska systemet', 'Alla 118 grundämnen: symboler, namn, atomnummer, grupper och var varje ämne står i systemet.'],
+    notes: ['Läsa noter', 'Noter i G-klav och F-klav, tangenter på pianot, förtecken och intervall – med ögat och örat.'],
+    maths: ['Huvudräkning', 'Multiplikationstabeller, addition, subtraktion, kvadrater, procent, bråk och tvåpotenser – tidsövningar, 60-sekunderssprint och knepen bakom.']
   }
 };

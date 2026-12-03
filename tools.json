@@ -30,5 +30,8 @@
  {"id": "blackjack", "title": "Blackjack Trainer", "tag": "Games", "desc": "Basic strategy for your table rules, card counting, true count, index plays and a full table."},
  {"id": "poker", "title": "Poker Trainer", "tag": "Games", "desc": "Hand ranks, starting hands by seat, outs, odds and pot odds."},
  {"id": "chess", "title": "Chess Openings", "tag": "Games", "desc": "Play 12 famous openings against the book; it stops you at your first mistake."},
- {"id": "code", "title": "Code Atlas", "tag": "Computing", "desc": "Computer science and cybersecurity from zero: 40 lessons, real Python in the browser, auto-graded challenges, a code workspace and a cyber lab."}
+ {"id": "code", "title": "Code Atlas", "tag": "Computing", "desc": "Computer science and cybersecurity from zero: 40 lessons, real Python in the browser, auto-graded challenges, a code workspace and a cyber lab."},
+ {"id": "elements", "title": "Periodic Table", "tag": "Science", "desc": "All 118 elements: symbols, names, atomic numbers, families, and where each one sits on the table."},
+ {"id": "notes", "title": "Music Notes", "tag": "Skills", "desc": "Read music: notes on the treble and bass staff, keys on the piano, key signatures and intervals by sight and by ear."},
+ {"id": "maths", "title": "Mental Maths", "tag": "Skills", "desc": "Times tables, adding, subtracting, squares, percentages, fractions and powers of two – timed drills, a 60-second sprint and the tricks behind them."}
 ]

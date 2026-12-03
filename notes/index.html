@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Music Notes — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=d9b51fc4">
+<script src="../assets/kit.js?v=673f8376"></script>
+<style>
+.staffbox{display:flex;justify-content:center;margin:4px 0 10px}
+.staff{width:min(100%,520px);height:auto;color:var(--fg)}
+.staff .ln{stroke:currentColor;stroke-width:1.1}
+.staff .ink{fill:currentColor;stroke:none}
+.staff .clef{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.staff .hl{fill:#e53935}
+.piano{position:relative;height:150px;margin:10px auto 0;max-width:640px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.piano button{position:absolute;top:0;border:1px solid #555;border-radius:0 0 6px 6px;cursor:pointer;padding:0;font:inherit}
+.piano .w{background:#fafafa;height:100%;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;color:#777;font-size:11px}
+.piano .b{background:#1b1b1b;height:60%;z-index:2;border-color:#000}
+.piano button.on{background:#ffd54f}.piano .b.on{background:#f9a825}
+.piano button.ok{background:#81c784}.piano button.no{background:#e57373}
+.hidechoices .choices{display:none}
+.notechips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.notechips span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
+.playbtn{margin:0 auto 6px;display:block}
+</style>
+</head>
+<body data-title="Music Notes">
+<main>
+<p class="lead">Read music fluently: name notes on the treble and bass staff, find them on a piano, recognise key signatures, and hear intervals.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button></div></label>
+  <label>Drill<select id="drill">
+    <option value="treble">Treble clef notes</option>
+    <option value="bass">Bass clef notes</option>
+    <option value="grand">Both clefs</option>
+    <option value="piano">Find the note on the piano</option>
+    <option value="keys">Major key signatures</option>
+    <option value="isight">Intervals by sight</option>
+    <option value="iear">Intervals by ear</option>
+  </select></label>
+  <label class="r-only">Range<select id="range"><option value="staff">On the staff</option><option value="ledger">With ledger lines</option></select></label>
+  <label class="q-only">Sound<select id="sound"><option value="on">On</option><option value="off">Off</option></select></label>
+  <label class="t-only">Questions<select id="count"><option>10</option><option selected>20</option><option>40</option></select></label>
+  <button class="btn" id="reset" type="button">Reset progress</button>
+</div>
+<div class="stage" id="stage"></div>
+<div class="how"><h2>How it works</h2><ul>
+<li><b>Treble clef</b> lines from the bottom are E G B D F (“Every Good Boy Does Fine”), the spaces spell F A C E. <b>Bass clef</b> lines are G B D F A (“Good Boys Do Fine Always”), spaces A C E G (“All Cows Eat Grass”).</li>
+<li>Answer with the letter buttons or the keys <kbd>C</kbd> <kbd>D</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>A</kbd> <kbd>B</kbd> on your keyboard (or <kbd>1</kbd>–<kbd>7</kbd>).</li>
+<li><b>Find the note on the piano</b> wants the exact key in the right octave; middle C is C4.</li>
+<li><b>Key signatures</b>: the last sharp is a half step below the key; the second-to-last flat is the key (with one flat it is F major).</li>
+<li><b>Intervals</b> are counted from the lower note, both notes included: C up to E is a third. By ear, the two notes are played one after the other, then together.</li>
+<li>Learn brings back the notes you miss; Test asks a fixed number and saves your best score. The piano sound is made in your browser – nothing is downloaded.</li>
+</ul></div>
+</main>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+var LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], SEMI = [0, 2, 4, 5, 7, 9, 11];
+/* a note: diatonic number d = octave * 7 + letter index; acc = -1 flat, 0, +1 sharp */
+function nm(d) { return LET[((d % 7) + 7) % 7] + Math.floor(d / 7); }
+function letter(d) { return LET[((d % 7) + 7) % 7]; }
+function midi(d, acc) { return 12 * (Math.floor(d / 7) + 1) + SEMI[((d % 7) + 7) % 7] + (acc || 0); }
+function D(name) { return +name.slice(-1) * 7 + LET.indexOf(name[0]); }
+
+/* ---------- sound: a small piano-like synth ---------- */
+function play(midis, opts) {
+  if ($('#sound').value === 'off' && !(opts && opts.force)) return;
+  var a = Kit.audio(); if (!a) return;
+  var t0 = a.currentTime + 0.03;
+  (Array.isArray(midis) ? midis : [midis]).forEach(function (m, i) {
+    var start = t0 + (opts && opts.gap ? i * opts.gap : 0), f = 440 * Math.pow(2, (m - 69) / 12), dur = (opts && opts.dur) || 1.4;
+    var out = a.createGain(); out.gain.setValueAtTime(0, start); out.gain.linearRampToValueAtTime(0.28, start + 0.008); out.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+    var lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(9000, f * 8); lp.connect(out); out.connect(a.destination);
+    [[1, 1], [2, 0.42], [3, 0.2], [4, 0.1], [5, 0.05]].forEach(function (h) {
+      var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f * h[0]; g.gain.value = h[1];
+      o.connect(g); g.connect(lp); o.start(start); o.stop(start + dur + 0.05);
+    });
+  });
+}
+
+/* ---------- drawing a staff (SVG, 10 units between lines) ---------- */
+var NS = 'http://www.w3.org/2000/svg';
+function trebleClef(x) { // centred on the G line (y = 30 when the staff top line is y = 0)
+  return '<g class="clef" transform="translate(' + x + ',0)"><path stroke-width="2.6" d="M13,52 C14,58 6,62 3,56 M13,52 L10,-6 C9,-14 18,-14 17,-5 C16,6 3,12 2,25 C1,36 12,40 17,35 C22,30 19,22 12,22 C6,22 5,30 10,32"/><circle class="ink" cx="4" cy="55" r="3.2"/></g>';
+}
+function bassClef(x) { // dots around the F line (y = 10)
+  return '<g class="clef" transform="translate(' + x + ',0)"><circle class="ink" cx="5" cy="10" r="3.6"/><path stroke-width="3" d="M5,10 C4,1 14,-1 19,5 C25,13 18,27 3,36"/><circle class="ink" cx="25" cy="5.5" r="1.9"/><circle class="ink" cx="25" cy="14.5" r="1.9"/></g>';
+}
+function sharpSym(x, y) { return '<g class="ink" transform="translate(' + x + ',' + y + ')"><rect x="-2.3" y="-9" width="1" height="17"/><rect x="1.3" y="-10" width="1" height="17"/><polygon points="-4.5,-2.5 4.5,-4.5 4.5,-2 -4.5,0"/><polygon points="-4.5,3.5 4.5,1.5 4.5,4 -4.5,6"/></g>'; }
+function flatSym(x, y) { return '<g transform="translate(' + x + ',' + y + ')"><rect class="ink" x="-3" y="-14" width="1.2" height="17"/><path class="ink" d="M-1.8,3 C3,0 6,-6 2,-6.5 C0,-6.8 -1.3,-5.5 -1.8,-4 L-1.8,-2.2 C-0.6,-4 2.2,-4.5 2,-2.3 C1.8,0 0,1.6 -1.8,2.6 Z"/></g>'; }
+/* y of diatonic note d on a clef; staff top line is y=0, bottom y=40 */
+function yOf(d, clef) { var bottom = clef === 'bass' ? D('G2') : D('E4'); return 40 - (d - bottom) * 5; }
+/* draws one staff (or the grand staff) with notes: [{d, acc, x, hl}] */
+function staff(opts) {
+  var clef = opts.clef || 'treble', W = opts.width || 260, top = 26, H = 110;
+  var s = '<svg class="staff" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Music staff"><g transform="translate(0,' + top + ')">';
+  for (var i = 0; i < 5; i++) s += '<line class="ln" x1="4" x2="' + (W - 4) + '" y1="' + i * 10 + '" y2="' + i * 10 + '"/>';
+  s += '<line class="ln" x1="4" x2="4" y1="0" y2="40"/><line class="ln" x1="' + (W - 4) + '" x2="' + (W - 4) + '" y1="0" y2="40"/>';
+  s += clef === 'bass' ? bassClef(10) : trebleClef(10);
+  (opts.keySig || []).forEach(function (k, i) { var y = yOf(k.d, clef); s += k.acc > 0 ? sharpSym(48 + i * 10, y) : flatSym(48 + i * 9, y); });
+  (opts.notes || []).forEach(function (n) {
+    var y = yOf(n.d, clef), x = n.x;
+    for (var ly = 50; ly <= y + 0.1; ly += 10) s += '<line class="ln" x1="' + (x - 11) + '" x2="' + (x + 11) + '" y1="' + ly + '" y2="' + ly + '"/>';
+    for (var uy = -10; uy >= y - 0.1; uy -= 10) s += '<line class="ln" x1="' + (x - 11) + '" x2="' + (x + 11) + '" y1="' + uy + '" y2="' + uy + '"/>';
+    if (n.acc) s += n.acc > 0 ? sharpSym(x - 15, y) : flatSym(x - 14, y);
+    var cls = n.hl ? 'hl' : 'ink', up = y > 20;
+    s += '<ellipse class="' + cls + '" cx="' + x + '" cy="' + y + '" rx="6.2" ry="4.6" transform="rotate(-22 ' + x + ' ' + y + ')"/>';
+    if (!opts.whole) s += up ? '<rect class="' + cls + '" x="' + (x + 5) + '" y="' + (y - 34) + '" width="1.3" height="34"/>' : '<rect class="' + cls + '" x="' + (x - 6.3) + '" y="' + y + '" width="1.3" height="34"/>';
+  });
+  return s + '</g></svg>';
+}
+
+/* ---------- piano keyboard ---------- */
+function piano(from, to, onKey) { // from/to: diatonic numbers of white keys (C…)
+  var whites = []; for (var d = from; d <= to; d++) whites.push(d);
+  var w = 100 / whites.length, html = '<div class="piano" role="group" aria-label="Piano">';
+  whites.forEach(function (d, i) {
+    html += '<button type="button" class="w" data-d="' + d + '" data-a="0" aria-label="' + nm(d) + '" style="left:' + (i * w) + '%;width:' + w + '%">' + (letter(d) === 'C' ? nm(d) : '') + '</button>';
+    var l = letter(d);
+    if (l !== 'E' && l !== 'B' && d < to) html += '<button type="button" class="b" data-d="' + d + '" data-a="1" aria-label="' + l + '♯' + Math.floor(d / 7) + '" style="left:' + ((i + 1) * w - w * 0.3) + '%;width:' + (w * 0.6) + '%"></button>';
+  });
+  html += '</div>';
+  var wrap = Kit.el('div', null, html);
+  wrap.querySelectorAll('.piano button').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); var d = +b.getAttribute('data-d'), a = +b.getAttribute('data-a'); play(midi(d, a), { force: true, dur: 1.1 }); if (onKey) onKey(d, a, b); });
+  });
+  return wrap.firstChild;
+}
+
+/* ---------- question pools ---------- */
+function noteRange(clef) {
+  var led = $('#range').value === 'ledger';
+  if (clef === 'bass') return led ? [D('C2'), D('E4')] : [D('G2'), D('A3')];
+  return led ? [D('A3'), D('C6')] : [D('E4'), D('F5')];
+}
+function notePool(clef) { var r = noteRange(clef), out = []; for (var d = r[0]; d <= r[1]; d++) out.push({ id: clef + nm(d), clef: clef, d: d }); return out; }
+var KEYS = [ // major keys: name, number of sharps (+) or flats (−)
+  ['C major', 0], ['G major', 1], ['D major', 2], ['A major', 3], ['E major', 4], ['B major', 5], ['F♯ major', 6], ['C♯ major', 7],
+  ['F major', -1], ['B♭ major', -2], ['E♭ major', -3], ['A♭ major', -4], ['D♭ major', -5], ['G♭ major', -6], ['C♭ major', -7]];
+var MINOR = { 'C major': 'A minor', 'G major': 'E minor', 'D major': 'B minor', 'A major': 'F♯ minor', 'E major': 'C♯ minor', 'B major': 'G♯ minor', 'F♯ major': 'D♯ minor', 'C♯ major': 'A♯ minor', 'F major': 'D minor', 'B♭ major': 'G minor', 'E♭ major': 'C minor', 'A♭ major': 'F minor', 'D♭ major': 'B♭ minor', 'G♭ major': 'E♭ minor', 'C♭ major': 'A♭ minor' };
+var SHARPS_T = ['F5', 'C5', 'G5', 'D5', 'A4', 'E5', 'B4'], FLATS_T = ['B4', 'E5', 'A4', 'D5', 'G4', 'C5', 'F4'];
+var IV = [ // semitones → name
+  [1, 'Minor 2nd'], [2, 'Major 2nd'], [3, 'Minor 3rd'], [4, 'Major 3rd'], [5, 'Perfect 4th'], [6, 'Tritone'], [7, 'Perfect 5th'], [8, 'Minor 6th'], [9, 'Major 6th'], [10, 'Minor 7th'], [11, 'Major 7th'], [12, 'Octave']];
+var IVNUM = ['2nd', '3rd', '4th', '5th', '6th', '7th', 'Octave'];
+var SONG = { 1: 'Jaws theme', 2: 'Happy Birthday (“py” up to “Birth”)', 3: 'Greensleeves', 4: 'Oh When the Saints', 5: 'Here Comes the Bride', 6: 'The Simpsons (first two notes)', 7: 'Twinkle Twinkle (first leap)', 8: 'The Entertainer (E up to the high C)', 9: 'My Bonnie Lies over the Ocean', 10: 'Star Trek theme (original)', 11: 'Take On Me (chorus)', 12: 'Somewhere over the Rainbow' };
+function pool() {
+  var dr = $('#drill').value;
+  if (dr === 'treble' || dr === 'bass') return notePool(dr);
+  if (dr === 'grand') return notePool('treble').concat(notePool('bass'));
+  if (dr === 'piano') return notePool('treble').concat(notePool('bass')).filter(function (n) { return n.d >= D('C3') && n.d <= D('B5'); });
+  if (dr === 'keys') return KEYS.map(function (k) { return { id: 'key' + k[0], key: k }; });
+  if (dr === 'isight') { var out = []; for (var span = 1; span <= 7; span++) for (var lo = D('E4'); lo + span <= D('F5'); lo++) out.push({ id: 'is' + span + nm(lo), lo: lo, span: span }); return out; }
+  return IV.map(function (v) { return { id: 'ie' + v[0], semi: v[0], name: v[1] }; });
+}
+
+/* ---------- quiz ---------- */
+var stats = new Kit.Stats($('#stats')), stage = $('#stage'), lastAudio = null;
+var saved = Kit.store.get('notes.settings', {});
+['drill', 'range', 'sound', 'count'].forEach(function (id) { if (saved[id]) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed);
+if (saved.mode) mode.set(saved.mode);
+
+var quiz = new Kit.Quiz({
+  stage: stage, stats: stats, key: 'notes',
+  pool: pool,
+  id: function (it) { return it.id; },
+  mode: function () { return mode.value; },
+  count: function () { return +$('#count').value; },
+  ask: function (it) {
+    var dr = $('#drill').value, q = { type: 'choice' };
+    lastAudio = null;
+    if (it.clef && dr !== 'piano') {
+      q.prompt = '<small>Name this note</small><div class="staffbox">' + staff({ clef: it.clef, notes: [{ d: it.d, x: 150 }] }) + '</div>';
+      q.choices = LET.slice(); q.answer = letter(it.d); q.label = nm(it.d) + ' (' + it.clef + ')';
+      q.explain = nm(it.d) + ' on the ' + it.clef + ' staff. ' + hintFor(it);
+      lastAudio = [midi(it.d)];
+      q.after = function () { play(lastAudio); };
+    } else if (dr === 'piano') {
+      q.prompt = '<small>Tap this note on the piano</small><div class="staffbox">' + staff({ clef: it.clef, notes: [{ d: it.d, x: 150 }] }) + '</div><div id="pianobox"></div>';
+      var keys = []; for (var d = D('C3'); d <= D('C6'); d++) keys.push(nm(d));
+      q.choices = keys.concat(['a black key']); q.answer = nm(it.d); q.label = nm(it.d) + ' (' + it.clef + ')'; q.explain = 'This is ' + nm(it.d) + (nm(it.d) === 'C4' ? ', middle C.' : '. Middle C is C4, the C nearest the middle of the piano.');
+      q.after = function (st) {
+        st.classList.add('hidechoices');
+        $('#pianobox').appendChild(piano(D('C3'), D('C6'), function (d, a) {
+          var i = a ? keys.length : keys.indexOf(nm(d)), cb = st.querySelector('.choices button[data-i="' + i + '"]');
+          if (cb && !cb.disabled) cb.click();
+        }));
+      };
+    } else if (dr === 'keys') {
+      var k = it.key, n = Math.abs(k[1]), list = (k[1] > 0 ? SHARPS_T : FLATS_T).slice(0, n).map(function (x) { return { d: D(x), acc: k[1] > 0 ? 1 : -1 }; });
+      q.prompt = '<small>Which major key has this key signature?</small><div class="staffbox">' + staff({ clef: 'treble', keySig: list, width: 200 }) + '</div>';
+      q.answer = k[0]; q.label = k[0];
+      q.choices = Kit.options(k[0], KEYS.filter(function (x) { return Math.sign(x[1]) === Math.sign(k[1]) || Math.abs(x[1] - k[1]) <= 2; }).map(function (x) { return x[0]; }), 4);
+      q.explain = (n === 0 ? 'No sharps or flats' : n + (k[1] > 0 ? ' sharp' : ' flat') + (n > 1 ? 's' : '') + ': ' + (k[1] > 0 ? SHARPS_T : FLATS_T).slice(0, n).map(function (x) { return x[0] + (k[1] > 0 ? '♯' : '♭'); }).join(' ')) + '. Relative minor: ' + MINOR[k[0]] + '.';
+    } else if (dr === 'isight') {
+      var lo = it.lo, hi = lo + it.span;
+      q.prompt = '<small>What interval is this?</small><div class="staffbox">' + staff({ clef: 'treble', notes: [{ d: lo, x: 110 }, { d: hi, x: 170 }], whole: true, width: 240 }) + '</div>';
+      q.choices = IVNUM.slice(); q.answer = IVNUM[it.span - 1]; q.label = nm(lo) + '–' + nm(hi);
+      q.explain = nm(lo) + ' up to ' + nm(hi) + ': count the letters ' + range(lo, hi).map(letter).join(' ') + ' = ' + (it.span + 1) + ' → a ' + (it.span === 7 ? 'octave' : IVNUM[it.span - 1]) + '. Exact size: ' + ivName(midi(hi) - midi(lo)) + '.';
+      lastAudio = [midi(lo), midi(hi)];
+      q.after = function () { play(lastAudio, { gap: 0.55, dur: 1 }); };
+    } else { // intervals by ear
+      var root = 60 + Math.floor(Math.random() * 8), top = root + it.semi;
+      q.prompt = '<small>Which interval do you hear?</small><button type="button" class="btn playbtn" id="replay">▶ Play again (Space)</button>';
+      q.choices = IV.map(function (v) { return v[1]; }); q.answer = it.name; q.label = it.name;
+      q.explain = it.semi + ' half step' + (it.semi > 1 ? 's' : '') + '. Remember it with: ' + SONG[it.semi] + '.';
+      lastAudio = [root, top];
+      q.after = function () { var go = function () { play([root, top], { gap: 0.6, dur: 1, force: true }); setTimeout(function () { play([root, top], { dur: 1.4, force: true }); }, 1350); }; $('#replay').onclick = go; go(); };
+    }
+    q.plain = q.answer;
+    return q;
+  },
+  onShowAnswer: function (it, res, st) {
+    var dr = $('#drill').value;
+    if (dr === 'piano') {
+      st.classList.remove('hidechoices'); st.querySelector('.choices').style.display = 'none';
+      var right = st.querySelector('.piano .w[data-d="' + it.d + '"]'); if (right) right.classList.add('ok');
+      var wrong = st.querySelector('.choices button.wrong'); if (wrong) { var wd = D('C3') + +wrong.getAttribute('data-i'), wb = st.querySelector('.piano .w[data-d="' + wd + '"]'); if (wb) wb.classList.add('no'); }
+      play(midi(it.d));
+    }
+  }
+});
+function range(a, b) { var r = []; for (var i = a; i <= b; i++) r.push(i); return r; }
+function ivName(s) { var v = IV.filter(function (x) { return x[0] === s; })[0]; return v ? v[1].toLowerCase() : s + ' half steps'; }
+function hintFor(it) {
+  var y = yOf(it.d, it.clef), onLine = y % 10 === 0, inside = y >= 0 && y <= 40;
+  if (!inside) return 'Ledger lines extend the staff: count on from the nearest line.';
+  if (it.clef === 'treble') return onLine ? 'Treble lines: E G B D F – “Every Good Boy Does Fine”.' : 'Treble spaces spell F A C E.';
+  return onLine ? 'Bass lines: G B D F A – “Good Boys Do Fine Always”.' : 'Bass spaces: A C E G – “All Cows Eat Grass”.';
+}
+
+/* ---------- explore: tap a key, see the note ---------- */
+function explore() {
+  stats.reset();
+  stage.innerHTML = '<p style="margin-top:0">Tap a piano key: the note appears on the right staff and plays. Middle C is C4.</p><div class="staffbox" id="st1"></div><div class="staffbox" id="st2"></div><div id="pb"></div><div class="notechips" id="chips"></div>';
+  function show(d, a) {
+    var tre = d >= D('A3'), bas = d <= D('E4');
+    $('#st1').innerHTML = staff({ clef: 'treble', notes: tre ? [{ d: d, acc: a, x: 150 }] : [] });
+    $('#st2').innerHTML = staff({ clef: 'bass', notes: bas ? [{ d: d, acc: a, x: 150 }] : [] });
+    $('#chips').innerHTML = '<span><b>' + letter(d) + (a ? '♯ / ' + letter(d + 1) + '♭' : '') + Math.floor(d / 7) + '</b></span><span>' + (440 * Math.pow(2, (midi(d, a) - 69) / 12)).toFixed(1) + ' Hz</span>';
+  }
+  var narrow = window.innerWidth < 640;
+  $('#pb').appendChild(piano(narrow ? D('C3') : D('C2'), narrow ? D('C5') : D('C6'), function (d, a, b) { stage.querySelectorAll('.piano button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); show(d, a); }));
+  show(D('C4'), 0);
+}
+
+function changed() {
+  var s = { mode: mode.value }; ['drill', 'range', 'sound', 'count'].forEach(function (id) { s[id] = $('#' + id).value; });
+  Kit.store.set('notes.settings', s);
+  var dr = $('#drill').value;
+  document.querySelectorAll('.r-only').forEach(function (x) { x.classList.toggle('hide', mode.value === 'explore' || !/treble|bass|grand/.test(dr)); });
+  document.querySelectorAll('.q-only').forEach(function (x) { x.classList.toggle('hide', mode.value === 'explore'); });
+  document.querySelectorAll('.t-only').forEach(function (x) { x.classList.toggle('hide', mode.value !== 'test'); });
+  stage.classList.remove('hidechoices');
+  if (mode.value === 'explore') explore(); else quiz.start();
+}
+document.addEventListener('keydown', function (e) {
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || mode.value === 'explore') return;
+  var dr = $('#drill').value;
+  if (e.code === 'Space' && lastAudio) { e.preventDefault(); var b = $('#replay'); if (b) b.click(); else play(lastAudio, { gap: lastAudio.length > 1 ? 0.55 : 0, force: true }); return; }
+  if (/treble|bass|grand/.test(dr)) {
+    var i = LET.indexOf(e.key.toUpperCase());
+    if (i >= 0) { var cb = stage.querySelector('.choices button[data-i="' + i + '"]'); if (cb && !cb.disabled) { e.preventDefault(); cb.click(); } }
+  }
+});
+$('#reset').addEventListener('click', function () { if (confirm('Forget your saved progress for this tool?')) { quiz.boxes.clear(); changed(); } });
+changed();
+})();
+</script>
+</body>
+</html>

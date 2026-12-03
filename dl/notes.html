@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>window.LEARNING_HOME="https://brknue.github.io/learning/";window.LEARNING_MEDIA="https://brknue.github.io/learning/notes/";</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Music Notes — Learning</title>
+<style>
+/* Learning tools: shared look. Dark navy with a cyan accent and cream buttons; a light theme is in Preferences.
+   Layout (kit.js builds it): header with stats, a list panel on the left, the stage in the middle, settings on the right.
+   Under 900px the list becomes a row of chips and settings open from a button at the bottom. */
+:root{--bg:#0a0f14;--fg:#e8edf0;--mut:#8d9ca9;--line:#1f2d39;--line2:#2b3d4c;--hover:#132029;--panel:rgba(13,20,27,.86);--seg:#121b23;--acc:#6fd0e8;--accbg:rgba(111,208,232,.1);--cream:#ecdec2;--creamfg:#1b1610;--btn:#ecdec2;--btnfg:#1b1610;--ok:#5fd38d;--bad:#ff8a80;--warn:#e8c46a;--okbg:rgba(95,211,141,.12);--badbg:rgba(255,138,128,.12);--warnbg:rgba(232,196,106,.12);--card:rgba(13,20,27,.86);--head:#ecdec2;--font:"Archivo","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace}
+[data-theme=light]{--bg:#f4f1ea;--fg:#14202a;--mut:#5d6b77;--line:#d9d3c6;--line2:#c9c1b1;--hover:#ebe6db;--panel:rgba(255,255,255,.82);--seg:#efeae0;--acc:#0b7fa0;--accbg:rgba(11,127,160,.09);--cream:#14202a;--creamfg:#f4f1ea;--btn:#14202a;--btnfg:#f4f1ea;--ok:#1a7f37;--bad:#c62828;--warn:#8a6100;--okbg:#e4f4e9;--badbg:#fbe9e7;--warnbg:#fff3d6;--card:rgba(255,255,255,.82);--head:#14202a}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none;margin:0;color:var(--fg);font:14px/1.5 var(--font);min-height:100vh;min-height:100dvh;
+  background:radial-gradient(ellipse 80% 60% at 50% 35%,rgba(40,70,90,.28),transparent 70%),var(--bg)}
+[data-theme=light] body{background:radial-gradient(ellipse 80% 60% at 50% 35%,rgba(255,255,255,.9),transparent 70%),var(--bg)}
+img,svg,canvas{max-width:100%}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line2);border-radius:4px;padding:0 5px;color:var(--mut)}
+main{max-width:1560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 40px max(16px,env(safe-area-inset-right))}
+
+/* ---------- shell ---------- */
+.sh-top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0 12px;flex-wrap:wrap}
+.sh-brand{min-width:0}
+.sh-brand h1{margin:0;font-size:21px;line-height:1.15;font-weight:800;letter-spacing:.01em;text-transform:uppercase;color:var(--fg);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sh-brand h1 .n{font-family:var(--mono);font-weight:500;color:var(--acc);text-decoration:none;font-size:19px}
+.sh-brand h1 em{font-style:normal;color:var(--acc)}
+.sh-brand p{margin:2px 0 0;color:var(--mut);font-size:12px;max-width:62ch}
+.sh-home{font-family:var(--mono);font-size:11px;color:var(--mut);text-decoration:none;letter-spacing:.06em;text-transform:uppercase;display:inline-block;margin-bottom:4px}
+@media (hover:hover){.sh-home:hover{color:var(--acc)}}
+.sh-grid{display:grid;grid-template-columns:230px minmax(0,1fr) 290px;gap:16px;align-items:start}
+.sh-grid.nolist{grid-template-columns:minmax(0,1fr) 290px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.sh-l,.sh-r{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;scrollbar-width:thin}
+.ph3{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 8px;display:flex;align-items:center;gap:6px;font-weight:500}
+.ph3 .i{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid var(--line2);border-radius:50%;font-size:9px;letter-spacing:0;cursor:help;text-transform:none}
+.sh-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.sh-list button{width:100%;display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid transparent;background:none;border-radius:6px;padding:6px 8px;cursor:pointer;text-align:start;font-weight:600;font-size:13.5px;min-height:34px;touch-action:manipulation}
+.sh-list button small{font-family:var(--mono);font-size:11px;color:var(--mut);font-weight:400}
+.sh-list button[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}
+@media (hover:hover){.sh-list button:hover{background:var(--hover)}}
+.sh-r .controls{display:flex;flex-direction:column;align-items:stretch;gap:14px;border:0;padding:0;margin:0 0 14px;background:none}
+.sh-r .controls>label,.sh-r .controls>div>label{display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);min-width:0}
+.sh-r .controls label>*{font-family:var(--font);letter-spacing:normal;text-transform:none}
+.sh-r .controls select,.sh-r .controls input[type=number],.sh-r .controls input[type=text],.sh-r .controls input[type=range]{width:100%}
+.sh-r .controls .seg{display:flex;width:100%}
+.sh-r .controls .seg button{flex:1 1 auto}
+.sh-r .controls .btn{width:auto}
+.sh-acts{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
+.sh-acts .btn{min-height:34px;padding:4px 12px;font-size:12.5px}
+.sh-note{overflow-wrap:anywhere;font-family:var(--mono);font-size:11.5px;color:var(--mut);margin:0 0 12px;line-height:1.55}
+.sh-links{border-top:1px solid var(--line);padding-top:10px;display:flex;gap:4px 14px;flex-wrap:wrap}
+.sh-links button{background:none;border:0;padding:4px 0;cursor:pointer;font-size:12.5px;color:var(--fg)}
+@media (hover:hover){.sh-links button:hover{color:var(--acc)}}
+.sh-r details{margin-top:8px;font-size:12px;color:var(--mut)}
+.sh-r details summary{cursor:pointer;font-size:11.5px;padding:4px 0;list-style:none}
+.sh-r details summary::before{content:'› ';}
+.sh-r details[open] summary::before{content:'⌄ ';}
+.sh-r details .credits{margin:6px 0 0}
+.sh-foot{font-size:11px;color:var(--mut);margin:12px 0 0}
+.sh-foot a{color:var(--acc)}
+.sh-c{min-width:0}
+.sh-c>.lead{display:none}
+.sh-c>.how,.sh-c>footer{display:none}
+.sh-bar{display:none}
+.sh-exit{display:none}
+body.clean .sh-l,body.clean .sh-r,body.clean .sh-stats{display:none}
+body.clean .sh-grid{grid-template-columns:minmax(0,1fr)}
+body.clean .sh-exit{display:block;position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:40}
+
+/* stats boxes */
+.stats{display:flex;gap:6px;margin:0;border:0;overflow:visible}
+.stats div{border:1px dashed var(--line2);border-radius:6px;padding:4px 10px;min-width:84px;background:transparent}
+.stats b{display:block;font-family:var(--mono);font-size:15px;font-weight:500;font-variant-numeric:tabular-nums;order:2;line-height:1.3}
+.stats span{display:block;font-family:var(--mono);color:var(--mut);font-size:9.5px;text-transform:uppercase;letter-spacing:.14em}
+.stats div{display:flex;flex-direction:column-reverse}
+
+/* modal dialogs */
+.sh-modal{position:fixed;inset:0;z-index:60;background:rgba(5,8,11,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:grid;place-items:center;padding:16px}
+[data-theme=light] .sh-modal{background:rgba(40,40,30,.35)}
+.sh-modal>div{overflow-x:hidden;scrollbar-width:thin;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:18px;width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.sh-modal h2{margin:0 0 12px;font-size:19px;font-weight:800;color:var(--head)}
+.sh-modal .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 8px}
+.sh-modal .x{position:absolute;top:10px;right:10px;width:34px;height:34px;border:0;background:none;color:var(--mut);font-size:20px;cursor:pointer;border-radius:6px}
+.sh-pick{display:flex;flex-direction:column;gap:8px}
+.sh-pick button{border:1px solid var(--line2);background:var(--panel);border-radius:8px;padding:10px 12px;text-align:start;cursor:pointer;touch-action:manipulation}
+.sh-pick button b{display:block;font-family:var(--mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin-bottom:2px}
+.sh-pick button span{font-size:13px;color:var(--fg)}
+@media (hover:hover){.sh-pick button:hover{border-color:var(--acc)}}
+.sh-modal .small{color:var(--mut);font-size:12px;margin:12px 0 0}
+.sh-modal .how{margin:0;color:var(--fg);font-size:14px}
+.sh-modal .how h2{display:none}
+.sh-modal table.keys{border-collapse:collapse;width:100%;font-size:13px}
+.sh-modal table.keys td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.sh-modal table.keys td:first-child{white-space:nowrap;width:1%;padding-inline-end:14px}
+.sh-pref{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+
+/* ---------- controls ---------- */
+.navbtn,.iconbtn{height:34px;border:1px solid var(--line2);border-radius:7px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-weight:600;font-size:12.5px;background:transparent;cursor:pointer}
+.iconbtn{width:34px;padding:0}
+@media (hover:hover){.navbtn:hover,.iconbtn:hover{border-color:var(--acc)}}
+.lead{color:var(--mut);margin:0 0 16px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:10px}
+.controls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);min-width:0}
+select,.controls input[type=number],.controls input[type=text]{height:38px;font-size:16px;max-width:100%;border:1px solid var(--line2);border-radius:7px;background:var(--seg);padding:0 8px;color:var(--fg)}
+select{appearance:none;-webkit-appearance:none;padding-inline-end:28px;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+@media (min-width:900px) and (pointer:fine){select,.controls input[type=number],.controls input[type=text]{font-size:13.5px;height:34px}}
+.seg{display:inline-flex;flex-wrap:wrap;gap:2px;border:1px solid var(--line2);border-radius:8px;padding:2px;background:var(--seg);max-width:100%}
+.seg button{border:0;background:none;padding:5px 10px;cursor:pointer;color:var(--mut);min-height:34px;font-size:13px;white-space:nowrap;touch-action:manipulation;border-radius:6px}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--fg);box-shadow:inset 0 0 0 1px var(--line2);font-weight:600}
+[data-theme=light] .seg button[aria-pressed=true]{background:#fff}
+@media (hover:hover){.seg button:hover{color:var(--fg)}}
+.btn{min-height:40px;touch-action:manipulation;border:1px solid var(--line2);border-radius:7px;background:transparent;padding:6px 14px;cursor:pointer;font-weight:600;font-size:13.5px}
+@media (hover:hover){.btn:hover{border-color:var(--acc)}}
+.btn.primary{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
+@media (hover:hover){.btn.primary:hover{filter:brightness(1.06)}}
+.btn:disabled{opacity:.45;cursor:default}
+.stage{border:1px solid var(--line);border-radius:12px;padding:22px;min-height:300px;background:var(--card)}
+.prompt{font-size:20px;font-weight:700;margin:0 0 16px;text-align:center;color:var(--head)}
+.prompt .big{font-size:64px;line-height:1.1;display:block;font-weight:600}
+.prompt small{display:block;color:var(--acc);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;margin-bottom:6px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;max-width:760px;margin:0 auto}
+.choices button{min-height:50px;touch-action:manipulation;font-size:15px;border:1px solid var(--line2);border-radius:8px;background:var(--seg);cursor:pointer;padding:8px 12px;text-align:start;display:flex;gap:10px;align-items:center}
+@media (hover:hover){.choices button:not(:disabled):hover{border-color:var(--acc)}}
+.choices button.right{border-color:var(--ok);background:var(--okbg)}
+.choices button.wrong{border-color:var(--bad);background:var(--badbg)}
+.answer{display:flex;gap:8px;max-width:480px;margin:0 auto}
+.answer input{flex:1;height:46px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;background:var(--seg);font-size:18px;min-width:0;color:var(--fg)}
+.answer input:focus{outline:none;border-color:var(--acc)}
+.fb{margin:14px auto 0;padding:10px 12px;border-radius:8px;max-width:640px;border:1px solid transparent}
+.fb.ok{background:var(--okbg);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.fb.bad{background:var(--badbg);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.fb.warn{background:var(--warnbg);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.fb .more{color:var(--fg);display:block;margin-top:4px;font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.progress{height:3px;background:var(--line);border-radius:2px;overflow:hidden;margin:-6px auto 18px;max-width:300px}
+.progress i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
+.result h2{margin:0 0 4px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:500}
+.result .score{text-align:center;font-size:46px;font-weight:800;color:var(--head)}
+.misslist{list-style:none;padding:0;margin:16px auto 0;border-top:1px solid var(--line);max-width:640px}
+.misslist li{padding:8px 4px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}
+.misslist li span:last-child{color:var(--mut);text-align:end}
+.how{margin-top:28px;color:var(--mut);font-size:14px}
+.how h2{font-size:16px;color:var(--fg);margin:0 0 6px}
+.how ul{padding-inline-start:20px;margin:6px 0}
+.how li{margin:4px 0}
+.mastery{font-family:var(--mono);font-size:11.5px;color:var(--mut);text-align:center;margin-top:14px}
+table.chart{border-collapse:collapse;font-size:12px;margin:0 auto}
+table.chart td,table.chart th{border:1px solid var(--line2);padding:2px 4px;text-align:center;min-width:26px}
+footer{color:var(--mut);font-size:13px;padding:28px 0 8px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hide,.sh-gone{display:none!important}
+.atl-tools .iconbtn{background:var(--bg);color:var(--fg);font-size:18px}
+.credits{font-size:12px;color:var(--mut);margin-top:16px}
+.credits a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (pointer:coarse){.choices kbd,.acts kbd{display:none}}
+/* text size (Preferences) */
+html[data-size="115"] .stage{font-size:115%}
+html[data-size="130"] .stage{font-size:130%}
+
+/* ---------- tablet ---------- */
+@media (max-width:1180px){.sh-grid{grid-template-columns:200px minmax(0,1fr) 260px;gap:12px}.sh-grid.nolist{grid-template-columns:minmax(0,1fr) 260px}}
+/* ---------- phone and tablet portrait ---------- */
+@media (max-width:899px){
+  .sh-top{flex-direction:column;align-items:center;text-align:center;gap:10px}
+  .sh-brand h1{justify-content:center}
+  .sh-brand p{margin-inline:auto}
+  .sh-grid,.sh-grid.nolist{grid-template-columns:minmax(0,1fr);gap:12px}
+  .sh-l{position:static;max-height:none;overflow:visible;background:none;border:0;padding:0}
+  .sh-l .ph3{display:none}
+  .sh-list{flex-direction:row;overflow-x:auto;-webkit-overflow-scrolling:touch;gap:6px;padding-bottom:4px;scrollbar-width:none}
+  .sh-list::-webkit-scrollbar{display:none}
+  .sh-list li{flex:0 0 auto}
+  .sh-list button{border-color:var(--line2);background:var(--panel);white-space:nowrap;width:auto}
+  .sh-r{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:50;max-height:82vh;max-height:82dvh;border-radius:14px 14px 0 0;transform:translateY(105%);transition:transform .22s ease;padding:16px max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--bg);border-color:var(--line2);box-shadow:0 -20px 50px rgba(0,0,0,.4)}
+  body.sheet .sh-r{transform:none}
+  .sh-r .sh-done{display:flex}
+  .sh-scrim{position:fixed;inset:0;z-index:45;background:rgba(0,0,0,.45);display:none}
+  body.sheet .sh-scrim{display:block}
+  .sh-bar{display:flex;justify-content:center;gap:8px;position:sticky;bottom:0;z-index:30;padding:10px 0 max(10px,env(safe-area-inset-bottom));margin-top:12px;background:linear-gradient(transparent,var(--bg) 40%)}
+  .sh-bar .btn{min-width:120px}
+  body.clean .sh-bar{display:none}
+  .stage{padding:16px 14px;min-height:240px}
+  .stats div{min-width:0;flex:1}
+  .stats{width:100%;max-width:420px}
+  .prompt .big{font-size:52px}
+}
+.sh-done{display:none;justify-content:space-between;align-items:center;margin:-4px 0 10px}
+.sh-done b{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:500}
+@media (max-width:420px){.stats div{padding:3px 6px}.stats b{font-size:14px}.stats span{font-size:8.5px;letter-spacing:.08em}.sh-brand h1{font-size:19px}}
+
+.nohints #hint{display:none!important}
+
+</style>
+<script>
+/* Shared helpers for every Learning tool.
+   All tools share the brknue.github.io origin with the other sites, so every
+   localStorage key here starts with "learning." (tools use their own
+   dark theme, learning.theme). */
+(function () {
+  /* Tools are dark by default; Preferences can switch to light (saved as learning.theme, not shared with the home page). */
+  var t = null, z = null;
+  try { t = JSON.parse(localStorage.getItem('learning.theme')); z = JSON.parse(localStorage.getItem('learning.size')); } catch (e) {}
+  document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+  if (z) document.documentElement.setAttribute('data-size', z);
+})();
+
+var Kit = (function () {
+  'use strict';
+  var K = {};
+
+  K.esc = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
+  var actx = null;
+  K.audio = function () {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!actx) actx = new AC();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  };
+  function unlock() {
+    var a = K.audio();
+    if (a) { var b = a.createBuffer(1, 1, 22050), s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(0); }
+    if (window.speechSynthesis && !K._spoke) { try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); K._spoke = 1; } catch (e) {} }
+    ['touchend', 'pointerdown', 'keydown'].forEach(function (ev) { document.removeEventListener(ev, unlock, true); });
+  }
+  ['touchend', 'pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, unlock, true); });
+  K.touch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  K.say = function (text, lang, rate) {
+    if (!window.speechSynthesis) return false;
+    var u = new SpeechSynthesisUtterance(text); u.lang = lang || 'en-US'; u.rate = rate || 0.9;
+    var vs = speechSynthesis.getVoices(), l = (lang || 'en').toLowerCase();
+    var v = vs.filter(function (x) { return x.lang && x.lang.toLowerCase().replace('_', '-') === l; })[0] || vs.filter(function (x) { return x.lang && x.lang.toLowerCase().slice(0, 2) === l.slice(0, 2); })[0];
+    if (v) u.voice = v;
+    speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
+  };
+  K.$ = function (sel, root) { return (root || document).querySelector(sel); };
+  K.el = function (tag, attrs, html) {
+    var e = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'class') e.className = attrs[k];
+      else if (k === 'text') e.textContent = attrs[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    }
+    if (html != null) e.innerHTML = html;
+    return e;
+  };
+  K.shuffle = function (a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; }
+    return a;
+  };
+  K.pick = function (a) { return a[Math.floor(Math.random() * a.length)]; };
+  K.sample = function (a, n) { return K.shuffle(a).slice(0, n); };
+  K.uniq = function (a) { var s = {}, o = []; a.forEach(function (x) { if (!s[x]) { s[x] = 1; o.push(x); } }); return o; };
+
+  K.store = {
+    get: function (k, d) { try { var v = localStorage.getItem('learning.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem('learning.' + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  /* Loose answer matching for typed answers */
+  K.norm = function (s) {
+    return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/['\u2019`.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+      .replace(/^the /, '').replace(/(^| )saint(?= |$)/g, '$1st').replace(/ /g, '');
+  };
+  K.lev = function (a, b) {
+    var m = a.length, n = b.length, d = [], i, j;
+    for (i = 0; i <= m; i++) d[i] = [i];
+    for (j = 0; j <= n; j++) d[0][j] = j;
+    for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[m][n];
+  };
+  /* returns 'right' | 'close' | 'wrong' */
+  K.grade = function (given, answers, strict) {
+    var g = K.norm(given);
+    if (!g) return 'wrong';
+    var best = 99;
+    for (var i = 0; i < answers.length; i++) {
+      var a = K.norm(answers[i]);
+      if (g === a) return 'right';
+      best = Math.min(best, K.lev(g, a) / Math.max(1, a.length) * 10 + (a.length < 5 ? 5 : 0));
+    }
+    return !strict && best <= 2.6 ? 'close' : 'wrong';
+  };
+
+  /* Page shell: header with stats, list panel (left), stage (middle), settings (right).
+     Built after the tool has made its own .controls / #stats / .stage inside <main>, so every tool gets it. */
+  var LIST_IDS = ['dia', 'region', 'group', 'set', 'drill', 'script', 'fam', 'course'];
+  var LIST_NAMES = { dia: 'Study one diagram at a time', region: 'Regions', group: 'Groups', set: 'Sets', drill: 'Drills, in order', script: 'Scripts', fam: 'Families', course: 'Courses' };
+  var MODE_INFO = {
+    explore: 'Go through everything at your own pace, tap anything to see its name. No score.',
+    learn: 'Questions without an end. Misses come back a few questions later until you get them right.',
+    test: 'Each one once, timed, no help. Your best score is saved in this browser.'
+  };
+  function fire(el) {
+    if (!el) return;
+    if (el.classList && el.classList.contains('seg')) { var b = el.querySelector('[aria-pressed=true]'); if (b) b.click(); }
+    else el.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function segBtn(seg, v) { return seg && seg.querySelector('button[data-v="' + v + '"]'); }
+  function modal(html, cls) {
+    var m = K.el('div', { class: 'sh-modal' + (cls ? ' ' + cls : ''), role: 'dialog', 'aria-modal': 'true' });
+    m.innerHTML = '<div><button class="x" type="button" aria-label="Close">×</button>' + html + '</div>';
+    function close() { m.remove(); document.removeEventListener('keydown', esc); }
+    function esc(e) { if (e.key === 'Escape') close(); }
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.classList.contains('x')) close(); });
+    document.addEventListener('keydown', esc);
+    document.body.appendChild(m);
+    var f = m.querySelector('.sh-pick button, button.x'); if (f && !K.touch) f.focus();
+    m.close = close;
+    return m;
+  }
+  K.modal = modal;
+
+  K.chrome = function () {
+    var main = document.querySelector('main');
+    var title = document.body.getAttribute('data-title') || document.title;
+    var home = window.LEARNING_HOME || document.body.getAttribute('data-home') || '../';
+    var words = title.split(' ');
+    var h1 = words.length > 1 ? K.esc(words.slice(0, -1).join(' ')) + ' <em>' + K.esc(words[words.length - 1]) + '</em>' : '<em>' + K.esc(title) + '</em>';
+    var leadEl = main.querySelector('.lead');
+    var statsEl = main.querySelector('.stats');
+    var controls = main.querySelector('.controls');
+    var stage = main.querySelector('.stage');
+    var how = main.querySelector('.how');
+    var credits = how && how.querySelector('.credits');
+    if (!stage) { oldChrome(main, title, home); return; }
+
+    var top = K.el('header', { class: 'sh-top' });
+    top.innerHTML = '<div class="sh-brand"><a class="sh-home" href="' + home + '">← All tools</a><h1>' + h1 + '</h1>' +
+      (leadEl ? '<p>' + leadEl.innerHTML + '</p>' : '') + '</div><div class="sh-stats"></div>';
+    if (statsEl) top.querySelector('.sh-stats').appendChild(statsEl);
+
+    var grid = K.el('div', { class: 'sh-grid' });
+    var left = K.el('aside', { class: 'sh-l panel', 'aria-label': 'Choose what to study' });
+    var mid = K.el('section', { class: 'sh-c' });
+    var right = K.el('aside', { class: 'sh-r panel', id: 'settings', 'aria-label': 'Settings' });
+    // everything the tool made goes in the middle, in order (lead/how are hidden there by CSS)
+    while (main.firstChild) mid.appendChild(main.firstChild);
+    // unwrap plain wrapper divs so lead/how/controls sit directly in the middle column
+    [].slice.call(mid.children).forEach(function (c) {
+      if (c.tagName === 'DIV' && !c.className && !c.id && c.querySelector('.stage')) { while (c.firstChild) mid.insertBefore(c.firstChild, c); c.remove(); }
+    });
+
+    // ---- left list from the first suitable <select> ----
+    var listSel = null;
+    if (controls) for (var i = 0; i < LIST_IDS.length && !listSel; i++) {
+      var s = controls.querySelector('select#' + LIST_IDS[i]);
+      if (s && s.options.length >= 2 && s.options.length <= 40) listSel = s;
+    }
+    if (listSel) {
+      var lab = listSel.closest('label');
+      var name = lab ? (lab.firstChild && lab.firstChild.nodeType === 3 ? lab.firstChild.textContent.trim() : '') : '';
+      left.innerHTML = '<p class="ph3">' + K.esc(LIST_NAMES[listSel.id] && !/^(Diagram|Region|Group|Set)$/.test(name) ? name || LIST_NAMES[listSel.id] : LIST_NAMES[listSel.id] || name) + '</p><ul class="sh-list"></ul>';
+      var ul = left.querySelector('ul');
+      var paintList = function () {
+        ul.innerHTML = [].map.call(listSel.options, function (o) {
+          var cnt = o.getAttribute('data-n');
+          return '<li><button type="button" data-v="' + K.esc(o.value) + '" aria-pressed="' + (o.value === listSel.value) + '"><span>' + K.esc(o.textContent) + '</span>' + (cnt ? '<small>' + K.esc(cnt) + '</small>' : '') + '</button></li>';
+        }).join('');
+      };
+      paintList();
+      ul.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        listSel.value = b.getAttribute('data-v');
+        listSel.dispatchEvent(new Event('change', { bubbles: true }));
+        paintList();
+      });
+      listSel.addEventListener('change', paintList);
+      if (lab) lab.classList.add('sh-gone');
+      K.refreshList = paintList;
+    } else grid.classList.add('nolist');
+
+    // ---- one Mode control: Explore / Learn / Test, like every tool ----
+    var modeSeg = controls && controls.querySelector('.seg#mode');
+    var qmode = controls && controls.querySelector('#qmode');
+    var unified = null;
+    if (modeSeg && qmode && segBtn(modeSeg, 'explore')) {
+      var mlab = modeSeg.closest('label');
+      var qlab = qmode.closest('label');
+      unified = K.el('label', { class: 'sh-mode' });
+      unified.innerHTML = 'Mode<div class="seg"><button type="button" data-v="explore">Explore</button><button type="button" data-v="learn">Learn</button><button type="button" data-v="test">Test</button></div>';
+      var useg = unified.querySelector('.seg');
+      var qmodeIsSeg = qmode.classList.contains('seg');
+      var setQ = function (v) { if (qmodeIsSeg) qmode.set(v); else qmode.value = v; };
+      var getQ = function () { return qmodeIsSeg ? qmode.value : qmode.value; };
+      var paintU = function () {
+        var v = modeSeg.value === 'explore' ? 'explore' : getQ();
+        useg.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v); });
+        if (mlab) mlab.classList.toggle('sh-gone', v === 'explore');
+      };
+      useg.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return;
+        var v = b.getAttribute('data-v');
+        if (v === 'explore') segBtn(modeSeg, 'explore').click();
+        else {
+          setQ(v);
+          if (modeSeg.value === 'explore') { var nb = [].filter.call(modeSeg.querySelectorAll('button'), function (x) { return x.getAttribute('data-v') !== 'explore'; })[0]; nb.click(); }
+          else if (qmodeIsSeg) fire(qmode); else qmode.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        paintU();
+      });
+      modeSeg.addEventListener('click', function () { setTimeout(paintU); });
+      segBtn(modeSeg, 'explore').classList.add('sh-gone');
+      if (mlab && mlab.firstChild && mlab.firstChild.nodeType === 3) mlab.firstChild.textContent = 'Questions';
+      if (qlab) qlab.classList.add('sh-gone');
+      controls.insertBefore(unified, controls.firstChild);
+      paintU();
+      K.setMode = function (v) { var b = useg.querySelector('[data-v="' + v + '"]'); if (b) b.click(); };
+    } else if (modeSeg) {
+      K.setMode = function (v) { var b = segBtn(modeSeg, v); if (b) b.click(); };
+      var ml = modeSeg.closest('label'); if (ml) controls.insertBefore(ml, controls.firstChild);
+    }
+
+    // ---- right panel: settings ----
+    right.innerHTML = '<div class="sh-done"><b>Settings</b><button class="btn" type="button" data-a="close">Done</button></div>';
+    if (controls) right.appendChild(controls);
+    var acts = K.el('div', { class: 'sh-acts' });
+    acts.innerHTML = '<button class="btn primary" type="button" data-a="restart">Restart</button><button class="btn" type="button" data-a="clean">Clean view</button>';
+    right.appendChild(acts);
+    var note = K.el('p', { class: 'sh-note' });
+    right.appendChild(note);
+    var links = K.el('div', { class: 'sh-links' });
+    links.innerHTML = '<button type="button" data-a="prefs">Preferences</button><button type="button" data-a="keys">Keys</button>' + (how ? '<button type="button" data-a="how">How it works</button>' : '');
+    right.appendChild(links);
+    if (credits) {
+      var d = K.el('details'); d.innerHTML = '<summary>Credits</summary>'; d.appendChild(credits); right.appendChild(d);
+    }
+    right.appendChild(K.el('p', { class: 'sh-foot' }, 'Part of <a href="' + home + '">Learning</a>. Progress stays in this browser.'));
+
+    if (listSel) grid.appendChild(left); grid.appendChild(mid); grid.appendChild(right);
+    main.appendChild(top); main.appendChild(grid);
+    var bar = K.el('div', { class: 'sh-bar' }, '<button class="btn" type="button" data-a="open">Settings</button>');
+    main.appendChild(bar);
+    document.body.appendChild(K.el('div', { class: 'sh-scrim' }));
+    document.body.appendChild(K.el('button', { class: 'btn sh-exit', type: 'button' }, 'Exit clean view'));
+
+    // ---- notes: best score and how much is learned ----
+    var key = document.body.getAttribute('data-key') || (location.pathname.split('/').filter(Boolean).slice(-1)[0] || '').replace(/\.html$/, '');
+    function paintNote() {
+      var best = K.store.get(key + '.best', null), bx = K.store.get(key + '.boxes', null);
+      var known = 0; if (bx) for (var j in bx) if (bx[j] >= 3) known++;
+      note.innerHTML = (best == null ? 'No test taken here yet.' : 'Best test: ' + best + '%') + '<br>Learned so far: ' + known;
+    }
+    paintNote();
+    setInterval(paintNote, 4000);
+
+    // ---- actions ----
+    function openSheet(on) { document.body.classList.toggle('sheet', on); }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-a]');
+      if (e.target.classList.contains('sh-scrim')) return openSheet(false);
+      if (e.target.classList.contains('sh-exit')) return document.body.classList.remove('clean');
+      if (!b || !b.closest('.sh-r,.sh-bar')) return;
+      var a = b.getAttribute('data-a');
+      if (a === 'open') openSheet(true);
+      else if (a === 'close') openSheet(false);
+      else if (a === 'restart') { openSheet(false); restart(); }
+      else if (a === 'clean') { openSheet(false); document.body.classList.add('clean'); }
+      else if (a === 'prefs') prefs();
+      else if (a === 'keys') keys();
+      else if (a === 'how') { var c = how.cloneNode(true); var cr = c.querySelector('.credits'); if (cr) cr.remove(); modal('<p class="k">' + K.esc(title) + '</p><h2>How it works</h2>' + c.outerHTML); }
+    });
+    function restart() {
+      if (modeSeg) fire(modeSeg);
+      else if (controls) { var f = controls.querySelector('select,.seg'); fire(f); }
+    }
+    K.restart = restart;
+    function keys() {
+      var rows = [['1 – 9', 'Pick an answer'], ['Enter', 'Check, then next question'], ['Esc', 'Close a window']];
+      if (document.querySelector('.play,[data-a=replay]') || /morse|birds|accents|languages/.test(key)) rows.push(['Space', 'Play the sound again (where there is one)']);
+      if (document.querySelector('canvas')) rows.push(['Drag · pinch · wheel', 'Move and zoom the map']);
+      modal('<p class="k">' + K.esc(title) + '</p><h2>Keys</h2><table class="keys">' + rows.map(function (r) { return '<tr><td><kbd>' + r[0] + '</kbd></td><td>' + r[1] + '</td></tr>'; }).join('') + '</table>');
+    }
+    function prefs() {
+      var th = document.documentElement.getAttribute('data-theme'), sz = document.documentElement.getAttribute('data-size') || '100';
+      var m = modal('<p class="k">' + K.esc(title) + '</p><h2>Preferences</h2>' +
+        '<div class="sh-pref"><span>Theme</span><div class="seg" id="pTheme"><button data-v="dark">Dark</button><button data-v="light">Light</button></div></div>' +
+        '<div class="sh-pref"><span>Text size</span><div class="seg" id="pSize"><button data-v="100">100%</button><button data-v="115">115%</button><button data-v="130">130%</button></div></div>' +
+        '<p class="small">Saved in this browser for every tool.</p>');
+      var t = K.seg(m.querySelector('#pTheme'), function (v) { document.documentElement.setAttribute('data-theme', v); K.store.set('theme', v); }); t.set(th);
+      var z = K.seg(m.querySelector('#pSize'), function (v) { document.documentElement.setAttribute('data-size', v); K.store.set('size', v); }); z.set(sz);
+    }
+
+    // ---- start dialog: what would you like to do? ----
+    if (K.setMode && !window.LEARNING_NO_START) {
+      var have = modeSeg ? (unified ? ['explore', 'learn', 'test'] : ['explore', 'learn', 'test'].filter(function (v) { return segBtn(modeSeg, v); })) : [];
+      if (have.length >= 2) {
+        var m = modal('<p class="k">' + K.esc(title) + '</p><h2>What would you like to do?</h2><div class="sh-pick">' +
+          have.map(function (v) { return '<button type="button" data-v="' + v + '"><b>' + v + '</b><span>' + MODE_INFO[v] + '</span></button>'; }).join('') +
+          '</div><p class="small">You can switch at any time in Settings.</p>');
+        m.querySelector('.sh-pick').addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          K.setMode(b.getAttribute('data-v')); m.close();
+        });
+      }
+    }
+  };
+  function oldChrome(main, title, home) {
+    var h = K.el('header', { class: 'sh-top' });
+    h.innerHTML = '<div class="sh-brand"><a class="sh-home" href="' + home + '">← All tools</a><h1><em>' + K.esc(title) + '</em></h1></div>';
+    main.insertBefore(h, main.firstChild);
+  }
+  document.addEventListener('DOMContentLoaded', function () { if (document.body.hasAttribute('data-title')) K.chrome(); });
+
+  /* Hints On/Off setting (hides the Show me / Hint buttons) */
+  K.hints = function (key) {
+    var c = document.querySelector('.controls'); if (!c) return;
+    var l = K.el('label', null, 'Hints<div class="seg" id="hints"><button data-v="on">On</button><button data-v="off">Off</button></div>');
+    c.appendChild(l);
+    var st = K.store.get(key + '.hints', 'on');
+    var seg = K.seg(l.querySelector('.seg'), function (v) { K.store.set(key + '.hints', v); document.body.classList.toggle('nohints', v === 'off'); });
+    seg.set(st); document.body.classList.toggle('nohints', st === 'off');
+  };
+  /* Segmented control: <div class="seg" data-name="mode"><button data-v="learn">…</button>…</div> */
+  K.seg = function (root, onChange) {
+    var btns = root.querySelectorAll('button');
+    function set(v) {
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-v') === v ? 'true' : 'false'); });
+      root.value = v;
+    }
+    btns.forEach(function (b) {
+      b.type = 'button';
+      b.addEventListener('click', function () { set(b.getAttribute('data-v')); if (onChange) onChange(root.value); });
+    });
+    var start = root.querySelector('[aria-pressed=true]') || btns[0];
+    set(start.getAttribute('data-v'));
+    root.set = set;
+    return root;
+  };
+
+  /* Stats bar: accuracy, time, streak, done */
+  K.Stats = function (el) {
+    var s = this;
+    el.classList.add('stats');
+    el.innerHTML = '<div><b data-k="acc">–</b><span>Accuracy</span></div><div><b data-k="time">0:00</b><span>Time</span></div>' +
+      '<div><b data-k="streak">0</b><span>Streak</span></div><div><b data-k="done">0</b><span>Done</span></div>';
+    s.reset = function (total) {
+      s.right = 0; s.wrong = 0; s.half = 0; s.streak = 0; s.best = 0; s.done = 0; s.total = total || 0;
+      s.t0 = 0; s.running = true; s.paint(); /* the clock starts at the first answer */
+    };
+    s.add = function (result) { /* 'right' | 'close' | 'wrong' */
+      s.done++; if (!s.t0) s.t0 = Date.now() - 4000;
+      if (result === 'right') { s.right++; s.streak++; }
+      else if (result === 'close') { s.half++; s.streak++; }
+      else { s.wrong++; s.streak = 0; }
+      s.best = Math.max(s.best, s.streak);
+      s.paint();
+    };
+    s.score = function () { return s.right + s.half / 2; };
+    s.stop = function () { s.running = false; s.elapsed = s.t0 ? Date.now() - s.t0 : 0; };
+    s.time = function () {
+      var ms = s.running ? (s.t0 ? Date.now() - s.t0 : 0) : (s.elapsed || 0), sec = Math.floor(ms / 1000);
+      return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2);
+    };
+    s.paint = function () {
+      var q = function (k) { return el.querySelector('[data-k=' + k + ']'); };
+      q('acc').textContent = s.done ? Math.round(s.score() / s.done * 100) + '%' : '–';
+      q('streak').textContent = s.streak + (s.best > s.streak ? ' (' + s.best + ')' : '');
+      q('done').textContent = s.done + (s.total ? '/' + s.total : '');
+      q('time').textContent = s.time();
+    };
+    setInterval(function () { if (s.running) el.querySelector('[data-k=time]').textContent = s.time(); }, 1000);
+    s.reset();
+  };
+
+  /* Leitner boxes, saved per tool: box 0 = new/missed … 4 = mastered */
+  K.Boxes = function (key) {
+    var data = K.store.get(key + '.boxes', {});
+    this.get = function (id) { return data[id] || 0; };
+    this.mark = function (id, ok) { data[id] = ok ? Math.min(4, (data[id] || 0) + 1) : 0; K.store.set(key + '.boxes', data); };
+    this.mastered = function (ids) { return ids.filter(function (i) { return (data[i] || 0) >= 3; }).length; };
+    this.weighted = function (items, idOf, avoid) {
+      var tot = 0, w = items.map(function (it) {
+        var x = idOf(it) === avoid ? 0 : (5 - (data[idOf(it)] || 0)) * (data[idOf(it)] == null ? 0.8 : 1);
+        tot += x; return x;
+      });
+      var r = Math.random() * tot;
+      for (var i = 0; i < items.length; i++) { r -= w[i]; if (r <= 0 && w[i] > 0) return items[i]; }
+      return items[0];
+    };
+    this.clear = function () { data = {}; K.store.set(key + '.boxes', data); };
+  };
+
+  /* Generic question loop.
+     opts: stage, stats, key, pool() -> items, id(item) -> string,
+           ask(item, pool) -> {prompt, answer, choices?, accept?, type, explain?, after?(stageEl)},
+           mode 'learn'|'test', count (number or 0=all), onEnd? */
+  K.Quiz = function (opts) {
+    var q = this, stage = opts.stage, boxes = new K.Boxes(opts.key);
+    var order = [], idx = 0, misses = [], cur = null, answered = false, lastId = null, keyHandler = null;
+    q.boxes = boxes;
+
+    q.start = function (only) {
+      var pool = only || opts.pool();
+      misses = []; idx = 0; lastId = null;
+      if (opts.mode() === 'test') {
+        order = K.shuffle(pool);
+        var n = opts.count();
+        if (n && n < order.length) order = order.slice(0, n);
+        opts.stats.reset(order.length);
+      } else {
+        order = pool;
+        opts.stats.reset(0);
+      }
+      q.only = only || null;
+      next();
+    };
+
+    function poolNow() { return q.only || opts.pool(); }
+
+    function next() {
+      answered = false;
+      var item;
+      if (opts.mode() === 'test') {
+        if (idx >= order.length) return finish();
+        item = order[idx++];
+      } else {
+        item = boxes.weighted(order, opts.id, lastId);
+      }
+      lastId = opts.id(item);
+      cur = { item: item, q: opts.ask(item, poolNow()) };
+      render();
+    }
+
+    function render() {
+      var Q = cur.q, h = '';
+      if (opts.mode() === 'test') h += '<div class="progress"><i style="width:' + ((idx - 1) / order.length * 100) + '%"></i></div>';
+      h += '<div class="prompt">' + Q.prompt + '</div>';
+      if (Q.type === 'type') {
+        h += '<form class="answer" autocomplete="off"><input aria-label="Your answer" spellcheck="false" autocapitalize="off" placeholder="Type your answer">' +
+          '<button class="btn primary">Check</button></form>';
+      } else {
+        h += '<div class="choices">' + Q.choices.map(function (c, i) {
+          return '<button type="button" data-i="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + c + '</span></button>';
+        }).join('') + '</div>';
+      }
+      h += '<div class="fbwrap"></div><div class="row act">' +
+        (Q.type === 'type' ? '<button type="button" class="btn" data-a="give">Show answer</button>' : '') + '</div>';
+      stage.innerHTML = h;
+      if (Q.after) Q.after(stage);
+      if (Q.type === 'type') {
+        var inp = stage.querySelector('input');
+        stage.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); if (!answered) check(inp.value); else next(); });
+        stage.querySelector('[data-a=give]').addEventListener('click', function () { if (!answered) check(''); });
+        if (!K.touch) inp.focus();
+      } else {
+        stage.querySelectorAll('.choices button').forEach(function (b) {
+          b.addEventListener('click', function () { if (!answered) check(+b.getAttribute('data-i')); });
+        });
+      }
+    }
+
+    function check(given) {
+      answered = true;
+      var Q = cur.q, res;
+      if (Q.type === 'type') res = K.grade(given, [Q.plain || Q.answer].concat(Q.accept || []), Q.strict);
+      else {
+        res = Q.choices[given] === Q.answer ? 'right' : 'wrong';
+        stage.querySelectorAll('.choices button').forEach(function (b) {
+          var c = Q.choices[+b.getAttribute('data-i')];
+          if (c === Q.answer) b.classList.add('right');
+          else if (+b.getAttribute('data-i') === given) b.classList.add('wrong');
+          b.disabled = true;
+        });
+      }
+      opts.stats.add(res);
+      boxes.mark(opts.id(cur.item), res !== 'wrong');
+      if (res !== 'right') misses.push({ item: cur.item, q: Q, given: given, res: res });
+      if (opts.onAnswer) opts.onAnswer(cur.item, res);
+      var cls = res === 'right' ? 'ok' : res === 'close' ? 'warn' : 'bad';
+      var msg = res === 'right' ? 'Correct' : res === 'close' ? 'Almost — check the spelling: <b>' + Q.answer + '</b> (half point)' : 'The answer is <b>' + Q.answer + '</b>';
+      stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + cls + '">' + msg +
+        (Q.explain ? '<span class="more">' + Q.explain + '</span>' : '') + '</div>';
+      var act = stage.querySelector('.act');
+      act.innerHTML = '<button type="button" class="btn primary" data-a="next">Next ⏎</button>';
+      act.querySelector('[data-a=next]').addEventListener('click', next);
+      var inp = stage.querySelector('input'); if (inp) inp.readOnly = true;
+      if (Q.type !== 'type') act.querySelector('button').focus();
+      if (opts.onShowAnswer) opts.onShowAnswer(cur.item, res, stage);
+      mastery();
+    }
+
+    function mastery() {
+      var ids = poolNow().map(opts.id);
+      var m = stage.querySelector('.mastery') || stage.appendChild(K.el('p', { class: 'mastery' }));
+      m.textContent = 'Mastered ' + boxes.mastered(ids) + ' of ' + ids.length + ' (answered right 3 times in a row)';
+    }
+
+    function finish() {
+      opts.stats.stop();
+      var s = opts.stats, pct = Math.round(s.score() / Math.max(1, s.done) * 100);
+      var best = K.store.get(opts.key + '.best', null);
+      var newBest = best == null || pct > best;
+      if (newBest) K.store.set(opts.key + '.best', pct);
+      var h = '<div class="result"><h2>Finished</h2><div class="score">' + s.score() + ' / ' + s.done + '</div>' +
+        '<p style="text-align:center;color:var(--mut);margin:0">' + pct + '% in ' + s.time() + (newBest ? ' · new personal best' : ' · best ' + best + '%') + '</p>' +
+        '<div class="row"><button class="btn primary" data-a="again">Go again</button>' +
+        (misses.length ? '<button class="btn" data-a="miss">Practise the ' + misses.length + ' miss' + (misses.length > 1 ? 'es' : '') + '</button>' : '') + '</div>';
+      if (misses.length) {
+        h += '<ul class="misslist">' + misses.map(function (m) {
+          var g = m.q.type === 'type' ? (m.given ? K.esc(m.given) : '—') : (m.q.choices[m.given] || '—');
+          return '<li><span>' + (m.q.label || m.q.prompt.replace(/<[^>]+>/g, ' ')) + '</span><span>' + m.q.answer + (m.res === 'close' ? ' (spelling)' : '') + '<br><small>you: ' + g + '</small></span></li>';
+        }).join('') + '</ul>';
+      }
+      h += '</div>';
+      stage.innerHTML = h;
+      stage.querySelector('[data-a=again]').addEventListener('click', function () { q.start(); });
+      var mb = stage.querySelector('[data-a=miss]');
+      if (mb) mb.addEventListener('click', function () { q.start(misses.map(function (m) { return m.item; })); });
+      if (opts.onEnd) opts.onEnd();
+    }
+
+    keyHandler = function (e) {
+      if (!cur || !stage.isConnected || stage.offsetParent === null) return;
+      var tag = e.target && e.target.tagName;
+      if (/INPUT|SELECT|TEXTAREA/.test(tag)) return;
+      if (!answered && cur.q.type !== 'type' && /^[1-9]$/.test(e.key)) {
+        var b = stage.querySelector('.choices button[data-i="' + (+e.key - 1) + '"]');
+        if (b) { e.preventDefault(); b.click(); }
+      } else if (answered && e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') {
+        e.preventDefault(); next();
+      }
+    };
+    document.addEventListener('keydown', keyHandler);
+  };
+
+  /* Build multiple-choice options: answer + n-1 distinct distractors */
+  K.options = function (answer, candidates, n) {
+    var c = K.uniq(candidates.filter(function (x) { return x !== answer; }));
+    return K.shuffle([answer].concat(K.sample(c, (n || 4) - 1)));
+  };
+
+  return K;
+})();
+
+</script>
+<style>
+.staffbox{display:flex;justify-content:center;margin:4px 0 10px}
+.staff{width:min(100%,520px);height:auto;color:var(--fg)}
+.staff .ln{stroke:currentColor;stroke-width:1.1}
+.staff .ink{fill:currentColor;stroke:none}
+.staff .clef{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.staff .hl{fill:#e53935}
+.piano{position:relative;height:150px;margin:10px auto 0;max-width:640px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.piano button{position:absolute;top:0;border:1px solid #555;border-radius:0 0 6px 6px;cursor:pointer;padding:0;font:inherit}
+.piano .w{background:#fafafa;height:100%;z-index:1;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;color:#777;font-size:11px}
+.piano .b{background:#1b1b1b;height:60%;z-index:2;border-color:#000}
+.piano button.on{background:#ffd54f}.piano .b.on{background:#f9a825}
+.piano button.ok{background:#81c784}.piano button.no{background:#e57373}
+.hidechoices .choices{display:none}
+.notechips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.notechips span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px}
+.playbtn{margin:0 auto 6px;display:block}
+</style>
+</head>
+<body data-title="Music Notes">
+<main>
+<p class="lead">Read music fluently: name notes on the treble and bass staff, find them on a piano, recognise key signatures, and hear intervals.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button></div></label>
+  <label>Drill<select id="drill">
+    <option value="treble">Treble clef notes</option>
+    <option value="bass">Bass clef notes</option>
+    <option value="grand">Both clefs</option>
+    <option value="piano">Find the note on the piano</option>
+    <option value="keys">Major key signatures</option>
+    <option value="isight">Intervals by sight</option>
+    <option value="iear">Intervals by ear</option>
+  </select></label>
+  <label class="r-only">Range<select id="range"><option value="staff">On the staff</option><option value="ledger">With ledger lines</option></select></label>
+  <label class="q-only">Sound<select id="sound"><option value="on">On</option><option value="off">Off</option></select></label>
+  <label class="t-only">Questions<select id="count"><option>10</option><option selected>20</option><option>40</option></select></label>
+  <button class="btn" id="reset" type="button">Reset progress</button>
+</div>
+<div class="stage" id="stage"></div>
+<div class="how"><h2>How it works</h2><ul>
+<li><b>Treble clef</b> lines from the bottom are E G B D F (“Every Good Boy Does Fine”), the spaces spell F A C E. <b>Bass clef</b> lines are G B D F A (“Good Boys Do Fine Always”), spaces A C E G (“All Cows Eat Grass”).</li>
+<li>Answer with the letter buttons or the keys <kbd>C</kbd> <kbd>D</kbd> <kbd>E</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>A</kbd> <kbd>B</kbd> on your keyboard (or <kbd>1</kbd>–<kbd>7</kbd>).</li>
+<li><b>Find the note on the piano</b> wants the exact key in the right octave; middle C is C4.</li>
+<li><b>Key signatures</b>: the last sharp is a half step below the key; the second-to-last flat is the key (with one flat it is F major).</li>
+<li><b>Intervals</b> are counted from the lower note, both notes included: C up to E is a third. By ear, the two notes are played one after the other, then together.</li>
+<li>Learn brings back the notes you miss; Test asks a fixed number and saves your best score. The piano sound is made in your browser – nothing is downloaded.</li>
+</ul></div>
+</main>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+var LET = ['C', 'D', 'E', 'F', 'G', 'A', 'B'], SEMI = [0, 2, 4, 5, 7, 9, 11];
+/* a note: diatonic number d = octave * 7 + letter index; acc = -1 flat, 0, +1 sharp */
+function nm(d) { return LET[((d % 7) + 7) % 7] + Math.floor(d / 7); }
+function letter(d) { return LET[((d % 7) + 7) % 7]; }
+function midi(d, acc) { return 12 * (Math.floor(d / 7) + 1) + SEMI[((d % 7) + 7) % 7] + (acc || 0); }
+function D(name) { return +name.slice(-1) * 7 + LET.indexOf(name[0]); }
+
+/* ---------- sound: a small piano-like synth ---------- */
+function play(midis, opts) {
+  if ($('#sound').value === 'off' && !(opts && opts.force)) return;
+  var a = Kit.audio(); if (!a) return;
+  var t0 = a.currentTime + 0.03;
+  (Array.isArray(midis) ? midis : [midis]).forEach(function (m, i) {
+    var start = t0 + (opts && opts.gap ? i * opts.gap : 0), f = 440 * Math.pow(2, (m - 69) / 12), dur = (opts && opts.dur) || 1.4;
+    var out = a.createGain(); out.gain.setValueAtTime(0, start); out.gain.linearRampToValueAtTime(0.28, start + 0.008); out.gain.exponentialRampToValueAtTime(0.0008, start + dur);
+    var lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(9000, f * 8); lp.connect(out); out.connect(a.destination);
+    [[1, 1], [2, 0.42], [3, 0.2], [4, 0.1], [5, 0.05]].forEach(function (h) {
+      var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f * h[0]; g.gain.value = h[1];
+      o.connect(g); g.connect(lp); o.start(start); o.stop(start + dur + 0.05);
+    });
+  });
+}
+
+/* ---------- drawing a staff (SVG, 10 units between lines) ---------- */
+var NS = 'http://www.w3.org/2000/svg';
+function trebleClef(x) { // centred on the G line (y = 30 when the staff top line is y = 0)
+  return '<g class="clef" transform="translate(' + x + ',0)"><path stroke-width="2.6" d="M13,52 C14,58 6,62 3,56 M13,52 L10,-6 C9,-14 18,-14 17,-5 C16,6 3,12 2,25 C1,36 12,40 17,35 C22,30 19,22 12,22 C6,22 5,30 10,32"/><circle class="ink" cx="4" cy="55" r="3.2"/></g>';
+}
+function bassClef(x) { // dots around the F line (y = 10)
+  return '<g class="clef" transform="translate(' + x + ',0)"><circle class="ink" cx="5" cy="10" r="3.6"/><path stroke-width="3" d="M5,10 C4,1 14,-1 19,5 C25,13 18,27 3,36"/><circle class="ink" cx="25" cy="5.5" r="1.9"/><circle class="ink" cx="25" cy="14.5" r="1.9"/></g>';
+}
+function sharpSym(x, y) { return '<g class="ink" transform="translate(' + x + ',' + y + ')"><rect x="-2.3" y="-9" width="1" height="17"/><rect x="1.3" y="-10" width="1" height="17"/><polygon points="-4.5,-2.5 4.5,-4.5 4.5,-2 -4.5,0"/><polygon points="-4.5,3.5 4.5,1.5 4.5,4 -4.5,6"/></g>'; }
+function flatSym(x, y) { return '<g transform="translate(' + x + ',' + y + ')"><rect class="ink" x="-3" y="-14" width="1.2" height="17"/><path class="ink" d="M-1.8,3 C3,0 6,-6 2,-6.5 C0,-6.8 -1.3,-5.5 -1.8,-4 L-1.8,-2.2 C-0.6,-4 2.2,-4.5 2,-2.3 C1.8,0 0,1.6 -1.8,2.6 Z"/></g>'; }
+/* y of diatonic note d on a clef; staff top line is y=0, bottom y=40 */
+function yOf(d, clef) { var bottom = clef === 'bass' ? D('G2') : D('E4'); return 40 - (d - bottom) * 5; }
+/* draws one staff (or the grand staff) with notes: [{d, acc, x, hl}] */
+function staff(opts) {
+  var clef = opts.clef || 'treble', W = opts.width || 260, top = 26, H = 110;
+  var s = '<svg class="staff" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Music staff"><g transform="translate(0,' + top + ')">';
+  for (var i = 0; i < 5; i++) s += '<line class="ln" x1="4" x2="' + (W - 4) + '" y1="' + i * 10 + '" y2="' + i * 10 + '"/>';
+  s += '<line class="ln" x1="4" x2="4" y1="0" y2="40"/><line class="ln" x1="' + (W - 4) + '" x2="' + (W - 4) + '" y1="0" y2="40"/>';
+  s += clef === 'bass' ? bassClef(10) : trebleClef(10);
+  (opts.keySig || []).forEach(function (k, i) { var y = yOf(k.d, clef); s += k.acc > 0 ? sharpSym(48 + i * 10, y) : flatSym(48 + i * 9, y); });
+  (opts.notes || []).forEach(function (n) {
+    var y = yOf(n.d, clef), x = n.x;
+    for (var ly = 50; ly <= y + 0.1; ly += 10) s += '<line class="ln" x1="' + (x - 11) + '" x2="' + (x + 11) + '" y1="' + ly + '" y2="' + ly + '"/>';
+    for (var uy = -10; uy >= y - 0.1; uy -= 10) s += '<line class="ln" x1="' + (x - 11) + '" x2="' + (x + 11) + '" y1="' + uy + '" y2="' + uy + '"/>';
+    if (n.acc) s += n.acc > 0 ? sharpSym(x - 15, y) : flatSym(x - 14, y);
+    var cls = n.hl ? 'hl' : 'ink', up = y > 20;
+    s += '<ellipse class="' + cls + '" cx="' + x + '" cy="' + y + '" rx="6.2" ry="4.6" transform="rotate(-22 ' + x + ' ' + y + ')"/>';
+    if (!opts.whole) s += up ? '<rect class="' + cls + '" x="' + (x + 5) + '" y="' + (y - 34) + '" width="1.3" height="34"/>' : '<rect class="' + cls + '" x="' + (x - 6.3) + '" y="' + y + '" width="1.3" height="34"/>';
+  });
+  return s + '</g></svg>';
+}
+
+/* ---------- piano keyboard ---------- */
+function piano(from, to, onKey) { // from/to: diatonic numbers of white keys (C…)
+  var whites = []; for (var d = from; d <= to; d++) whites.push(d);
+  var w = 100 / whites.length, html = '<div class="piano" role="group" aria-label="Piano">';
+  whites.forEach(function (d, i) {
+    html += '<button type="button" class="w" data-d="' + d + '" data-a="0" aria-label="' + nm(d) + '" style="left:' + (i * w) + '%;width:' + w + '%">' + (letter(d) === 'C' ? nm(d) : '') + '</button>';
+    var l = letter(d);
+    if (l !== 'E' && l !== 'B' && d < to) html += '<button type="button" class="b" data-d="' + d + '" data-a="1" aria-label="' + l + '♯' + Math.floor(d / 7) + '" style="left:' + ((i + 1) * w - w * 0.3) + '%;width:' + (w * 0.6) + '%"></button>';
+  });
+  html += '</div>';
+  var wrap = Kit.el('div', null, html);
+  wrap.querySelectorAll('.piano button').forEach(function (b) {
+    b.addEventListener('pointerdown', function (e) { e.preventDefault(); var d = +b.getAttribute('data-d'), a = +b.getAttribute('data-a'); play(midi(d, a), { force: true, dur: 1.1 }); if (onKey) onKey(d, a, b); });
+  });
+  return wrap.firstChild;
+}
+
+/* ---------- question pools ---------- */
+function noteRange(clef) {
+  var led = $('#range').value === 'ledger';
+  if (clef === 'bass') return led ? [D('C2'), D('E4')] : [D('G2'), D('A3')];
+  return led ? [D('A3'), D('C6')] : [D('E4'), D('F5')];
+}
+function notePool(clef) { var r = noteRange(clef), out = []; for (var d = r[0]; d <= r[1]; d++) out.push({ id: clef + nm(d), clef: clef, d: d }); return out; }
+var KEYS = [ // major keys: name, number of sharps (+) or flats (−)
+  ['C major', 0], ['G major', 1], ['D major', 2], ['A major', 3], ['E major', 4], ['B major', 5], ['F♯ major', 6], ['C♯ major', 7],
+  ['F major', -1], ['B♭ major', -2], ['E♭ major', -3], ['A♭ major', -4], ['D♭ major', -5], ['G♭ major', -6], ['C♭ major', -7]];
+var MINOR = { 'C major': 'A minor', 'G major': 'E minor', 'D major': 'B minor', 'A major': 'F♯ minor', 'E major': 'C♯ minor', 'B major': 'G♯ minor', 'F♯ major': 'D♯ minor', 'C♯ major': 'A♯ minor', 'F major': 'D minor', 'B♭ major': 'G minor', 'E♭ major': 'C minor', 'A♭ major': 'F minor', 'D♭ major': 'B♭ minor', 'G♭ major': 'E♭ minor', 'C♭ major': 'A♭ minor' };
+var SHARPS_T = ['F5', 'C5', 'G5', 'D5', 'A4', 'E5', 'B4'], FLATS_T = ['B4', 'E5', 'A4', 'D5', 'G4', 'C5', 'F4'];
+var IV = [ // semitones → name
+  [1, 'Minor 2nd'], [2, 'Major 2nd'], [3, 'Minor 3rd'], [4, 'Major 3rd'], [5, 'Perfect 4th'], [6, 'Tritone'], [7, 'Perfect 5th'], [8, 'Minor 6th'], [9, 'Major 6th'], [10, 'Minor 7th'], [11, 'Major 7th'], [12, 'Octave']];
+var IVNUM = ['2nd', '3rd', '4th', '5th', '6th', '7th', 'Octave'];
+var SONG = { 1: 'Jaws theme', 2: 'Happy Birthday (“py” up to “Birth”)', 3: 'Greensleeves', 4: 'Oh When the Saints', 5: 'Here Comes the Bride', 6: 'The Simpsons (first two notes)', 7: 'Twinkle Twinkle (first leap)', 8: 'The Entertainer (E up to the high C)', 9: 'My Bonnie Lies over the Ocean', 10: 'Star Trek theme (original)', 11: 'Take On Me (chorus)', 12: 'Somewhere over the Rainbow' };
+function pool() {
+  var dr = $('#drill').value;
+  if (dr === 'treble' || dr === 'bass') return notePool(dr);
+  if (dr === 'grand') return notePool('treble').concat(notePool('bass'));
+  if (dr === 'piano') return notePool('treble').concat(notePool('bass')).filter(function (n) { return n.d >= D('C3') && n.d <= D('B5'); });
+  if (dr === 'keys') return KEYS.map(function (k) { return { id: 'key' + k[0], key: k }; });
+  if (dr === 'isight') { var out = []; for (var span = 1; span <= 7; span++) for (var lo = D('E4'); lo + span <= D('F5'); lo++) out.push({ id: 'is' + span + nm(lo), lo: lo, span: span }); return out; }
+  return IV.map(function (v) { return { id: 'ie' + v[0], semi: v[0], name: v[1] }; });
+}
+
+/* ---------- quiz ---------- */
+var stats = new Kit.Stats($('#stats')), stage = $('#stage'), lastAudio = null;
+var saved = Kit.store.get('notes.settings', {});
+['drill', 'range', 'sound', 'count'].forEach(function (id) { if (saved[id]) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed);
+if (saved.mode) mode.set(saved.mode);
+
+var quiz = new Kit.Quiz({
+  stage: stage, stats: stats, key: 'notes',
+  pool: pool,
+  id: function (it) { return it.id; },
+  mode: function () { return mode.value; },
+  count: function () { return +$('#count').value; },
+  ask: function (it) {
+    var dr = $('#drill').value, q = { type: 'choice' };
+    lastAudio = null;
+    if (it.clef && dr !== 'piano') {
+      q.prompt = '<small>Name this note</small><div class="staffbox">' + staff({ clef: it.clef, notes: [{ d: it.d, x: 150 }] }) + '</div>';
+      q.choices = LET.slice(); q.answer = letter(it.d); q.label = nm(it.d) + ' (' + it.clef + ')';
+      q.explain = nm(it.d) + ' on the ' + it.clef + ' staff. ' + hintFor(it);
+      lastAudio = [midi(it.d)];
+      q.after = function () { play(lastAudio); };
+    } else if (dr === 'piano') {
+      q.prompt = '<small>Tap this note on the piano</small><div class="staffbox">' + staff({ clef: it.clef, notes: [{ d: it.d, x: 150 }] }) + '</div><div id="pianobox"></div>';
+      var keys = []; for (var d = D('C3'); d <= D('C6'); d++) keys.push(nm(d));
+      q.choices = keys.concat(['a black key']); q.answer = nm(it.d); q.label = nm(it.d) + ' (' + it.clef + ')'; q.explain = 'This is ' + nm(it.d) + (nm(it.d) === 'C4' ? ', middle C.' : '. Middle C is C4, the C nearest the middle of the piano.');
+      q.after = function (st) {
+        st.classList.add('hidechoices');
+        $('#pianobox').appendChild(piano(D('C3'), D('C6'), function (d, a) {
+          var i = a ? keys.length : keys.indexOf(nm(d)), cb = st.querySelector('.choices button[data-i="' + i + '"]');
+          if (cb && !cb.disabled) cb.click();
+        }));
+      };
+    } else if (dr === 'keys') {
+      var k = it.key, n = Math.abs(k[1]), list = (k[1] > 0 ? SHARPS_T : FLATS_T).slice(0, n).map(function (x) { return { d: D(x), acc: k[1] > 0 ? 1 : -1 }; });
+      q.prompt = '<small>Which major key has this key signature?</small><div class="staffbox">' + staff({ clef: 'treble', keySig: list, width: 200 }) + '</div>';
+      q.answer = k[0]; q.label = k[0];
+      q.choices = Kit.options(k[0], KEYS.filter(function (x) { return Math.sign(x[1]) === Math.sign(k[1]) || Math.abs(x[1] - k[1]) <= 2; }).map(function (x) { return x[0]; }), 4);
+      q.explain = (n === 0 ? 'No sharps or flats' : n + (k[1] > 0 ? ' sharp' : ' flat') + (n > 1 ? 's' : '') + ': ' + (k[1] > 0 ? SHARPS_T : FLATS_T).slice(0, n).map(function (x) { return x[0] + (k[1] > 0 ? '♯' : '♭'); }).join(' ')) + '. Relative minor: ' + MINOR[k[0]] + '.';
+    } else if (dr === 'isight') {
+      var lo = it.lo, hi = lo + it.span;
+      q.prompt = '<small>What interval is this?</small><div class="staffbox">' + staff({ clef: 'treble', notes: [{ d: lo, x: 110 }, { d: hi, x: 170 }], whole: true, width: 240 }) + '</div>';
+      q.choices = IVNUM.slice(); q.answer = IVNUM[it.span - 1]; q.label = nm(lo) + '–' + nm(hi);
+      q.explain = nm(lo) + ' up to ' + nm(hi) + ': count the letters ' + range(lo, hi).map(letter).join(' ') + ' = ' + (it.span + 1) + ' → a ' + (it.span === 7 ? 'octave' : IVNUM[it.span - 1]) + '. Exact size: ' + ivName(midi(hi) - midi(lo)) + '.';
+      lastAudio = [midi(lo), midi(hi)];
+      q.after = function () { play(lastAudio, { gap: 0.55, dur: 1 }); };
+    } else { // intervals by ear
+      var root = 60 + Math.floor(Math.random() * 8), top = root + it.semi;
+      q.prompt = '<small>Which interval do you hear?</small><button type="button" class="btn playbtn" id="replay">▶ Play again (Space)</button>';
+      q.choices = IV.map(function (v) { return v[1]; }); q.answer = it.name; q.label = it.name;
+      q.explain = it.semi + ' half step' + (it.semi > 1 ? 's' : '') + '. Remember it with: ' + SONG[it.semi] + '.';
+      lastAudio = [root, top];
+      q.after = function () { var go = function () { play([root, top], { gap: 0.6, dur: 1, force: true }); setTimeout(function () { play([root, top], { dur: 1.4, force: true }); }, 1350); }; $('#replay').onclick = go; go(); };
+    }
+    q.plain = q.answer;
+    return q;
+  },
+  onShowAnswer: function (it, res, st) {
+    var dr = $('#drill').value;
+    if (dr === 'piano') {
+      st.classList.remove('hidechoices'); st.querySelector('.choices').style.display = 'none';
+      var right = st.querySelector('.piano .w[data-d="' + it.d + '"]'); if (right) right.classList.add('ok');
+      var wrong = st.querySelector('.choices button.wrong'); if (wrong) { var wd = D('C3') + +wrong.getAttribute('data-i'), wb = st.querySelector('.piano .w[data-d="' + wd + '"]'); if (wb) wb.classList.add('no'); }
+      play(midi(it.d));
+    }
+  }
+});
+function range(a, b) { var r = []; for (var i = a; i <= b; i++) r.push(i); return r; }
+function ivName(s) { var v = IV.filter(function (x) { return x[0] === s; })[0]; return v ? v[1].toLowerCase() : s + ' half steps'; }
+function hintFor(it) {
+  var y = yOf(it.d, it.clef), onLine = y % 10 === 0, inside = y >= 0 && y <= 40;
+  if (!inside) return 'Ledger lines extend the staff: count on from the nearest line.';
+  if (it.clef === 'treble') return onLine ? 'Treble lines: E G B D F – “Every Good Boy Does Fine”.' : 'Treble spaces spell F A C E.';
+  return onLine ? 'Bass lines: G B D F A – “Good Boys Do Fine Always”.' : 'Bass spaces: A C E G – “All Cows Eat Grass”.';
+}
+
+/* ---------- explore: tap a key, see the note ---------- */
+function explore() {
+  stats.reset();
+  stage.innerHTML = '<p style="margin-top:0">Tap a piano key: the note appears on the right staff and plays. Middle C is C4.</p><div class="staffbox" id="st1"></div><div class="staffbox" id="st2"></div><div id="pb"></div><div class="notechips" id="chips"></div>';
+  function show(d, a) {
+    var tre = d >= D('A3'), bas = d <= D('E4');
+    $('#st1').innerHTML = staff({ clef: 'treble', notes: tre ? [{ d: d, acc: a, x: 150 }] : [] });
+    $('#st2').innerHTML = staff({ clef: 'bass', notes: bas ? [{ d: d, acc: a, x: 150 }] : [] });
+    $('#chips').innerHTML = '<span><b>' + letter(d) + (a ? '♯ / ' + letter(d + 1) + '♭' : '') + Math.floor(d / 7) + '</b></span><span>' + (440 * Math.pow(2, (midi(d, a) - 69) / 12)).toFixed(1) + ' Hz</span>';
+  }
+  var narrow = window.innerWidth < 640;
+  $('#pb').appendChild(piano(narrow ? D('C3') : D('C2'), narrow ? D('C5') : D('C6'), function (d, a, b) { stage.querySelectorAll('.piano button').forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); show(d, a); }));
+  show(D('C4'), 0);
+}
+
+function changed() {
+  var s = { mode: mode.value }; ['drill', 'range', 'sound', 'count'].forEach(function (id) { s[id] = $('#' + id).value; });
+  Kit.store.set('notes.settings', s);
+  var dr = $('#drill').value;
+  document.querySelectorAll('.r-only').forEach(function (x) { x.classList.toggle('hide', mode.value === 'explore' || !/treble|bass|grand/.test(dr)); });
+  document.querySelectorAll('.q-only').forEach(function (x) { x.classList.toggle('hide', mode.value === 'explore'); });
+  document.querySelectorAll('.t-only').forEach(function (x) { x.classList.toggle('hide', mode.value !== 'test'); });
+  stage.classList.remove('hidechoices');
+  if (mode.value === 'explore') explore(); else quiz.start();
+}
+document.addEventListener('keydown', function (e) {
+  if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName) || e.ctrlKey || e.metaKey || e.altKey || mode.value === 'explore') return;
+  var dr = $('#drill').value;
+  if (e.code === 'Space' && lastAudio) { e.preventDefault(); var b = $('#replay'); if (b) b.click(); else play(lastAudio, { gap: lastAudio.length > 1 ? 0.55 : 0, force: true }); return; }
+  if (/treble|bass|grand/.test(dr)) {
+    var i = LET.indexOf(e.key.toUpperCase());
+    if (i >= 0) { var cb = stage.querySelector('.choices button[data-i="' + i + '"]'); if (cb && !cb.disabled) { e.preventDefault(); cb.click(); } }
+  }
+});
+$('#reset').addEventListener('click', function () { if (confirm('Forget your saved progress for this tool?')) { quiz.boxes.clear(); changed(); } });
+changed();
+})();
+</script>
+</body>
+</html>

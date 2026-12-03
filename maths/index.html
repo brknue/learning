@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Mental Maths — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=d9b51fc4">
+<script src="../assets/kit.js?v=673f8376"></script>
+<style>
+.mq{font:700 clamp(34px,8vw,58px)/1.15 ui-monospace,Consolas,monospace;text-align:center;margin:6px 0 14px;letter-spacing:.02em}
+.mq small{display:block;font:600 13px system-ui,sans-serif;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.manswer{display:flex;gap:8px;max-width:360px;margin:0 auto}
+.manswer input{flex:1;min-width:0;height:54px;font:700 26px ui-monospace,Consolas,monospace;text-align:center;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg)}
+.manswer input:focus{outline:none;border-color:var(--fg)}
+.manswer input.good{border-color:#2e7d32}.manswer input.bad{border-color:#c62828}
+.clock{font:700 22px ui-monospace,Consolas,monospace;text-align:center;margin-bottom:8px}
+.clock.low{color:#e53935}
+.tt{display:grid;grid-template-columns:repeat(13,1fr);gap:2px;font:13px ui-monospace,Consolas,monospace;max-width:620px;margin:0 auto}
+.tt div{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:4px;background:var(--panel,rgba(127,127,127,.08));cursor:pointer;user-select:none}
+.tt .h{font-weight:700;background:transparent;cursor:default}
+.tt .on{background:rgba(255,213,79,.35)}.tt .pick{background:#ffd54f;color:#111;font-weight:700}
+.tips{margin-top:16px}.tips h3{margin:14px 0 6px;font-size:16px}.tips p{margin:4px 0;color:var(--mut)}
+.ttinfo{text-align:center;min-height:24px;margin:8px 0;font-weight:600}
+.pad{display:none;grid-template-columns:repeat(4,1fr);gap:6px;max-width:360px;margin:10px auto 0}
+.pad button{height:48px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font:600 20px system-ui,sans-serif;cursor:pointer;color:var(--fg)}
+.usepad .pad{display:grid}
+</style>
+</head>
+<body data-title="Mental Maths">
+<main>
+<p class="lead">Fast, reliable mental arithmetic: times tables, adding, subtracting, dividing, squares, percentages, fractions and powers of two – with the tricks that make them easy.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button></div></label>
+  <label>Drill<select id="drill">
+    <option value="times">Times tables (2–12)</option>
+    <option value="div">Division facts</option>
+    <option value="add">Adding two-digit numbers</option>
+    <option value="sub">Subtracting two-digit numbers</option>
+    <option value="dbl">Doubling and halving</option>
+    <option value="sq">Squares and square roots</option>
+    <option value="pct">Percentages</option>
+    <option value="frac">Fractions as decimals</option>
+    <option value="pow">Powers of two</option>
+    <option value="mix">Mixed</option>
+  </select></label>
+  <label class="tt-only">Table<select id="table"><option value="all">All (2–12)</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="11">11</option><option value="12">12</option><option value="hard">The hard ones (6–9, 12)</option></select></label>
+  <label class="t-only">Test<select id="count"><option value="10">10 questions</option><option value="20" selected>20 questions</option><option value="40">40 questions</option><option value="sprint">60-second sprint</option></select></label>
+  <label class="q-only">Number pad<select id="pad"><option value="auto">On phones</option><option value="on">Always</option><option value="off">Never</option></select></label>
+  <button class="btn" id="reset" type="button">Reset progress</button>
+</div>
+<div class="stage" id="stage"></div>
+<div class="how"><h2>How it works</h2><ul>
+<li><b>Learn</b> keeps asking. A fact you get wrong – or answer slowly (over 5 seconds) – comes back sooner; facts you know fast come back rarely.</li>
+<li><b>Test</b> asks 10, 20 or 40 questions, or gives you <b>60 seconds</b> to answer as many as you can. Your best result per drill is saved.</li>
+<li>Type the number and press <kbd>Enter</kbd>. Decimals can use a point or a comma. When you are right, the next question comes at once.</li>
+<li><b>Explore</b> has a tappable times table and the tricks for every drill.</li>
+</ul></div>
+</main>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function fmt(n) { return String(Math.round(n * 1e6) / 1e6); }
+
+/* ---------- question makers. Each returns {id, q (html), a (number), accept: [numbers], tip} ---------- */
+var TIP = {
+  times: {
+    2: 'Double the number.', 3: 'Digits of every multiple of 3 add up to a multiple of 3.', 4: 'Double, then double again.', 5: 'Half of the number times 10.', 6: 'Five times the number, plus the number once more.',
+    7: '7 × 8 = 56: “5, 6, 7, 8”.', 8: 'Double three times.', 9: 'Ten times the number, minus the number. The digits add up to 9.', 10: 'Add a zero.', 11: 'For 1–9 repeat the digit: 11 × 7 = 77. 11 × 12 = 132.', 12: 'Ten times the number plus twice the number.'
+  }
+};
+function times(table) {
+  var tables = table === 'all' ? [2, 3, 4, 5, 6, 7, 8, 9, 11, 12] : table === 'hard' ? [6, 7, 8, 9, 12] : [+table];
+  var t = Kit.pick(tables), n = rnd(2, 12), a = Math.min(t, n), b = Math.max(t, n);
+  var flip = Math.random() < 0.5;
+  return { id: 'x' + a + 'x' + b, q: (flip ? n + ' × ' + t : t + ' × ' + n), a: t * n, tip: t + ' × ' + n + ' = ' + (t * n) + '. ' + (TIP.times[t] || '') };
+}
+function div(table) {
+  var tables = table === 'all' ? [2, 3, 4, 5, 6, 7, 8, 9, 11, 12] : table === 'hard' ? [6, 7, 8, 9, 12] : [+table];
+  var t = Kit.pick(tables), n = rnd(2, 12);
+  return { id: 'd' + (t * n) + '/' + t, q: (t * n) + ' ÷ ' + t, a: n, tip: 'Think: ' + t + ' × ? = ' + (t * n) + '. It is ' + n + '.' };
+}
+function add() {
+  var x = rnd(12, 89), y = rnd(12, 89), carry = (x % 10) + (y % 10) >= 10;
+  return { id: 'add' + (carry ? 'c' : 'n'), q: x + ' + ' + y, a: x + y, tip: 'Tens first: ' + (x - x % 10) + ' + ' + (y - y % 10) + ' = ' + (x - x % 10 + y - y % 10) + ', then units: ' + (x % 10) + ' + ' + (y % 10) + ' = ' + (x % 10 + y % 10) + '. Total ' + (x + y) + '.' };
+}
+function sub() {
+  var x = rnd(31, 99), y = rnd(11, x - 5), borrow = (x % 10) < (y % 10);
+  var up = Math.ceil(y / 10) * 10;
+  return { id: 'sub' + (borrow ? 'b' : 'n'), q: x + ' − ' + y, a: x - y,
+    tip: borrow ? 'Count up from ' + y + ': to ' + up + ' is ' + (up - y) + ', to ' + x + ' is ' + (x - up) + ' more → ' + (x - y) + '.' : 'Tens: ' + Math.floor(x / 10) + ' − ' + Math.floor(y / 10) + ', units: ' + (x % 10) + ' − ' + (y % 10) + ' → ' + (x - y) + '.' };
+}
+function dbl() {
+  if (Math.random() < 0.5) { var n = rnd(13, 99); return { id: 'dbl', q: 'Double ' + n, a: 2 * n, tip: 'Double the tens and the units: ' + (2 * (n - n % 10)) + ' + ' + (2 * (n % 10)) + ' = ' + (2 * n) + '.' }; }
+  var m = rnd(13, 99) * 2; return { id: 'half', q: 'Half of ' + m, a: m / 2, tip: 'Halve an easy part, then the rest: half of ' + (m - m % 20) + ' is ' + ((m - m % 20) / 2) + ', half of ' + (m % 20) + ' is ' + (m % 20 / 2) + ' → ' + (m / 2) + '.' };
+}
+function sq() {
+  var n = rnd(2, 25);
+  if (Math.random() < 0.35) return { id: 'r' + n, q: '√' + (n * n), a: n, tip: n + ' × ' + n + ' = ' + (n * n) + '.' };
+  var tip = n + '² = ' + (n * n) + '.';
+  if (n % 10 === 5) tip += ' Numbers ending in 5: take the tens digit t, compute t × (t + 1), then append 25: ' + Math.floor(n / 10) + ' × ' + (Math.floor(n / 10) + 1) + ' → ' + (n * n) + '.';
+  else if (n > 10) { var near = Math.round(n / 10) * 10, d = n - near; tip += ' (' + near + (d >= 0 ? ' + ' : ' − ') + Math.abs(d) + ')² = ' + (near * near) + (d >= 0 ? ' + ' : ' − ') + Math.abs(2 * near * d) + ' + ' + (d * d) + '.'; }
+  return { id: 's' + n, q: n + '²', a: n * n, tip: tip };
+}
+var PCT = [[10, 'Move the decimal point one place left.'], [20, 'Find 10%, then double it.'], [25, 'Divide by 4 (halve twice).'], [50, 'Halve it.'], [5, 'Find 10%, then halve it.'], [15, 'Find 10%, add half of that again.'], [75, 'Find 25%, then times 3 – or the whole minus 25%.'], [1, 'Move the decimal point two places left.'], [30, 'Find 10%, then times 3.'], [12.5, 'An eighth: halve three times.']];
+function pct() {
+  var p = Kit.pick(PCT), base = Kit.pick([20, 40, 60, 80, 120, 160, 200, 240, 300, 360, 400, 480, 600, 800]);
+  if (p[0] === 12.5) base = Kit.pick([16, 24, 32, 40, 48, 64, 80, 120, 160, 200, 400]);
+  return { id: 'p' + p[0], q: p[0] + '% of ' + base, a: base * p[0] / 100, tip: p[1] + ' ' + p[0] + '% of ' + base + ' = ' + fmt(base * p[0] / 100) + '.' };
+}
+var FR = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 8], [3, 8], [5, 8], [7, 8], [1, 10], [3, 10], [1, 20], [1, 25], [1, 3], [2, 3], [1, 6], [1, 9], [1, 50]];
+function frac() {
+  var f = Kit.pick(FR), v = f[0] / f[1], rep = [3, 6, 9].indexOf(f[1]) >= 0;
+  var tip = f[0] + '/' + f[1] + ' = ' + (rep ? v.toFixed(4).replace(/0+$/, '') + '… (repeating; 2 decimals are enough here)' : fmt(v)) + '. ';
+  if (f[1] === 8) tip += 'Eighths go up by 0.125.'; else if (f[1] === 5) tip += 'Fifths go up by 0.2.'; else if (f[1] === 4) tip += 'Quarters: 0.25, 0.5, 0.75.'; else if (rep) tip += 'Thirds are 0.33… and 0.66…; sixths and ninths repeat too.';
+  return { id: 'f' + f[0] + '/' + f[1], q: f[0] + '/' + f[1] + ' as a decimal', a: v, approx: rep, tip: tip };
+}
+function pow() {
+  var e = rnd(0, 16);
+  if (Math.random() < 0.3 && e > 0) return { id: 'l' + e, q: '2 to the power of ? = ' + Math.pow(2, e), a: e, tip: '2^' + e + ' = ' + Math.pow(2, e) + '. Each step doubles: 1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024…' };
+  return { id: 'w' + e, q: '2<sup>' + e + '</sup>', a: Math.pow(2, e), tip: '2^' + e + ' = ' + Math.pow(2, e) + '. Landmarks: 2^8 = 256, 2^10 = 1024, 2^16 = 65,536.' };
+}
+var MAKERS = { times: function () { return times($('#table').value); }, div: function () { return div($('#table').value); }, add: add, sub: sub, dbl: dbl, sq: sq, pct: pct, frac: frac, pow: pow };
+function make(drill) {
+  if (drill === 'mix') { var ks = Object.keys(MAKERS); return MAKERS[Kit.pick(ks)](); }
+  return MAKERS[drill]();
+}
+/* check typed answers: numbers only, comma or point, small rounding allowed for repeating decimals */
+function parse(s) { s = String(s).trim().replace(/\s+/g, '').replace(',', '.').replace(/^\./, '0.').replace(/^−/, '-'); return s === '' || isNaN(+s) ? null : +s; }
+function correct(Q, given) {
+  var v = parse(given); if (v == null) return false;
+  if (Math.abs(v - Q.a) < 1e-9) return true;
+  if (Q.approx) { var dec = (String(given).split(/[.,]/)[1] || '').length; return dec >= 2 && Math.abs(v - Q.a) < Math.pow(10, -dec) + 1e-9; }
+  return false;
+}
+
+/* ---------- the drill loop ---------- */
+var stats = new Kit.Stats($('#stats')), stage = $('#stage');
+var saved = Kit.store.get('maths.settings', {});
+['drill', 'table', 'count', 'pad'].forEach(function (id) { if (saved[id]) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed);
+if (saved.mode) mode.set(saved.mode);
+var boxes = new Kit.Boxes('maths'), run = null;
+
+function pick(drill) { // spaced repetition over fact ids: try a few candidates, keep the least known
+  var best = null, bv = 99;
+  for (var k = 0; k < 6; k++) { var Q = make(drill), b = boxes.get(Q.id) + Math.random() * 0.9; if (run && Q.id === run.lastId) b += 3; if (b < bv) { bv = b; best = Q; } }
+  return best;
+}
+function start() {
+  var test = mode.value === 'test', sprint = test && $('#count').value === 'sprint';
+  run = { test: test, sprint: sprint, total: test && !sprint ? +$('#count').value : 0, n: 0, ok: 0, misses: [], times: [], t0: Date.now(), end: sprint ? Date.now() + 60000 : 0, lastId: null };
+  stats.reset(run.total);
+  next();
+}
+var timer = null;
+function next() {
+  clearInterval(timer);
+  if (run.test && !run.sprint && run.n >= run.total) return finish();
+  if (run.sprint && Date.now() >= run.end) return finish();
+  var Q = pick($('#drill').value); run.cur = Q; run.lastId = Q.id; run.qStart = Date.now(); run.answered = false;
+  var usePad = $('#pad').value === 'on' || ($('#pad').value === 'auto' && Kit.touch);
+  stage.classList.toggle('usepad', usePad);
+  stage.innerHTML = (run.sprint ? '<div class="clock' + (run.end - Date.now() <= 10000 ? ' low' : '') + '" id="clock">' + Math.max(0, Math.ceil((run.end - Date.now()) / 1000)) + '</div>' : run.test ? '<div class="progress"><i style="width:' + (run.n / run.total * 100) + '%"></i></div>' : '') +
+    '<div class="mq"><small>' + esc(label()) + '</small>' + Q.q + (/\?/.test(Q.q) ? '' : ' =') + '</div>' +
+    '<form class="manswer" autocomplete="off"><input id="ans" inputmode="decimal" enterkeyhint="go" aria-label="Your answer"' + (usePad ? ' readonly' : '') + '><button class="btn primary">OK</button></form>' +
+    '<div class="pad" id="pad">' + ['7', '8', '9', '⌫', '4', '5', '6', '−', '1', '2', '3', '.', '0', '00', 'C', '↵'].map(function (k) { return '<button type="button" data-k="' + k + '">' + k + '</button>'; }).join('') + '</div>' +
+    '<div class="fbwrap"></div>';
+  var inp = $('#ans');
+  stage.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); if (run.answered) next(); else check(inp.value); });
+  stage.querySelectorAll('#pad button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var k = b.getAttribute('data-k');
+      if (run.answered) { if (k === '↵') next(); return; }
+      if (k === '⌫') inp.value = inp.value.slice(0, -1); else if (k === 'C') inp.value = ''; else if (k === '↵') check(inp.value); else if (k === '−') inp.value = inp.value[0] === '-' ? inp.value.slice(1) : '-' + inp.value; else inp.value += k;
+    });
+  });
+  if (!usePad) inp.focus();
+  if (run.sprint) timer = setInterval(tickClock, 200);
+}
+function label() { var o = $('#drill').selectedOptions[0]; return o ? o.textContent : ''; }
+function tickClock() {
+  var left = Math.max(0, Math.ceil((run.end - Date.now()) / 1000)), c = $('#clock');
+  if (c) { c.textContent = left; c.classList.toggle('low', left <= 10); }
+  if (left <= 0) { clearInterval(timer); finish(); }
+}
+function check(given) {
+  if (parse(given) == null) { var i = $('#ans'); i.classList.add('bad'); setTimeout(function () { i.classList.remove('bad'); }, 300); return; }
+  var Q = run.cur, ok = correct(Q, given), ms = Date.now() - run.qStart;
+  run.answered = true; run.n++; if (ok) run.ok++; run.times.push(ms);
+  stats.add(ok ? 'right' : 'wrong');
+  boxes.mark(Q.id, ok && ms < 5000);
+  $('#ans').classList.add(ok ? 'good' : 'bad'); $('#ans').readOnly = true;
+  if (!ok) run.misses.push({ q: Q.q, a: Q.a, given: given });
+  if (ok && (run.sprint || ms < 5000)) { setTimeout(function () { if (run && run.cur === Q) next(); }, run.sprint ? 120 : 380); return; }
+  stage.querySelector('.fbwrap').innerHTML = '<div class="fb ' + (ok ? 'ok' : 'bad') + '">' + (ok ? 'Correct – ' + (ms / 1000).toFixed(1) + ' s. Aim for under 5 s.' : 'The answer is <b>' + esc(fmt(Q.a)) + '</b>') +
+    '<span class="more">' + esc(Q.tip) + '</span><span class="more">Press Enter for the next one.</span></div>';
+}
+function finish() {
+  clearInterval(timer); stats.stop();
+  var key = 'maths.best.' + $('#drill').value + '.' + ($('#count').value), avg = run.times.length ? run.times.reduce(function (a, b) { return a + b; }, 0) / run.times.length / 1000 : 0;
+  var score = run.sprint ? run.ok : Math.round(run.ok / Math.max(1, run.n) * 100);
+  var best = Kit.store.get(key, null), nb = best == null || score > best;
+  if (nb) Kit.store.set(key, score);
+  if (!run.sprint) Kit.store.set('maths.best', Math.max(Kit.store.get('maths.best', 0) || 0, score));
+  stage.classList.remove('usepad');
+  stage.innerHTML = '<div class="result"><h2>' + (run.sprint ? 'Time!' : 'Finished') + '</h2><div class="score">' + (run.sprint ? run.ok + ' right' : run.ok + ' / ' + run.n) + '</div>' +
+    '<p style="text-align:center;color:var(--mut);margin:0">' + (run.sprint ? run.n + ' answered · ' : score + '% · ') + 'average ' + avg.toFixed(1) + ' s per answer' + (nb ? ' · new personal best' : ' · best ' + best + (run.sprint ? ' right' : '%')) + '</p>' +
+    '<div class="row"><button class="btn primary" id="again">Go again</button></div>' +
+    (run.misses.length ? '<ul class="misslist">' + run.misses.map(function (m) { return '<li><span>' + m.q + '</span><span>' + esc(fmt(m.a)) + '<br><small>you: ' + esc(m.given || '—') + '</small></span></li>'; }).join('') + '</ul>' : '') + '</div>';
+  $('#again').onclick = start;
+}
+
+/* ---------- explore: times table and tricks ---------- */
+function explore() {
+  stats.reset();
+  var html = '<div class="tt" id="tt"><div class="h">×</div>';
+  for (var c = 1; c <= 12; c++) html += '<div class="h">' + c + '</div>';
+  for (var r = 1; r <= 12; r++) { html += '<div class="h">' + r + '</div>'; for (var c2 = 1; c2 <= 12; c2++) html += '<div data-r="' + r + '" data-c="' + c2 + '">' + (r * c2) + '</div>'; }
+  html += '</div><div class="ttinfo" id="ttinfo">Tap a number to see how to work it out.</div><div class="tips">' +
+    '<h3>Times tables</h3><p>You only need to learn about half the table: 7 × 8 is the same as 8 × 7. The 9s: ten times minus once (9 × 7 = 70 − 7). The 11s up to 9 repeat the digit.</p>' +
+    '<h3>Adding</h3><p>Add the tens, then the units: 47 + 38 = 70 + 15 = 85. Or round and fix: 47 + 38 = 47 + 40 − 2.</p>' +
+    '<h3>Subtracting</h3><p>Count up from the smaller number: 82 − 47 → 47 to 50 is 3, 50 to 82 is 32, so 35.</p>' +
+    '<h3>Squares</h3><p>Ending in 5: 35² → 3 × 4 = 12, then 25 → 1225. Near a round number: 19² = 20² − 2 × 20 + 1 = 361.</p>' +
+    '<h3>Percentages</h3><p>10% moves the decimal point; 5% is half of that; 15% = 10% + 5%; 25% is a quarter; 12.5% is an eighth. x% of y equals y% of x: 8% of 50 = 50% of 8 = 4.</p>' +
+    '<h3>Fractions</h3><p>Quarters 0.25 · 0.5 · 0.75. Fifths go up by 0.2. Eighths by 0.125 (3/8 = 0.375). Thirds repeat: 0.333…</p>' +
+    '<h3>Powers of two</h3><p>1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024 – each doubles the last. 2¹⁰ ≈ one thousand, 2²⁰ ≈ one million.</p></div>';
+  stage.innerHTML = html;
+  $('#tt').addEventListener('click', function (e) {
+    var d = e.target.closest('[data-r]'); if (!d) return;
+    var r = +d.getAttribute('data-r'), c = +d.getAttribute('data-c');
+    $('#tt').querySelectorAll('[data-r]').forEach(function (x) { var xr = +x.getAttribute('data-r'), xc = +x.getAttribute('data-c'); x.className = (xr === r && xc === c) ? 'pick' : (xr === r && xc <= c) || (xc === c && xr <= r) ? 'on' : ''; });
+    var big = Math.max(r, c), small = Math.min(r, c);
+    $('#ttinfo').textContent = r + ' × ' + c + ' = ' + (r * c) + ' · ' + (TIP.times[big] || (big === 1 ? 'Anything times 1 stays the same.' : big === 10 ? 'Times 10 adds a zero.' : '')) + (small !== big ? ' (same as ' + c + ' × ' + r + ')' : '');
+  });
+}
+
+function changed() {
+  var s = { mode: mode.value }; ['drill', 'table', 'count', 'pad'].forEach(function (id) { s[id] = $('#' + id).value; });
+  Kit.store.set('maths.settings', s);
+  clearInterval(timer);
+  var dr = $('#drill').value;
+  document.querySelectorAll('.tt-only').forEach(function (x) { x.classList.toggle('hide', mode.value === 'explore' || (dr !== 'times' && dr !== 'div')); });
+  document.querySelectorAll('.t-only').forEach(function (x) { x.classList.toggle('hide', mode.value !== 'test'); });
+  document.querySelectorAll('.q-only').forEach(function (x) { x.classList.toggle('hide', mode.value === 'explore'); });
+  if (mode.value === 'explore') explore(); else start();
+}
+document.addEventListener('keydown', function (e) {
+  if (!run || mode.value === 'explore' || !stage.querySelector('#ans')) return;
+  if (run.answered && e.key === 'Enter' && document.activeElement !== $('#ans')) { e.preventDefault(); next(); }
+  if (stage.classList.contains('usepad') && !run.answered) {
+    var inp = $('#ans');
+    if (/^[0-9.,]$/.test(e.key)) { inp.value += e.key; e.preventDefault(); }
+    else if (e.key === 'Backspace') { inp.value = inp.value.slice(0, -1); e.preventDefault(); }
+    else if (e.key === 'Enter') { e.preventDefault(); check(inp.value); }
+  }
+});
+$('#reset').addEventListener('click', function () { if (confirm('Forget your saved progress for this tool?')) { boxes.clear(); changed(); } });
+window.MATHS = { make: make, correct: correct, parse: parse }; // for the self-test
+changed();
+})();
+</script>
+</body>
+</html>

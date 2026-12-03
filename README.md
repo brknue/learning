@@ -1,6 +1,6 @@
 # Learning
 
-32 small browser tools to learn things by practising. Live site: https://brknue.github.io/learning/
+35 small browser tools to learn things by practising. Live site: https://brknue.github.io/learning/
 
 The home page has "CRB" top left and a language menu like plain: 20 built-in languages (`i18n.js` for the interface, `i18n-tools.js` for tool names and descriptions) plus any other language through Google Translate (only when a visitor picks one). The language is shared with the other CRB sites (`plain.lang` in `localStorage`). The tools themselves are in English.
 
@@ -12,7 +12,8 @@ Each tool is its own page (`https://brknue.github.io/learning/<tool>/`). On the 
 | Geography | [World Capitals](capitals/) · [World Countries](countries/) · [World Flags](flags/) · [States & Provinces](states/) |
 | Nature | [Night Sky](nightsky/) · [Bird Sounds](birds/) · [Trees](trees/) · [Plants](plants/) · [Dog Breeds](dogs/) · [Animal Tracks](tracks/) |
 | Languages | [Language ID](languages/) · [Accent Trainer](accents/) · [Writing Systems](writing/) · [Sign Language](signs/) |
-| Skills | [Morse Code](morse/) · [Fingerprint Trainer](fingerprint/) · [Engine Atlas](engine/) · [Car Brands](cars/) |
+| Science | [Periodic Table](elements/) |
+| Skills | [Morse Code](morse/) · [Music Notes](notes/) · [Mental Maths](maths/) · [Fingerprint Trainer](fingerprint/) · [Engine Atlas](engine/) · [Car Brands](cars/) |
 | Games | [Blackjack Trainer](blackjack/) · [Poker Trainer](poker/) · [Chess Openings](chess/) |
 | Computing | [Code Atlas](code/) |
 
@@ -29,7 +30,9 @@ Inspired by the list of trainers at samplesize1.com/tools; all code here is writ
 - **Stars and constellations**: [d3-celestial](https://github.com/ofrohn/d3-celestial) data by Olaf Frohn (BSD-3-Clause) — `nightsky/LICENSE-d3-celestial.txt`.
 - **3D anatomy** (Bone, Muscle, Brain, Heart and Organ Atlas): [BodyParts3D](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/), © The Database Center for Life Science, CC BY 4.0. Simplified and coloured for this site; drawn with our own small WebGL viewer (`assets/viewer3d.js`), no 3D library. The earlier 2D diagrams of these atlases are kept at `<tool>/2d/`.
 - **Anatomy diagrams, photos, logos, hand signs and bird recordings**: Wikimedia Commons, public domain or Creative Commons. Every item names its author and licence on the page and links to the original file. Labels on the diagrams were hidden and replaced with numbered dots.
-- **Drawn for this site**: tooth chart, engine, animal tracks, fingerprints (generated from a ridge-flow model; none are real prints), playing cards, chess board.
+- **Drawn for this site**: tooth chart, engine, animal tracks, fingerprints (generated from a ridge-flow model; none are real prints), playing cards, chess board, periodic table, music staff, clefs, sharps and flats, piano keyboard.
+- **Periodic Table**: element names and standard atomic weights from IUPAC (abridged values; [n] = mass number of the longest-lived isotope).
+- **Music Notes**: the piano sound is synthesised in the browser (Web Audio), nothing is downloaded.
 - **Accent Trainer** and **Language ID** "by ear" use the voices built into your device, so no recordings are downloaded.
 - **Code Atlas**: Python in the browser by [Pyodide](https://github.com/pyodide/pyodide) (MPL-2.0), loaded from jsDelivr only when you run Python. Its own layout (not the shared quiz kit): 40 lessons in 6 modules, auto-graded challenges, a Python/JavaScript/HTML workspace and a cyber lab. Lessons and challenges live in `code/lessons.js`.
 - Car logos are trademarks of their owners, shown only so you can learn to recognise them.

@@ -17,8 +17,8 @@ window.LEARNING_TOOLS = [
    "bones/svg/Human_skull_front_simplified_bones_.svg",
    "bones/svg/Human_skull_side_simplified_bones_.svg"
   ],
-  "bytes": 3316594,
-  "single": 2266834,
+  "bytes": 3322258,
+  "single": 2267045,
   "media": false
  },
  {
@@ -33,8 +33,8 @@ window.LEARNING_TOOLS = [
    "landmarks/index.html",
    "landmarks/svg/Human_arm_bones_diagram.svg"
   ],
-  "bytes": 469376,
-  "single": 478670,
+  "bytes": 472389,
+  "single": 484696,
   "media": false
  },
  {
@@ -53,8 +53,8 @@ window.LEARNING_TOOLS = [
    "brain/svg/Brain_human_sagittal_section.svg",
    "brain/svg/Gehirn_lateral_-_Lobi_Stammhirn_Cerebellum_eng.svg"
   ],
-  "bytes": 2160986,
-  "single": 1915461,
+  "bytes": 2162363,
+  "single": 1915672,
   "media": false
  },
  {
@@ -72,8 +72,8 @@ window.LEARNING_TOOLS = [
    "heart/model.js",
    "heart/svg/Diagram_of_the_human_heart_cropped_.svg"
   ],
-  "bytes": 1182695,
-  "single": 1081892,
+  "bytes": 1183296,
+  "single": 1082103,
   "media": false
  },
  {
@@ -89,8 +89,8 @@ window.LEARNING_TOOLS = [
    "joints/svg/Ankle_en.svg",
    "joints/svg/Knee_diagram.svg"
   ],
-  "bytes": 181274,
-  "single": 187670,
+  "bytes": 182735,
+  "single": 190592,
   "media": false
  },
  {
@@ -105,8 +105,8 @@ window.LEARNING_TOOLS = [
    "lymph/index.html",
    "lymph/svg/Lymph_node_regions.svg"
   ],
-  "bytes": 151602,
-  "single": 154964,
+  "bytes": 152694,
+  "single": 157148,
   "media": false
  },
  {
@@ -124,8 +124,8 @@ window.LEARNING_TOOLS = [
    "muscles/model.js",
    "muscles/svg/Muscles_front_and_back.svg"
   ],
-  "bytes": 3836176,
-  "single": 3483722,
+  "bytes": 3839518,
+  "single": 3483933,
   "media": false
  },
  {
@@ -140,8 +140,8 @@ window.LEARNING_TOOLS = [
    "nerves/index.html",
    "nerves/svg/Nervous_system_diagram-en.svg"
   ],
-  "bytes": 562388,
-  "single": 577214,
+  "bytes": 567344,
+  "single": 587126,
   "media": false
  },
  {
@@ -161,8 +161,8 @@ window.LEARNING_TOOLS = [
    "organs/svg/Endocrine_English.svg",
    "organs/svg/Respiratory_system_complete_en.svg"
   ],
-  "bytes": 2644771,
-  "single": 1543244,
+  "bytes": 2649197,
+  "single": 1543455,
   "media": false
  },
  {
@@ -191,8 +191,8 @@ window.LEARNING_TOOLS = [
    "capitals/data.js",
    "capitals/index.html"
   ],
-  "bytes": 62445,
-  "single": 62458,
+  "bytes": 62647,
+  "single": 62660,
   "media": false
  },
  {
@@ -410,8 +410,8 @@ window.LEARNING_TOOLS = [
    "flags/svg/zm.svg",
    "flags/svg/zw.svg"
   ],
-  "bytes": 2291753,
-  "single": 2757989,
+  "bytes": 2299420,
+  "single": 2768069,
   "media": false
  },
  {
@@ -629,8 +629,8 @@ window.LEARNING_TOOLS = [
    "flags/svg/zm.svg",
    "flags/svg/zw.svg"
   ],
-  "bytes": 2291792,
-  "single": 2758024,
+  "bytes": 2299459,
+  "single": 2768104,
   "media": false
  },
  {
@@ -645,8 +645,8 @@ window.LEARNING_TOOLS = [
    "states/data.js",
    "states/index.html"
   ],
-  "bytes": 58306,
-  "single": 58317,
+  "bytes": 58431,
+  "single": 58442,
   "media": false
  },
  {
@@ -664,8 +664,8 @@ window.LEARNING_TOOLS = [
    "nightsky/data.js",
    "nightsky/index.html"
   ],
-  "bytes": 227941,
-  "single": 224418,
+  "bytes": 227995,
+  "single": 224424,
   "media": false
  },
  {
@@ -1390,8 +1390,8 @@ window.LEARNING_TOOLS = [
    "blackjack/index.html",
    "blackjack/strategy.js"
   ],
-  "bytes": 81923,
-  "single": 81889,
+  "bytes": 82076,
+  "single": 82042,
   "media": false
  },
  {
@@ -1407,8 +1407,8 @@ window.LEARNING_TOOLS = [
    "poker/index.html",
    "poker/poker.js"
   ],
-  "bytes": 70451,
-  "single": 70416,
+  "bytes": 70489,
+  "single": 70454,
   "media": false
  },
  {
@@ -1434,8 +1434,51 @@ window.LEARNING_TOOLS = [
    "code/index.html",
    "code/lessons.js"
   ],
-  "bytes": 210134,
-  "single": 210248,
+  "bytes": 212930,
+  "single": 213044,
+  "media": false
+ },
+ {
+  "id": "elements",
+  "title": "Periodic Table",
+  "tag": "Science",
+  "desc": "All 118 elements: symbols, names, atomic numbers, families, and where each one sits on the table.",
+  "files": [
+   "assets/kit.css",
+   "assets/kit.js",
+   "elements/data.js",
+   "elements/index.html"
+  ],
+  "bytes": 74562,
+  "single": 74609,
+  "media": false
+ },
+ {
+  "id": "notes",
+  "title": "Music Notes",
+  "tag": "Skills",
+  "desc": "Read music: notes on the treble and bass staff, keys on the piano, key signatures and intervals by sight and by ear.",
+  "files": [
+   "assets/kit.css",
+   "assets/kit.js",
+   "notes/index.html"
+  ],
+  "bytes": 69632,
+  "single": 69699,
+  "media": false
+ },
+ {
+  "id": "maths",
+  "title": "Mental Maths",
+  "tag": "Skills",
+  "desc": "Times tables, adding, subtracting, squares, percentages, fractions and powers of two – timed drills, a 60-second sprint and the tricks behind them.",
+  "files": [
+   "assets/kit.css",
+   "assets/kit.js",
+   "maths/index.html"
+  ],
+  "bytes": 69531,
+  "single": 69598,
   "media": false
  }
 ];

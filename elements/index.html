@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Periodic Table — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=d9b51fc4">
+<script src="../assets/kit.js?v=673f8376"></script>
+<style>
+.ptwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+.pt{display:grid;grid-template-columns:repeat(18,minmax(30px,1fr));gap:3px;min-width:560px}
+.pt .el{position:relative;aspect-ratio:1/1.18;border:1px solid transparent;border-radius:6px;background:var(--c);color:#111;padding:2px 3px;cursor:pointer;font:inherit;text-align:center;display:flex;flex-direction:column;justify-content:center;line-height:1.05;min-width:0}
+.pt .el .z{font-size:9px;opacity:.7;line-height:1;margin-bottom:1px}
+.pt .el .s{font-weight:700;font-size:clamp(11px,1.6vw,19px)}
+.pt .el .n{font-size:8px;opacity:.8;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:none}
+@media (min-width:1100px){.pt .el .n{display:block}}
+.pt .el.dim{opacity:.18}
+.pt .el.sel{outline:3px solid var(--fg);outline-offset:1px;z-index:1}
+.pt .el.blank .s,.pt .el.blank .n,.pt .el.blank .z{visibility:hidden}
+.pt .el.ok{outline:3px solid #2e7d32;outline-offset:1px}.pt .el.no{outline:3px solid #c62828;outline-offset:1px}
+.pt .gap{grid-column:1/-1;height:8px}
+.pt .ph{display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--mut);border:1px dashed var(--line);border-radius:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.legend button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;background:var(--bg);padding:3px 10px 3px 4px;font-size:13px;cursor:pointer}
+.legend button i{width:16px;height:16px;border-radius:50%;background:var(--c)}
+.legend button[aria-pressed=true]{border-color:var(--fg)}
+.card{display:grid;grid-template-columns:96px 1fr;gap:14px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+.card .tile{aspect-ratio:1;border-radius:10px;background:var(--c);color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card .tile b{font-size:38px;line-height:1}.card .tile small{font-size:12px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0;font-size:14px}.card dt{color:var(--mut)}.card dd{margin:0}
+.card h3{margin:0 0 6px;font-size:20px}
+.qsym{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:120px;height:130px;border-radius:12px;background:var(--c,#ddd);color:#111;margin:6px auto}
+.qsym b{font-size:52px;line-height:1}.qsym small{font-size:13px}
+.hidechoices .choices{display:none}
+.findq .ptwrap{margin-top:8px}
+.prompt .big.nm{font-size:clamp(26px,7vw,46px);overflow-wrap:anywhere}
+</style>
+</head>
+<body data-title="Periodic Table">
+<main>
+<p class="lead">All 118 elements: explore the table, then learn symbols, names, atomic numbers, categories and where each element lives on the table.</p>
+<div id="stats"></div>
+<div class="controls">
+  <label>Mode<div class="seg" id="mode"><button data-v="explore">Explore</button><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button></div></label>
+  <label>Set<select id="set">
+    <option value="first20">First 20 (H – Ca)</option>
+    <option value="first36">First 36 (H – Kr)</option>
+    <option value="common">Everyday elements</option>
+    <option value="main">Main groups (1, 2, 13–18)</option>
+    <option value="tm">Transition metals</option>
+    <option value="f">Lanthanides & actinides</option>
+    <option value="all">All 118</option>
+  </select></label>
+  <label class="q-only">Question<select id="ask">
+    <option value="s2n">Symbol → name</option>
+    <option value="n2s">Name → symbol</option>
+    <option value="z">Atomic number → name</option>
+    <option value="place">Find it on the table</option>
+    <option value="cat">Which family?</option>
+    <option value="mix">Mixed</option>
+  </select></label>
+  <label class="q-only">Answer by<select id="how"><option value="choice">Choosing</option><option value="type">Typing</option></select></label>
+  <label class="t-only">Questions<select id="count"><option>10</option><option selected>20</option><option>40</option><option value="0">All in the set</option></select></label>
+  <button class="btn" id="reset" type="button">Reset progress</button>
+</div>
+<div class="stage" id="stage"></div>
+<div class="how"><h2>How it works</h2><ul>
+<li><b>Explore</b> shows the whole table. Tap an element for its details, tap a family in the legend to highlight it, or search by name or symbol.</li>
+<li><b>Learn</b> asks without end and brings back what you miss (spaced repetition). <b>Test</b> asks each element once, then lets you practise only the misses.</li>
+<li><b>Find it on the table</b>: you get a name; tap where it sits. The table teaches you the pattern: groups are columns, periods are rows.</li>
+<li>Typed answers forgive capital letters, accents and tiny spelling slips (half a point). <b>Aluminum</b> and <b>Cesium</b> (US spellings) and <b>Sulphur</b> count too.</li>
+<li>Atomic weights are the IUPAC standard values (rounded). Numbers in [brackets] are the mass number of the longest-lived isotope of an element with no stable isotopes.</li>
+</ul>
+<div class="credits">Data: IUPAC standard atomic weights and names. Table layout and colours drawn for this site.</div></div>
+</main>
+<script src="data.js?v=e1ccbda0"></script>
+<script>
+(function () {
+'use strict';
+var $ = Kit.$, esc = Kit.esc;
+var CAT = {
+  alkali: ['Alkali metals', '#ff9e80'], alkaline: ['Alkaline earth metals', '#ffd180'], transition: ['Transition metals', '#f4c7d0'],
+  post: ['Post-transition metals', '#b3e5c8'], metalloid: ['Metalloids', '#c5e1a5'], nonmetal: ['Other nonmetals', '#90caf9'],
+  halogen: ['Halogens', '#a5d6f7'], noble: ['Noble gases', '#d1c4e9'], lanthanide: ['Lanthanides', '#ffe0b2'], actinide: ['Actinides', '#ffccbc'], unknown: ['Unknown properties', '#e0e0e0']
+};
+var ALT = { 13: ['Aluminum'], 55: ['Cesium'], 16: ['Sulphur'] };
+var COMMON = [1, 2, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 24, 26, 27, 28, 29, 30, 33, 35, 47, 50, 53, 54, 74, 78, 79, 80, 82, 86, 92, 94];
+var byZ = {}; ELEMENTS.forEach(function (e) { byZ[e.z] = e; });
+var stats = new Kit.Stats($('#stats')), stage = $('#stage');
+var saved = Kit.store.get('elements.settings', {});
+['set', 'ask', 'how', 'count'].forEach(function (id) { if (saved[id]) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+var mode = Kit.seg($('#mode'), changed);
+if (saved.mode) mode.set(saved.mode);
+
+function inSet(e, s) {
+  switch (s) {
+    case 'first20': return e.z <= 20;
+    case 'first36': return e.z <= 36;
+    case 'common': return COMMON.indexOf(e.z) >= 0;
+    case 'main': return e.group != null && (e.group <= 2 || e.group >= 13) && e.cat !== 'unknown';
+    case 'tm': return e.cat === 'transition' || (e.group >= 3 && e.group <= 12);
+    case 'f': return e.cat === 'lanthanide' || e.cat === 'actinide';
+    default: return true;
+  }
+}
+function pool() { var s = $('#set').value; return ELEMENTS.filter(function (e) { return inSet(e, s); }); }
+/* grid position: row 1–7, plus 9 (lanthanides) and 10 (actinides) */
+function pos(e) {
+  if (e.group == null) return { col: (e.z >= 89 ? e.z - 89 : e.z - 57) + 3, row: e.z >= 89 ? 10 : 9 };
+  return { col: e.group, row: e.period };
+}
+/* draws the table; opts: onPick(e), cls(e) → extra class, blank (hide labels), only (set of z to show) */
+function table(opts) {
+  opts = opts || {};
+  var cells = [];
+  ELEMENTS.forEach(function (e) { var p = pos(e); cells.push({ e: e, col: p.col, row: p.row }); });
+  var html = '<div class="ptwrap"><div class="pt" role="grid" aria-label="Periodic table">';
+  for (var row = 1; row <= 10; row++) {
+    if (row === 8) { html += '<div class="gap"></div>'; continue; }
+    for (var col = 1; col <= 18; col++) {
+      var c = cells.filter(function (x) { return x.row === row && x.col === col; })[0];
+      if (!c) {
+        if (row === 6 && col === 3) { html += '<div class="ph" title="Lanthanides">57–71</div>'; continue; }
+        if (row === 7 && col === 3) { html += '<div class="ph" title="Actinides">89–103</div>'; continue; }
+        html += '<div></div>'; continue;
+      }
+      var e = c.e, cls = 'el' + (opts.cls ? ' ' + (opts.cls(e) || '') : '') + (opts.blank ? ' blank' : '');
+      html += '<button type="button" class="' + cls + '" data-z="' + e.z + '" style="--c:' + CAT[e.cat][1] + '" aria-label="' + (opts.blank ? 'Element at group ' + (e.group || 3) + ', period ' + e.period : esc(e.name)) + '">' +
+        '<span class="z">' + e.z + '</span><span class="s">' + esc(e.sym) + '</span><span class="n">' + esc(e.name) + '</span></button>';
+    }
+  }
+  return html + '</div></div>';
+}
+function bindTable(root, onPick) { root.querySelectorAll('.pt .el').forEach(function (b) { b.addEventListener('click', function () { onPick(byZ[+b.getAttribute('data-z')], b); }); }); }
+function card(e) {
+  return '<div class="card"><div class="tile" style="--c:' + CAT[e.cat][1] + '"><small>' + e.z + '</small><b>' + esc(e.sym) + '</b><small>' + esc(e.mass) + '</small></div>' +
+    '<div><h3>' + esc(e.name) + '</h3><dl><dt>Atomic number</dt><dd>' + e.z + '</dd><dt>Atomic weight</dt><dd>' + esc(e.mass) + '</dd>' +
+    '<dt>Family</dt><dd>' + esc(CAT[e.cat][0].replace(/s$/, '')) + '</dd><dt>Group / period</dt><dd>' + (e.group == null ? '— (f-block)' : e.group) + ' / ' + e.period + '</dd>' +
+    '<dt>At 20 °C</dt><dd>' + (e.state === 'unknown' ? 'not known (only a few atoms ever made)' : e.state) + '</dd></dl>' + (e.note ? '<p style="margin:8px 0 0">' + esc(e.note) + '</p>' : '') + '</div></div>';
+}
+
+/* ---------- explore ---------- */
+function explore() {
+  stats.reset();
+  var on = null, picked = byZ[1];
+  stage.innerHTML = '<input id="find" type="search" placeholder="Search a name or symbol" style="width:100%;height:42px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:var(--bg)">' +
+    '<div class="legend" id="legend">' + Object.keys(CAT).map(function (k) { return '<button type="button" data-k="' + k + '" aria-pressed="false" style="--c:' + CAT[k][1] + '"><i></i>' + esc(CAT[k][0]) + '</button>'; }).join('') + '</div>' +
+    '<div id="tbl"></div><div id="info"></div>';
+  function draw() {
+    var f = Kit.norm($('#find').value);
+    $('#tbl').innerHTML = table({ cls: function (e) {
+      var hit = (!on || e.cat === on) && (!f || Kit.norm(e.name).indexOf(f) === 0 || Kit.norm(e.sym) === f || String(e.z) === f);
+      return (hit ? '' : 'dim') + (picked && picked.z === e.z ? ' sel' : '');
+    } });
+    bindTable($('#tbl'), function (e) { picked = e; $('#info').innerHTML = card(e); draw(); });
+    $('#info').innerHTML = card(picked);
+  }
+  $('#legend').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    on = on === b.getAttribute('data-k') ? null : b.getAttribute('data-k');
+    $('#legend').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-k') === on)); });
+    draw();
+  });
+  $('#find').addEventListener('input', function () {
+    var f = Kit.norm($('#find').value);
+    var m = f && ELEMENTS.filter(function (e) { return Kit.norm(e.sym) === f || String(e.z) === f; })[0] || (f && ELEMENTS.filter(function (e) { return Kit.norm(e.name).indexOf(f) === 0; })[0]);
+    if (m) picked = m;
+    draw();
+  });
+  draw();
+}
+
+/* ---------- quiz ---------- */
+var kinds = ['s2n', 'n2s', 'z', 'place', 'cat'];
+function kindFor(e) { var a = $('#ask').value; if (a !== 'mix') return a; return kinds[(e.z * 7 + Math.floor(Date.now() / 1000)) % kinds.length]; }
+var quiz = new Kit.Quiz({
+  stage: stage, stats: stats, key: 'elements',
+  pool: pool,
+  id: function (e) { return e.z + '|' + $('#ask').value; },
+  mode: function () { return mode.value; },
+  count: function () { return +$('#count').value; },
+  ask: function (e, p) {
+    var k = kindFor(e), typed = $('#how').value === 'type' && k !== 'place' && k !== 'cat';
+    var others = p.length >= 6 ? p : ELEMENTS;
+    var q = { label: esc(e.name), explain: esc(e.name) + ' (' + esc(e.sym) + ') · atomic number ' + e.z + ' · ' + esc(CAT[e.cat][0].replace(/s$/, '')) + (e.note ? '. ' + esc(e.note) : '') };
+    if (k === 's2n' || k === 'z') {
+      q.prompt = k === 's2n' ? '<small>Which element has this symbol?</small><span class="qsym" style="--c:' + CAT[e.cat][1] + '"><b>' + esc(e.sym) + '</b></span>'
+        : '<small>Which element has atomic number</small><span class="big">' + e.z + '</span>';
+      q.answer = esc(e.name); q.plain = e.name; q.accept = ALT[e.z] || [];
+      if (!typed) q.choices = Kit.options(esc(e.name), near(e, others).map(function (x) { return esc(x.name); }), 4);
+    } else if (k === 'n2s') {
+      q.prompt = '<small>What is the symbol for</small><span class="big nm">' + esc(e.name) + '</span>';
+      q.answer = esc(e.sym); q.plain = e.sym; q.strict = true;
+      if (!typed) q.choices = Kit.options(esc(e.sym), near(e, others).map(function (x) { return esc(x.sym); }), 4);
+    } else if (k === 'cat') {
+      q.prompt = '<small>Which family does this element belong to?</small><span class="big nm">' + esc(e.name) + ' (' + esc(e.sym) + ')</span>';
+      q.answer = esc(CAT[e.cat][0]); q.plain = CAT[e.cat][0];
+      q.choices = Kit.options(q.answer, Object.keys(CAT).filter(function (c) { return c !== 'unknown' || e.cat === 'unknown'; }).map(function (c) { return esc(CAT[c][0]); }), 4);
+    } else { // place: tap on the blank table; hidden choice buttons do the scoring
+      q.prompt = '<small>Tap where this element sits on the table</small><span class="big nm">' + esc(e.name) + '</span><div id="qtable"></div>';
+      q.answer = esc(e.name); q.plain = e.name;
+      q.choices = ELEMENTS.map(function (x) { return esc(x.name); });
+      q.after = function (st) {
+        st.classList.add('hidechoices', 'findq');
+        $('#qtable').innerHTML = table({ blank: true });
+        bindTable($('#qtable'), function (picked, btn) {
+          var i = q.choices.indexOf(esc(picked.name)), cb = st.querySelector('.choices button[data-i="' + i + '"]');
+          if (cb && !cb.disabled) cb.click();
+        });
+      };
+    }
+    if (typed) { q.type = 'type'; delete q.choices; } else q.type = 'choice';
+    q.kind = k;
+    return q;
+  },
+  onShowAnswer: function (e, res, st) {
+    st.classList.remove('hidechoices');
+    var tb = st.querySelector('#qtable');
+    if (tb) {
+      st.querySelector('.choices').style.display = 'none';
+      var right = tb.querySelector('.el[data-z="' + e.z + '"]');
+      if (right) { right.classList.remove('blank'); right.classList.add('ok'); }
+      var wrong = st.querySelector('.choices button.wrong');
+      if (wrong) { var wz = ELEMENTS[+wrong.getAttribute('data-i')].z, wb = tb.querySelector('.el[data-z="' + wz + '"]'); if (wb) { wb.classList.remove('blank'); wb.classList.add('no'); } }
+    }
+  }
+});
+/* distractors that look alike: same family or nearby numbers first */
+function near(e, list) {
+  var sorted = list.filter(function (x) { return x.z !== e.z; }).sort(function (a, b) {
+    var sa = (a.cat === e.cat ? 0 : 20) + Math.abs(a.z - e.z) + (a.sym[0] === e.sym[0] ? -8 : 0);
+    var sb = (b.cat === e.cat ? 0 : 20) + Math.abs(b.z - e.z) + (b.sym[0] === e.sym[0] ? -8 : 0);
+    return sa - sb;
+  });
+  return Kit.shuffle(sorted.slice(0, 8)).slice(0, 6);
+}
+
+function changed() {
+  var s = { mode: mode.value }; ['set', 'ask', 'how', 'count'].forEach(function (id) { s[id] = $('#' + id).value; });
+  Kit.store.set('elements.settings', s);
+  document.querySelectorAll('.q-only').forEach(function (x) { x.classList.toggle('hide', mode.value === 'explore'); });
+  document.querySelectorAll('.t-only').forEach(function (x) { x.classList.toggle('hide', mode.value !== 'test'); });
+  stage.classList.remove('hidechoices', 'findq');
+  if (mode.value === 'explore') explore(); else quiz.start();
+}
+$('#reset').addEventListener('click', function () { if (confirm('Forget your saved progress for this tool?')) { quiz.boxes.clear(); changed(); } });
+changed();
+})();
+</script>
+</body>
+</html>
