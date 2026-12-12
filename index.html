@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="/apps/intro/intro.js"></script>
+<script src="/apps/intro/intro.js?v=3"></script>
 <meta name="description" content="Learning — 31 small tools to learn by practising: anatomy, geography, nature, languages, skills and games. Open, download or read each one.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#030303" id="themeColor">
@@ -62,7 +62,7 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:480px){.navbtn{padding:0 10px}select{max-width:34vw}}
 </style>
-<link rel="stylesheet" href="/apps/crb.css?v=2">
+<link rel="stylesheet" href="/apps/crb.css?v=3">
 </head>
 <body>
 <div class="wrap">
@@ -75,6 +75,7 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
       <a class="navbtn" href="/learning/" aria-current="page" style="border-color:currentColor">Learning</a>
       <a class="navbtn" href="/research/" data-t="research">Research</a>
       <a class="navbtn" href="/games/" data-t="games">Games</a>
+      <a class="navbtn" href="/DIY/">DIY</a>
       <a class="navbtn" href="/apps/crimson/renderer/" title="Crimson in your browser">Crimson</a>
       <a class="navbtn" href="/OLLM/" title="OLLM, the local AI workspace">OLLM</a>
       <label class="vh" for="lang" data-t="language">Language</label>
@@ -114,6 +115,8 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
 <script src="i18n.js?v=4e5a94e3"></script>
 <script>(function(I){if(!I)return;var A={en:"Apps",de:"Apps",tr:"Uygulamalar",es:"Aplicaciones",fr:"Applications",it:"App",pt:"Apps",nl:"Apps",pl:"Aplikacje",ru:"Приложения",uk:"Застосунки"};for(var k in A)if(I[k])I[k].apps=A[k];if(I.en&&!I.en.apps)I.en.apps="Apps";})(window.LEARNING_I18N);</script>
 <script src="i18n-tools.js?v=abacde1c"></script>
+<script src="/Claude/plain/projects.js?v=ef67e6073e"></script>
+<script src="/Claude/plain/sections.js?v=1"></script>
 <script src="tools.js?v=d756173f"></script>
 <script src="assets/zip.js?v=6e1a3faa"></script>
 <script>
@@ -135,8 +138,12 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
   }
   var lang = pickLang();
   function t(k, v) { var s = (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; if (v) for (var x in v) s = s.replace('{' + x + '}', v[x]); return s; }
+  const courseTags = {'bio-genetik':'Science','anatomy-3d':'Anatomy','mathe-klar':'Science','lingua-local':'Languages','der-die-das':'Languages','fluent-path':'Languages'};
+  T = T.concat(((window.CRB_CATALOG || {}).learning || []).map(p => ({
+    id:p.id, title:p.name, desc:p.desc.en, tag:courseTags[p.id] || 'Computing', project:p
+  })));
   function title(x) { var o = TI[lang] && TI[lang][x.id]; return o ? o[0] : x.title; }
-  function desc(x) { var o = TI[lang] && TI[lang][x.id]; return o ? o[1] : x.desc; }
+  function desc(x) { if (x.project) return x.project.desc[lang] || x.desc; var o = TI[lang] && TI[lang][x.id]; return o ? o[1] : x.desc; }
   function tagName(g) { return g === 'All' ? t('all') : t('t_' + g) === 't_' + g ? g : t('t_' + g); }
   function fillLangSelect() {
     var html = '';
@@ -195,6 +202,13 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
   var current = null;
   function fill(x) {
     $('dName').textContent = title(x); $('dDesc').textContent = desc(x); $('dMeta').textContent = tagName(x.tag);
+    if (x.project) {
+      $('dActions').innerHTML = '<a class="primary" href="' + esc(x.project.open) + '">' + esc(t('open')) + '</a>' +
+        '<a href="/Claude/#' + esc(x.id) + '">' + esc(t('zip')) + ' / HTML</a>' +
+        '<a href="https://github.com/brknue/Claude/tree/main/' + esc(x.id) + '">GitHub</a>';
+      $('dNotes').textContent = '';
+      return;
+    }
     var a = [];
     a.push('<a class="primary" href="' + esc(x.id) + '/" target="_blank" rel="noopener">' + esc(t('open')) + '</a>');
     a.push('<button type="button" id="zipBtn">' + esc(t('zip')) + ' · ' + size(x.bytes) + '</button>');
