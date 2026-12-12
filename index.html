@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="/apps/intro/intro.js?v=3"></script>
+<script src="/apps/intro/intro.js?v=5"></script>
 <meta name="description" content="Learning — 31 small tools to learn by practising: anatomy, geography, nature, languages, skills and games. Open, download or read each one.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#030303" id="themeColor">
@@ -62,7 +62,8 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:480px){.navbtn{padding:0 10px}select{max-width:34vw}}
 </style>
-<link rel="stylesheet" href="/apps/crb.css?v=3">
+<link rel="stylesheet" href="/apps/crb.css?v=5">
+<script defer src="/apps/directory.js?v=1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -84,7 +85,8 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
     </div>
   </header>
   <main>
-    <h1 class="vh">Learning</h1>
+    <h1 class="crb-heading">Learning</h1>
+    <div id="resumeRow" hidden style="margin-bottom:18px"><a class="crb-extra" style="display:inline-block" id="resume"></a> <button class="crb-extra" type="button" id="forget">×</button></div>
     <label class="vh" for="q" data-t="search">Search tools</label>
     <input class="search" id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search tools">
     <div class="bar">
@@ -189,7 +191,21 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
   $('vGrid').onclick = function () { view = 'grid'; store.set('view', view); applyView(); };
   /* list */
   function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function resumeLesson(){
+    const x=T.find(v=>v.id===store.get('recentLesson'));
+    $('resumeRow').hidden=!x;
+    if(!x)return;
+    $('resume').href=x.project?x.project.open:x.id+'/';
+    $('resume').textContent=(({de:'Weiterlernen',tr:'Devam et',es:'Continuar',fr:'Continuer'})[lang]||'Continue')+' · '+title(x)+' →';
+    $('forget').setAttribute('aria-label',({de:'Entfernen',tr:'Kaldır',es:'Quitar',fr:'Retirer'})[lang]||'Remove shortcut');
+  }
+  $('forget').onclick=()=>{store.set('recentLesson','');resumeLesson()};
+  $('dActions').addEventListener('click',e=>{
+    if(current&&e.target.closest('a.primary')){store.set('recentLesson',current.id);resumeLesson()}
+  });
+  window.addEventListener('pageshow',resumeLesson);
   function render() {
+    resumeLesson();
     var words = norm($('q').value).split(/\s+/).filter(Boolean);
     var list = T.filter(function (x) { var h = norm(title(x) + ' ' + desc(x) + ' ' + tagName(x.tag) + ' ' + x.title + ' ' + x.desc + ' ' + x.tag + ' ' + x.id); return (tag === 'All' || x.tag === tag) && words.every(function (w) { return h.indexOf(w) >= 0; }); });
     $('items').innerHTML = list.map(function (x) { return '<li class="item"><button type="button" data-id="' + esc(x.id) + '"><span class="name">' + esc(title(x)) + '</span><span class="desc">' + esc(desc(x)) + '</span><span class="meta">' + esc(tagName(x.tag)) + '</span></button></li>'; }).join('');
