@@ -342,6 +342,17 @@ var Kit = (function () {
     return root;
   };
 
+  /* Daily activity for the progress page (progress/): answers per day and per tool. */
+  K.today = function (d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  K.logActivity = function (ok) {
+    var a = K.store.get('activity', { days: {}, tools: {} }), day = K.today();
+    var seg = location.pathname.replace(/\/index\.html$/, '/').split('/').filter(Boolean), id = (seg.slice(-1)[0] || '').replace(/\.html$/, '');
+    a.days[day] = (a.days[day] || 0) + 1;
+    var t = a.tools[id] = a.tools[id] || { n: 0, ok: 0 };
+    t.n++; if (ok) t.ok++; t.last = day;
+    K.store.set('activity', a);
+  };
+
   /* Stats bar: accuracy, time, streak, done */
   K.Stats = function (el) {
     var s = this;
@@ -359,6 +370,7 @@ var Kit = (function () {
       else { s.wrong++; s.streak = 0; }
       s.best = Math.max(s.best, s.streak);
       s.paint();
+      K.logActivity(result !== 'wrong');
     };
     s.score = function () { return s.right + s.half / 2; };
     s.stop = function () { s.running = false; s.elapsed = s.t0 ? Date.now() - s.t0 : 0; };

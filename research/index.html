@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Research Quizzes — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css?v=d9b51fc4">
+<script src="../assets/kit.js?v=72cb121e"></script>
+</head>
+<body data-title="Research Quizzes">
+<main></main>
+<script src="data.js?v=309178da"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = Kit.esc, $ = Kit.$, Q = window.RESEARCH_QUIZ, papers = Object.keys(Q);
+  var items = [];
+  papers.forEach(function (p) { Q[p].forEach(function (r, i) { items.push({ id: p + '#' + i, group: p, q: r[0], a: r[1], w: r.slice(2) }); }); });
+  var saved = Kit.store.get('research.settings', {});
+  var wrap = Kit.el('div');
+  wrap.innerHTML = '<p class="lead">Zehn Fragen zu jedem <a href="/research/">Research Paper</a> (auf Deutsch, aus den „Einfach erklärt“-Versionen). ' + items.length + ' Fragen insgesamt.</p>' +
+    '<div id="stats"></div><div class="controls">' +
+    '<label>Mode<div class="seg" id="mode"><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button></div></label>' +
+    '<label>Paper<select id="group"><option value="">Alle</option>' + papers.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select></label>' +
+    '<label class="t-only">Questions<select id="count"><option>10</option><option>25</option><option>50</option><option value="0">All</option></select></label>' +
+    '<button class="btn" id="reset" type="button">Reset progress</button></div>' +
+    '<div class="stage" id="stage"></div>' +
+    '<div class="how"><h2>How it works</h2><ul><li><b>Learn</b> uses spaced repetition: what you miss comes back sooner.</li><li><b>Test</b> asks each question once; then practise the misses.</li><li>Keys: <kbd>1</kbd>–<kbd>4</kbd> to choose, <kbd>Enter</kbd> for the next question.</li></ul></div>';
+  document.querySelector('main').appendChild(wrap);
+  var stats = new Kit.Stats($('#stats'));
+  var mode = Kit.seg($('#mode'), changed);
+  ['group', 'count'].forEach(function (id) { if (saved[id] != null) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
+  if (saved.mode) mode.set(saved.mode);
+  var quiz = new Kit.Quiz({
+    stage: $('#stage'), stats: stats, key: 'research',
+    pool: function () { var g = $('#group').value; return items.filter(function (it) { return !g || it.group === g; }); },
+    id: function (it) { return it.id; },
+    mode: function () { return mode.value; },
+    count: function () { return +$('#count').value; },
+    ask: function (it) {
+      return { type: 'choice', prompt: '<small>' + esc(it.group) + '</small>' + esc(it.q), label: esc(it.q), answer: esc(it.a), plain: it.a,
+        choices: Kit.options(esc(it.a), it.w.map(esc), 4) };
+    }
+  });
+  function changed() {
+    Kit.store.set('research.settings', { group: $('#group').value, count: $('#count').value, mode: mode.value });
+    $('#count').parentNode.classList.toggle('hide', mode.value !== 'test');
+    quiz.start();
+  }
+  $('#reset').addEventListener('click', function () { if (confirm('Forget your saved progress for this tool?')) { quiz.boxes.clear(); changed(); } });
+  changed();
+})();
+</script>
+</body>
+</html>

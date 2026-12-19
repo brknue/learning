@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Progress — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css">
+<script src="../assets/kit.js"></script>
+<style>
+.pg{max-width:900px;margin:0 auto;padding:16px}
+.big{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.big div{flex:1 1 140px;border:1px solid var(--line);border-radius:8px;padding:12px}
+.big b{display:block;font-size:28px;color:var(--head)}
+.days{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin:8px 0 20px}
+.days i{aspect-ratio:1;border-radius:3px;background:var(--line)}
+.days i.l1{background:color-mix(in srgb,var(--acc) 35%,transparent)}.days i.l2{background:color-mix(in srgb,var(--acc) 65%,transparent)}.days i.l3{background:var(--acc)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:500}
+td a{color:var(--acc)}
+</style>
+</head>
+<body data-title="Progress">
+<main class="pg">
+  <p class="lead">Your practice across every learning tool. Counted from the day this page was added; stored only in this browser.</p>
+  <div class="big"><div><b id="streak">0</b>day streak</div><div><b id="best">0</b>best streak</div><div><b id="total">0</b>answers</div><div><b id="tools">0</b>tools used</div></div>
+  <h2>Last 30 days</h2>
+  <div class="days" id="days" role="img"></div>
+  <h2>By tool</h2>
+  <table><thead><tr><th>Tool</th><th>Answers</th><th>Right</th><th>Last practised</th></tr></thead><tbody id="rows"></tbody></table>
+  <p id="empty" class="lead" hidden>Nothing yet. Open any tool and answer a few questions; it shows up here.</p>
+</main>
+<script src="../tools.js"></script>
+<script>
+(function () {
+  var a = Kit.store.get('activity', { days: {}, tools: {} }), $ = function (id) { return document.getElementById(id); };
+  var title = {}; (window.LEARNING_TOOLS || []).forEach(function (t) { title[t.id] = t.title; });
+  // streaks: consecutive days with at least one answer (today may still be empty)
+  var d = new Date(), streak = 0;
+  if (!a.days[Kit.today(d)]) d.setDate(d.getDate() - 1);
+  while (a.days[Kit.today(d)]) { streak++; d.setDate(d.getDate() - 1); }
+  var keys = Object.keys(a.days).sort(), best = 0, run = 0, prev = null;
+  keys.forEach(function (k) { var t = new Date(k + 'T12:00'); run = prev && (t - prev) < 1.5 * 864e5 ? run + 1 : 1; best = Math.max(best, run); prev = t; });
+  var total = keys.reduce(function (s, k) { return s + a.days[k]; }, 0);
+  $('streak').textContent = streak; $('best').textContent = best; $('total').textContent = total; $('tools').textContent = Object.keys(a.tools).length;
+  var days = $('days'), x = new Date(), lbl = []; x.setDate(x.getDate() - 29);
+  for (var i = 0; i < 30; i++) {
+    var k = Kit.today(x), n = a.days[k] || 0, el = document.createElement('i');
+    el.className = n >= 50 ? 'l3' : n >= 20 ? 'l2' : n ? 'l1' : ''; el.title = k + ': ' + n;
+    days.appendChild(el); if (n) lbl.push(k + ' ' + n); x.setDate(x.getDate() + 1);
+  }
+  days.setAttribute('aria-label', lbl.length ? 'Answers per day: ' + lbl.join(', ') : 'No answers in the last 30 days');
+  var ids = Object.keys(a.tools).sort(function (p, q) { return (a.tools[q].last || '').localeCompare(a.tools[p].last || ''); });
+  $('empty').hidden = ids.length > 0;
+  $('rows').innerHTML = ids.map(function (id) {
+    var t = a.tools[id];
+    return '<tr><td><a href="../' + Kit.esc(id) + '/">' + Kit.esc(title[id] || id) + '</a></td><td>' + t.n + '</td><td>' + Math.round(t.ok / t.n * 100) + '%</td><td>' + Kit.esc(t.last || '') + '</td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>
