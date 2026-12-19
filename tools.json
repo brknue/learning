@@ -1,4 +1,5 @@
 [
+ {"id": "body", "title": "Body Explorer", "tag": "Anatomy", "desc": "Skeleton, muscles and organs in one 3D body: pick a system, peel the layers, tap any part."},
  {"id": "bones", "title": "Bone Atlas", "tag": "Anatomy", "desc": "Every bone of the skeleton in 3D: turn it, zoom in, tap a bone. X-ray, peel mode and the old 2D diagrams too."},
  {"id": "landmarks", "title": "Bone Landmarks", "tag": "Anatomy", "desc": "Heads, tubercles, fossae and processes on the shoulder and arm bones."},
  {"id": "brain", "title": "Brain Atlas", "tag": "Anatomy", "desc": "The brain in 3D: gyri, deep nuclei, brainstem, cerebellum and the ventricles."},
@@ -31,6 +32,7 @@
  {"id": "poker", "title": "Poker Trainer", "tag": "Games", "desc": "Hand ranks, starting hands by seat, outs, odds and pot odds."},
  {"id": "chess", "title": "Chess Openings", "tag": "Games", "desc": "Play 12 famous openings against the book; it stops you at your first mistake."},
  {"id": "code", "title": "Code Atlas", "tag": "Computing", "desc": "Computer science and cybersecurity from zero: 40 lessons, real Python in the browser, auto-graded challenges, a code workspace and a cyber lab."},
+ {"id": "research", "title": "Research Quizzes", "tag": "Science", "desc": "Ten questions on each of the 15 research papers (in German): lithium, cobalt, rare earths, hydrogen and more."},
  {"id": "elements", "title": "Periodic Table", "tag": "Science", "desc": "All 118 elements: symbols, names, atomic numbers, families, and where each one sits on the table."},
  {"id": "notes", "title": "Music Notes", "tag": "Skills", "desc": "Read music: notes on the treble and bass staff, keys on the piano, key signatures and intervals by sight and by ear."},
  {"id": "maths", "title": "Mental Maths", "tag": "Skills", "desc": "Times tables, adding, subtracting, squares, percentages, fractions and powers of two – timed drills, a 60-second sprint and the tricks behind them."}

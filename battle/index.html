@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Quiz Battle — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css">
+<script src="../assets/kit.js"></script>
+<style>
+.bt{max-width:620px;margin:0 auto;padding:16px}
+.bt .choices{display:grid;gap:8px}.bt .choices button{min-height:48px;text-align:left;padding:10px 14px}
+.bt .vs{font-size:22px;color:var(--head);margin:12px 0}
+.bt input,.bt select{width:100%;min-height:44px;margin:6px 0 12px;padding:0 10px;font:inherit;font-size:16px;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:8px}
+.bt .ok{border-color:var(--acc)!important}.bt .bad{opacity:.45}
+</style>
+</head>
+<body data-title="Quiz Battle">
+<main class="bt" id="app"></main>
+<script src="../capitals/data.js"></script>
+<script src="../research/data.js"></script>
+<script>
+/* Two players race the same 10 questions: the link carries the quiz, a seed and the first player's result.
+   No server: each player plays on their own device and the result link is shared back. */
+(function () {
+  'use strict';
+  var esc = Kit.esc, app = document.getElementById('app'), N = 10;
+  var SOURCES = {
+    capitals: { name: 'World Capitals', make: function () { return COUNTRIES.map(function (c) { return { q: 'What is the capital of ' + c.country + '?', a: c.capital, pool: 'cap' }; }); } }
+  };
+  Object.keys(window.RESEARCH_QUIZ || {}).forEach(function (p, i) {
+    SOURCES['r' + i] = { name: 'Research: ' + p, make: function () { return RESEARCH_QUIZ[p].map(function (r) { return { q: r[0], a: r[1], w: r.slice(2) }; }); } };
+  });
+  function rng(seed) { var a = seed >>> 0; return function () { a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function shuffle(a, r) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(r() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  // same source + seed → same questions and same option order on every device
+  function questions(src, seed) {
+    var r = rng(seed), all = SOURCES[src].make(), qs = shuffle(all, r).slice(0, N);
+    return qs.map(function (q) {
+      var wrong = q.w || shuffle(all.filter(function (x) { return x.a !== q.a; }), r).slice(0, 3).map(function (x) { return x.a; });
+      return { q: q.q, a: q.a, opts: shuffle([q.a].concat(wrong.slice(0, 3)), r) };
+    });
+  }
+  function fmt(ms) { var s = Math.round(ms / 100) / 10; return s.toFixed(1) + 's'; }
+  function link(src, seed, rival) { return location.origin + location.pathname + '#' + [src, seed].concat(rival ? [encodeURIComponent(rival.name), rival.score, rival.ms] : []).join('/'); }
+  function parse() {
+    var p = location.hash.slice(1).split('/');
+    if (!SOURCES[p[0]] || !(+p[1] >= 0)) return null;
+    return { src: p[0], seed: +p[1], rival: p[2] ? { name: decodeURIComponent(p[2]).slice(0, 16), score: +p[3] || 0, ms: +p[4] || 0 } : null };
+  }
+  function home() {
+    var name = Kit.store.get('name', '');
+    app.innerHTML = '<p class="lead">Challenge a friend: you both get the same ' + N + ' questions. Play, then send your result link; your friend plays the same quiz and sees who won.</p>' +
+      '<label>Your name<input id="nm" maxlength="16" value="' + esc(name) + '"></label>' +
+      '<label>Quiz<select id="src">' + Object.keys(SOURCES).map(function (k) { return '<option value="' + k + '">' + esc(SOURCES[k].name) + '</option>'; }).join('') + '</select></label>' +
+      '<button class="btn primary" id="go" type="button">Start battle</button>';
+    document.getElementById('go').onclick = function () {
+      Kit.store.set('name', document.getElementById('nm').value.trim().slice(0, 16));
+      location.hash = document.getElementById('src').value + '/' + Math.floor(Math.random() * 1e9);
+    };
+  }
+  function play(g) {
+    var qs = questions(g.src, g.seed), i = 0, score = 0, t0 = 0, name = Kit.store.get('name', '') || 'Player';
+    app.innerHTML = '<p class="lead">' + esc(SOURCES[g.src].name) + (g.rival ? ' · <b>' + esc(g.rival.name) + '</b> scored ' + g.rival.score + '/' + N + ' in ' + fmt(g.rival.ms) + '. Beat that!' : '') + '</p>' +
+      (Kit.store.get('name', '') ? '' : '<label>Your name<input id="nm" maxlength="16"></label>') +
+      '<button class="btn primary" id="go" type="button">Ready – go!</button>';
+    document.getElementById('go').onclick = function () {
+      var nm = document.getElementById('nm'); if (nm && nm.value.trim()) { name = nm.value.trim().slice(0, 16); Kit.store.set('name', name); }
+      t0 = Date.now(); ask();
+    };
+    function ask() {
+      if (i >= qs.length) return done();
+      var q = qs[i];
+      app.innerHTML = '<p class="v3count">Question ' + (i + 1) + ' / ' + N + ' · ' + score + ' right</p><p class="prompt">' + esc(q.q) + '</p><div class="choices">' +
+        q.opts.map(function (o, k) { return '<button class="btn" type="button" data-k="' + k + '">' + (k + 1) + '. ' + esc(o) + '</button>'; }).join('') + '</div>';
+      app.querySelectorAll('[data-k]').forEach(function (b) {
+        b.onclick = function () {
+          var ok = q.opts[+b.getAttribute('data-k')] === q.a; if (ok) score++;
+          app.querySelectorAll('[data-k]').forEach(function (x) { x.disabled = true; x.classList.add(q.opts[+x.getAttribute('data-k')] === q.a ? 'ok' : 'bad'); });
+          i++; setTimeout(ask, ok ? 350 : 1000);
+        };
+      });
+    }
+    function done() {
+      var ms = Date.now() - t0, me = { name: name, score: score, ms: ms }, r = g.rival, verdict = '';
+      if (r) verdict = score > r.score || (score === r.score && ms < r.ms) ? '🏆 You beat ' + esc(r.name) + '!' : score === r.score && ms === r.ms ? '🤝 A draw!' : '😅 ' + esc(r.name) + ' wins this one.';
+      var url = link(g.src, g.seed, me), text = name + ' scored ' + score + '/' + N + ' in ' + fmt(ms) + ' (' + SOURCES[g.src].name + '). Can you beat it?';
+      app.innerHTML = '<p class="vs">' + esc(name) + ': ' + score + '/' + N + ' in ' + fmt(ms) + (r ? '<br>' + esc(r.name) + ': ' + r.score + '/' + N + ' in ' + fmt(r.ms) : '') + '</p>' +
+        (verdict ? '<p class="lead">' + verdict + '</p>' : '') +
+        '<p>Send this link so the next player races the same questions against your score:</p><input id="lnk" readonly value="' + esc(url) + '">' +
+        '<button class="btn primary" id="share" type="button">' + (navigator.share ? 'Share' : 'Copy link') + '</button> <a class="btn" href="#">New battle</a>';
+      document.getElementById('share').onclick = function () {
+        if (navigator.share) navigator.share({ text: text, url: url }).catch(function () {});
+        else { var l = document.getElementById('lnk'); l.select(); (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.resolve(document.execCommand('copy'))); }
+      };
+    }
+  }
+  function route() { var g = parse(); if (g) play(g); else home(); }
+  window.addEventListener('hashchange', route);
+  route();
+})();
+</script>
+</body>
+</html>
