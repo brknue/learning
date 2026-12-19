@@ -186,7 +186,7 @@ footer{color:var(--mut);font-size:13px;padding:28px 0 8px;display:flex;flex-wrap
   function paintTags() { $('tags').innerHTML = tags.map(function (g) { return '<button type="button" data-g="' + esc(g) + '" aria-pressed="' + (g === tag) + '">' + esc(tagName(g)) + '</button>'; }).join(''); }
   $('tags').onclick = function (e) { var b = e.target.closest('[data-g]'); if (!b) return; tag = b.getAttribute('data-g'); store.set('tag', tag); $('tags').querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); render(); };
   /* view */
-  var view = store.get('view') === 'grid' ? 'grid' : 'list';
+  var view = (store.get('view') || (matchMedia('(min-width: 900px)').matches ? 'grid' : 'list')) === 'grid' ? 'grid' : 'list'; // grid by default on big screens
   function applyView() { document.body.classList.toggle('grid', view === 'grid'); $('vList').setAttribute('aria-pressed', String(view === 'list')); $('vGrid').setAttribute('aria-pressed', String(view === 'grid')); }
   $('vList').onclick = function () { view = 'list'; store.set('view', view); applyView(); };
   $('vGrid').onclick = function () { view = 'grid'; store.set('view', view); applyView(); };
