@@ -1,4 +1,5 @@
-/* 3D atlas page: Kit.atlas3d({ key, lead, how, noun, nouns, regions: [[label, [groups]]], info: { name: note }, twoD: '2d/' })
+/* 3D atlas page: Kit.atlas3d({ key, lead, how, noun, nouns, regions: [[label, [groups]]], info: { name: note }, twoD: '2d/', systems: true })
+   systems: adds a "Which system?" quiz (groups named "Skeleton · …", "Muscles · …", "Organs · <system>").
    Uses window.MODEL3D (from the tool's model.js) and assets/viewer3d.js.
    Quiz names are part names; left and right copies share a name, and tapping either one counts. */
 Kit.atlas3d = function (cfg) {
@@ -10,7 +11,7 @@ Kit.atlas3d = function (cfg) {
   var wrap = Kit.el('div');
   wrap.innerHTML = '<p class="lead">' + cfg.lead + '</p><div id="stats"></div>' +
     '<div class="controls">' +
-    '<label>Mode<div class="seg" id="mode"><button data-v="explore" aria-pressed="true">Explore</button><button data-v="find">Find it</button><button data-v="name">Name it</button></div></label>' +
+    '<label>Mode<div class="seg" id="mode"><button data-v="explore" aria-pressed="true">Explore</button><button data-v="find">Find it</button><button data-v="name">Name it</button>' + (cfg.systems ? '<button data-v="system">Which system?</button>' : '') + '</div></label>' +
     '<label>Region<select id="region">' + regions.map(function (r, i) { return '<option value="' + i + '">' + esc(r[0]) + '</option>'; }).join('') + '</select></label>' +
     '<label class="o-quiz">Session<select id="qmode"><option value="learn">Learn</option><option value="test">Test</option></select></label>' +
     '<label class="o-type">Answer by<select id="how"><option value="choice">Picking</option><option value="type">Typing</option></select></label>' +
@@ -192,17 +193,36 @@ Kit.atlas3d = function (cfg) {
     onShowAnswer: function (n, res) { light(n, res === 'wrong' ? COL.bad : COL.ok); var i = byName[n][0]; showCard(i); }
   });
 
+  // ---- which system? (Body Explorer) ----
+  function systemOf(n) {
+    var g = P[byName[n][0]].group.split(' · ');
+    return g[0] === 'Skeleton' ? 'Skeletal system' : g[0] === 'Muscles' ? 'Muscular system' : g[1] === 'Heart' ? 'Circulatory system' : (g[1] || g[0]) + ' system';
+  }
+  var sysQuiz = cfg.systems && new Kit.Quiz({
+    stage: qbox, stats: stats, key: cfg.key + '.s',
+    pool: function () { return namesIn(); }, id: function (n) { return n; },
+    mode: function () { return $('#qmode').value; }, count: function () { return +$('#count').value; },
+    ask: function (n, pool) {
+      view.clearColors(); showCard(-1); light(n, COL.ask); focusName(n);
+      var a = systemOf(n), all = {}; P.forEach(function (p) { all[systemOf(p.name)] = 1; });
+      return { type: 'choice', prompt: '<small>Which system?</small>Which body system does the <b>' + esc(n) + '</b> (lit in orange) belong to?', label: esc(n), answer: esc(a), plain: a,
+        choices: Kit.options(esc(a), Object.keys(all).filter(function (x) { return x !== a; }).map(esc), 4) };
+    },
+    onShowAnswer: function (n, res) { light(n, res === 'wrong' ? COL.bad : COL.ok); showCard(byName[n][0]); }
+  });
+
   function changed() {
     var s = { mode: mode.value }; ['region', 'how', 'qmode', 'count'].forEach(function (id) { s[id] = $('#' + id).value; });
     Kit.store.set(cfg.key + '.settings', s);
     var m = mode.value;
-    document.querySelector('.o-type').classList.toggle('hide', m !== 'name');
+    document.querySelector('.o-type').classList.toggle('hide', m !== 'name');   // "Which system?" is always picking
     document.querySelector('.o-quiz').classList.toggle('hide', m === 'explore');
     document.querySelector('.o-count').classList.toggle('hide', m === 'explore' || $('#qmode').value !== 'test');
     tap = null; applyVisible();
     var names = namesIn(); view.focus([].concat.apply([], names.map(function (n) { return byName[n]; })));
     if (m === 'explore') explore();
     else if (m === 'find') startFind();
+    else if (m === 'system' && sysQuiz) { tap = function () {}; sysQuiz.start(); }
     else { tap = function () {}; quiz.start(); }
   }
   changed();

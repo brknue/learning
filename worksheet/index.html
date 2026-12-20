@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Worksheets — Learning</title>
+<link rel="stylesheet" href="../assets/kit.css">
+<script src="../assets/kit.js"></script>
+<style>
+.ws{max-width:760px;margin:0 auto;padding:16px}
+.ws label{display:block;margin:8px 0}.ws select,.ws input{width:100%;min-height:44px;margin-top:4px;padding:0 10px;font:inherit;font-size:16px;background:var(--bg);color:inherit;border:1px solid var(--line);border-radius:8px}
+.sheet{background:#fff;color:#000;padding:24px;border:1px solid var(--line);border-radius:8px;margin-top:16px;font:15px/1.45 Georgia,serif}
+.sheet h2{margin:0 0 4px;color:#000}.sheet .meta{display:flex;gap:24px;margin:8px 0 16px}.sheet .meta span{flex:1;border-bottom:1px solid #000;padding-bottom:2px}
+.sheet ol{padding-left:24px}.sheet li{margin:0 0 12px;break-inside:avoid}.sheet .opts{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;margin-top:4px}
+.key{break-before:page;margin-top:28px;border-top:2px dashed #999;padding-top:16px}.key ol{columns:2}.key li{margin:0 0 4px}
+@media print{body>*:not(main){display:none!important}.ws>*:not(.sheet){display:none!important}.sheet{border:0;padding:0;margin:0}.ws{padding:0;max-width:none}}
+</style>
+</head>
+<body data-title="Worksheets">
+<main class="ws">
+  <p class="lead">Teacher mode: turn a quiz into a printable worksheet with an answer key on its own page. Print it, or choose <b>Save as PDF</b> in the print dialog.</p>
+  <label>Quiz<select id="src"></select></label>
+  <label>Questions<select id="n"><option>10</option><option selected>20</option><option>30</option></select></label>
+  <label>Title<input id="title" maxlength="80"></label>
+  <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="mix" type="button">🔀 New mix</button><button class="btn primary" id="print" type="button">🖨 Print / Save as PDF</button></p>
+  <div class="sheet" id="sheet"></div>
+</main>
+<script src="../capitals/data.js"></script>
+<script src="../elements/data.js"></script>
+<script src="../research/data.js"></script>
+<script src="../research/data-en.js"></script>
+<script>
+(function () {
+  'use strict';
+  var esc = Kit.esc, $ = function (id) { return document.getElementById(id); };
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
+  function others(all, right) { return shuffle(all.filter(function (x) { return x !== right; })).slice(0, 3); }
+  var caps = COUNTRIES.map(function (c) { return c.capital; }), ctry = COUNTRIES.map(function (c) { return c.country; });
+  var els = ELEMENTS.filter(function (e) { return e.z <= 92; });
+  var SOURCES = [
+    ['World Capitals', function () { return COUNTRIES.map(function (c) { return { q: 'What is the capital of ' + c.country + '?', a: c.capital, w: others(caps, c.capital) }; }); }],
+    ['World Countries', function () { return COUNTRIES.map(function (c) { return { q: c.capital + ' is the capital of which country?', a: c.country, w: others(ctry, c.country) }; }); }],
+    ['Periodic Table: symbols', function () { return els.map(function (e) { return { q: 'Which element has the symbol ' + e.sym + '?', a: e.name, w: others(els.map(function (x) { return x.name; }), e.name) }; }); }],
+    ['Periodic Table: numbers', function () { return els.map(function (e) { return { q: 'Which element has atomic number ' + e.z + '?', a: e.name, w: others(els.map(function (x) { return x.name; }), e.name) }; }); }]
+  ];
+  [['Research', window.RESEARCH_QUIZ], ['Research (English)', window.RESEARCH_QUIZ_EN || {}]].forEach(function (R) {
+    var all = []; Object.keys(R[1]).forEach(function (p) { all = all.concat(R[1][p]); });
+    SOURCES.push([R[0] + ': all papers', function () { return all.map(function (r) { return { q: r[0], a: r[1], w: r.slice(2) }; }); }]);
+    Object.keys(R[1]).forEach(function (p) { SOURCES.push([R[0] + ': ' + p, function () { return R[1][p].map(function (r) { return { q: r[0], a: r[1], w: r.slice(2) }; }); }]); });
+  });
+  $('src').innerHTML = SOURCES.map(function (s, i) { return '<option value="' + i + '">' + esc(s[0]) + '</option>'; }).join('');
+  var saved = Kit.store.get('worksheet', {}); if (saved.src != null && SOURCES[saved.src]) $('src').value = saved.src; if (saved.n) $('n').value = saved.n;
+  function make() {
+    var s = SOURCES[+$('src').value], qs = shuffle(s[1]()).slice(0, +$('n').value), L = 'ABCD';
+    if (!$('title').dataset.edited) $('title').value = s[0];
+    Kit.store.set('worksheet', { src: +$('src').value, n: $('n').value });
+    qs.forEach(function (q) { q.opts = shuffle([q.a].concat(q.w.slice(0, 3))); });
+    $('sheet').innerHTML = '<h2>' + esc($('title').value) + '</h2><div class="meta"><span>Name:</span><span>Date:</span><span>Score: ____ / ' + qs.length + '</span></div>' +
+      '<p>Circle the right answer.</p><ol>' + qs.map(function (q) { return '<li>' + esc(q.q) + '<div class="opts">' + q.opts.map(function (o, k) { return '<span>' + L[k] + ') ' + esc(o) + '</span>'; }).join('') + '</div></li>'; }).join('') + '</ol>' +
+      '<div class="key"><h2>Answer key</h2><ol>' + qs.map(function (q) { var k = q.opts.indexOf(q.a); return '<li>' + L[k] + ') ' + esc(q.a) + '</li>'; }).join('') + '</ol></div>';
+  }
+  $('src').onchange = function () { $('title').dataset.edited = ''; make(); };
+  $('n').onchange = make; $('mix').onclick = make;
+  $('title').oninput = function () { this.dataset.edited = '1'; var h = $('sheet').querySelector('h2'); if (h) h.textContent = this.value; };
+  $('print').onclick = function () { window.print(); };
+  make();
+})();
+</script>
+</body>
+</html>

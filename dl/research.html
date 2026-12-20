@@ -952,17 +952,207 @@ window.RESEARCH_QUIZ = {
 
 </script>
 <script>
+/* Research paper quizzes in English: the same 10 questions per paper as data.js, translated, matching the
+   English summaries at https://brknue.github.io/research/en/. Each row: [question, right answer, wrong, wrong, wrong]. */
+window.RESEARCH_QUIZ_EN = {
+  'Trisomy 21 (Down syndrome)': [
+    ['How many copies of chromosome 21 are there in the most common form of Down syndrome?', 'Three', 'Two', 'Four', 'One'],
+    ['How many chromosomes does a body cell then have in total?', '47', '46', '45', '48'],
+    ['What does the prefix "tri" mean?', 'Three', 'Two', 'Many', 'Missing'],
+    ['Who is to blame when a child has trisomy 21?', 'Nobody', 'The mother', 'The father', 'The diet during pregnancy'],
+    ['What makes trisomy 21 more likely?', 'The age of the pregnant woman', 'The height of the mother', 'The number of siblings', 'Where the family lives'],
+    ['About how many of 10,000 babies in Germany (2011–2015) were born with Down syndrome?', 'About 12', 'About 1', 'About 120', 'About 50'],
+    ['What is the blood test for pregnant women that hints at trisomy 21 called?', 'NIPT', 'ECG', 'MRI', 'PCR'],
+    ['What is true about an unusual result of this blood test?', 'It can be wrong', 'It is always right', 'It shows the sex for certain', 'It replaces every other test'],
+    ['What is the low muscle tone at rest that many babies with trisomy 21 have called?', 'Hypotonia', 'Hypertonia', 'Anaemia', 'Scoliosis'],
+    ['On which day is World Down Syndrome Day?', '21 March', '1 May', '3 December', '21 June']
+  ],
+  'Lithium': [
+    ['What is most of the world\'s lithium used for?', 'Batteries (88 %)', 'Glass', 'Medicine', 'Jewellery'],
+    ['Which three countries form the "lithium triangle"?', 'Chile, Argentina, Bolivia', 'Peru, Chile, Brazil', 'Bolivia, Peru, Ecuador', 'Argentina, Uruguay, Paraguay'],
+    ['What is Chile\'s most important salt flat for lithium called?', 'Salar de Atacama', 'Salar de Uyuni', 'Lake Titicaca', 'Lago General Carrera'],
+    ['How is lithium taken from the brine?', 'Brine is pumped into ponds and the sun evaporates the water', 'Blasted out of rock with explosives', 'Filtered from seawater', 'From old batteries'],
+    ['What does Chilean law treat brine as?', 'A mineral, not water', 'Drinking water', 'Waste', 'A nature reserve'],
+    ['How much does the ground of the salt flat sink each year?', '1 to 2 centimetres', '1 to 2 metres', '1 millimetre in 10 years', 'Not at all'],
+    ['Which animals have become fewer at the salt flat?', 'Flamingos', 'Penguins', 'Camels', 'Seals'],
+    ['What is the new technique "Salar Futuro" uses to save water called?', 'DLE (direct lithium extraction)', 'Fracking', 'Electrolysis', 'Open-pit mining'],
+    ['How much of a battery\'s value stays in Chile as raw material?', 'Only 4 to 7 per cent', 'About 50 per cent', 'Over 90 per cent', 'About 25 per cent'],
+    ['Where is most of the money from batteries made?', 'In Asia, mainly China', 'In Chile', 'In Bolivia', 'In Africa']
+  ],
+  'Cobalt and nickel': [
+    ['Which country supplies about 72 % of the cobalt?', 'DR Congo', 'Indonesia', 'Australia', 'Chile'],
+    ['Where does most nickel come from?', 'Indonesia', 'DR Congo', 'Norway', 'Brazil'],
+    ['According to the BGR, how many people work in small-scale cobalt mining?', 'More than 100,000', 'About 500', 'About 5,000', 'Over 10 million'],
+    ['Who mainly owns the big cobalt mines?', 'Chinese companies such as CMOC and Zijin', 'The German state', 'Small cooperatives', 'The miners themselves'],
+    ['Which company admitted bribery in Congo and paid 180 million US dollars?', 'Glencore', 'Apple', 'Tesla', 'Fairphone'],
+    ['What does the RMAP label mainly check?', 'Papers and processes at refineries', 'The safety of every shaft', 'Miners\' wages', 'The environment in the rainforest'],
+    ['What happened in 2026 in Kamilombe, where the Fair Cobalt Alliance worked?', 'The site was cleared', 'A new school was built', 'Wages were doubled', 'The mine became a nature reserve'],
+    ['How much did Fairphone pay as a premium per tonne of cobalt?', '5,000 US dollars', '50 US dollars', '500,000 US dollars', 'Nothing'],
+    ['What is most nickel from Indonesia used for?', 'Stainless steel (83 %)', 'Batteries (83 %)', 'Coins', 'Solar cells'],
+    ['What happened to the lawsuit by former child miners against Apple, Tesla and others (2024)?', 'It failed', 'The companies had to pay billions', 'It has been running since 2010', 'It was won']
+  ],
+  'Rare earths': [
+    ['Are rare earths really rare in the ground?', 'No, some are more common than copper or lead', 'Yes, rarer than gold', 'Yes, there are only a few kilos', 'They only exist in space'],
+    ['Where does the name "rare earths" come from?', 'Over 200 years ago they were only known from rare stones; "earths" meant oxides', 'They were found on the Moon', 'They cost more than gold', 'They only occur in soil'],
+    ['What is really hard about rare earths?', 'Finding deposits worth mining and separating the metals', 'They are as radioactive as uranium', 'They melt at room temperature', 'They are poisonous to touch'],
+    ['How many metals count as rare earths?', '17', '3', '50', '118'],
+    ['How much of rare-earth processing does China do?', 'Over 90 %', 'About 10 %', 'About 50 %', 'None'],
+    ['How many of its rare-earth magnets does Europe get from China?', 'About 98 %', 'About 20 %', 'About 50 %', 'None'],
+    ['How many active rare-earth mines are there in Europe?', 'None', 'About 50', 'Three in Germany', 'One in every EU country'],
+    ['How much rare-earth material is recycled in Europe?', 'Less than 1 %', 'About 50 %', 'Over 90 %', 'Exactly 25 %'],
+    ['What has China done with rare earths since 2025?', 'Exports only with a permit, as leverage', 'It gives them away', 'It buys them from Europe', 'It has banned mining'],
+    ['What are rare earths used for, for example?', 'Strong magnets in motors and headphones', 'Bread', 'Wooden furniture', 'Cotton']
+  ],
+  'Copper, silicon and co.': [
+    ['About how many tonnes of key raw materials go into a solar plant per megawatt?', 'About 7 tonnes', 'About 7 kilos', 'About 700 tonnes', 'None'],
+    ['How much does a gas power plant need per megawatt?', 'Just over 1 tonne', 'About 15 tonnes', 'About 100 tonnes', 'None at all'],
+    ['What does the comparison "15 to 25 times as many critical raw materials" leave out?', 'The coal and gas that fossil plants keep burning', 'The wind', 'The sun', 'The workers'],
+    ['What is almost 90 % of a wind turbine made of?', 'Recyclable metal', 'Wood', 'Glass fibre', 'Rare earths'],
+    ['Which part of a wind turbine is hard to recycle?', 'The blades made of glass fibre and resin', 'The steel tower', 'The copper cables', 'The foundation'],
+    ['What is about three quarters of a solar module made of?', 'Glass', 'Silver', 'Copper', 'Silicon'],
+    ['How much rock is moved for 1 kg of copper?', 'About 510 kg', 'About 5 kg', 'About 51 tonnes', 'About 1 kg'],
+    ['Where does almost all of the world\'s polysilicon come from?', 'China', 'Germany', 'Chile', 'The USA'],
+    ['How many people died in the dam collapse in Brazil in 2019?', 'Around 270', 'Around 27', 'Around 2,700', 'Nobody'],
+    ['Does a world on wind and solar need more or less mining than one on coal, oil and gas?', 'Less, almost only half as much by 2040', 'Ten times more', 'Exactly the same', 'No mining at all']
+  ],
+  'Coal and open-pit mining': [
+    ['In which three regions is lignite mined in Germany?', 'Rhineland, Lusatia, Central Germany', 'Ruhr, Saarland, Bavaria', 'North Sea, Baltic Sea, Harz', 'Black Forest, Eifel, Allgäu'],
+    ['According to RWE, how many people had to move away in the Rhineland?', 'Almost 43,000', 'About 430', 'Over 4 million', 'Nobody'],
+    ['Which forest was saved?', 'Hambach Forest', 'Black Forest', 'Bavarian Forest', 'Spreewald'],
+    ['Which village was cleared and dug away in January 2023?', 'Lützerath', 'Morschenich', 'Pödelwitz', 'Berlin-Mitte'],
+    ['How much groundwater is pumped out in the Rhineland each year?', 'Over 500 million cubic metres', 'About 500 litres', 'About 5,000 cubic metres', 'None'],
+    ['Which river may carry up to 75 % less water after Lusatian coal ends?', 'The Spree', 'The Rhine', 'The Danube', 'The Elbe'],
+    ['What turns the Spree brown?', 'Iron', 'Chocolate', 'Leaves', 'Copper'],
+    ['When should the Hambach and Garzweiler lakes be roughly full?', 'Around 2070', 'Already in 2025', 'In the year 3000', 'Never'],
+    ['According to LEAG, how much will restoring the land in Lusatia cost at least?', '5.4 billion euros', '54 million euros', '540 euros', '54 billion euros'],
+    ['What happened in Nachterstedt in 2009?', 'Three people died in a landslide at the old mine', 'A new lake was opened', 'A coal plant was built', 'A village was saved']
+  ],
+  'Oil and tar sands': [
+    ['What are tar sands?', 'Sand coated in thick bitumen', 'Desert sand', 'Liquid oil in the sea', 'A road-building material'],
+    ['In which country are the big tar sands of Alberta?', 'Canada', 'USA', 'Russia', 'Saudi Arabia'],
+    ['How much tar sand is needed for one barrel of oil?', 'Around two tonnes', 'Around two kilos', 'Around 200 tonnes', 'One shovelful'],
+    ['How much energy do tar sands give back compared with the energy put in?', 'About three times as much', 'A hundred times as much', 'The same', 'Less than put in'],
+    ['Which river do the mines take a lot of water from?', 'Athabasca River', 'Mississippi', 'Amazon', 'Yukon'],
+    ['How large is the area the tar-sand mines have already dug up?', 'As large as Berlin', 'As large as a football pitch', 'As large as Europe', 'As large as a village'],
+    ['Which animals are especially threatened by oil drilling in the forest?', 'Caribou', 'Kangaroos', 'Penguins', 'Elephants'],
+    ['When did the Deepwater Horizon rig explode?', '2010', '1990', '2020', '1975'],
+    ['How many people died in the explosion?', 'Eleven', 'One', 'A hundred', 'Nobody'],
+    ['What did the chemicals sprayed on the oil do?', 'Broke the oil into small drops – helped the beaches, harmed the deep sea', 'Dissolved the oil without a trace', 'Turned oil into water', 'Nothing']
+  ],
+  'Natural gas and fracking': [
+    ['What is pumped into the rock during fracking?', 'Water, sand and chemicals', 'Only air', 'Concrete', 'Oil'],
+    ['Which kind of fracking is mainly banned in Germany?', 'Fracking in shale', 'Fracking in sandstone everywhere', 'Any drilling for gas', 'Fracking at sea'],
+    ['Down to what depth has shale fracking been banned since 2017?', '3,000 metres', '30 metres', '300 metres', '30,000 metres'],
+    ['What usually causes drinking-water pollution?', 'Leaky wells, surface accidents and waste water', 'The deep cracks', 'Rain', 'Fish'],
+    ['What caused the magnitude 5.8 earthquake in Oklahoma?', 'Waste water pumped deep underground', 'The fracking itself', 'A volcano', 'A thunderstorm'],
+    ['Which gas harms the climate strongly when it escapes?', 'Methane', 'Oxygen', 'Nitrogen', 'Helium'],
+    ['How much of its gas does Germany import today?', '95 per cent', '5 per cent', '50 per cent', 'None'],
+    ['How much shale gas does the BGR estimate for Germany?', 'About 800 billion cubic metres', 'About 8 cubic metres', 'About 8 million litres', 'Exactly 1 trillion tonnes'],
+    ['When could home-grown fracked gas arrive at the earliest?', 'In 5 to 9 years', 'Next week', 'In 100 years', 'It is already flowing'],
+    ['What is contradictory about Germany\'s position?', 'It buys a lot of fracked gas from the USA but largely bans fracking at home', 'It fracks everywhere but bans imports', 'It has no gas at all', 'It sells gas to the USA']
+  ],
+  'Deep-sea mining': [
+    ['How many animal species have been found in the CCZ?', 'Over 5,500', 'About 55', 'Exactly 12', 'None'],
+    ['How many of them have no name yet?', 'Nine in ten', 'One in ten', 'None', 'All'],
+    ['Why do manganese nodules practically never come back after mining?', 'They grow extremely slowly', 'Fish eat them', 'They melt', 'They are made of plastic'],
+    ['How long have the tracks of a 1979 test drive stayed visible?', 'Over 44 years', 'A few days', '2 weeks', 'They were never visible'],
+    ['What is the German experiment called in which only about half of the life had returned after 26 years?', 'DISCOL', 'NASA', 'DESY', 'ISS'],
+    ['Who is responsible for the shared seabed far out at sea?', 'The ISA (International Seabed Authority)', 'NATO', 'FIFA', 'Each company itself'],
+    ['How many mining permits has the ISA issued so far?', 'None', '31', '100', '5,500'],
+    ['Which country stopped its own deep-sea mining plans?', 'Norway', 'Japan', 'The Cook Islands', 'The USA'],
+    ['What is contradictory about Germany\'s position?', 'Officially for a pause, but it holds two exploration licences', 'It is already mining', 'It has no opinion', 'It buys all the nodules'],
+    ['How many countries want a pause on deep-sea mining (2026)?', '46', '4', '146', '1']
+  ],
+  'Battery recycling': [
+    ['What is the black powder made when batteries are shredded called?', 'Black mass', 'Graphite dust', 'Coal flour', 'Soot powder'],
+    ['How much of a lithium battery\'s weight must be recycled by the end of 2030 under EU rules?', 'At least 70 %', 'At least 10 %', '100 %', 'At least 30 %'],
+    ['How much cobalt, nickel and copper must be recovered by 2031?', '95 %', '50 %', '25 %', '5 %'],
+    ['What is usually lost when batteries are smelted?', 'The lithium', 'The copper', 'The nickel', 'The cobalt'],
+    ['Which battery material is hardly recycled?', 'Graphite', 'Copper', 'Nickel', 'Cobalt'],
+    ['When will most car batteries come back for recycling?', 'From about 2035', 'Already in 2020', 'Not until 2100', 'Never'],
+    ['What is missing in Europe, even though there are many shredding plants?', 'Refineries that get the metals out', 'Shredders', 'Lorries', 'Batteries in phones'],
+    ['About how much of the lithium and nickel can recycling supply by 2040?', 'About a quarter', 'All of it', 'None', 'Half'],
+    ['About how many fires do lithium batteries in rubbish cause in Germany per day?', 'About 30', 'About 3 a year', 'About 3,000', 'None'],
+    ['Which batteries are less worth recycling?', 'Cheap LFP batteries', 'Batteries with nickel and cobalt', 'Big car batteries', 'All the same']
+  ],
+  'Resource justice': [
+    ['What does resource justice ask?', 'Whether the benefits and harms of raw materials are shared fairly', 'How expensive gold is', 'Who has the most mines', 'How to invent raw materials'],
+    ['How much of the world\'s work does the Global South do, and how much of the income does it get?', 'About 90 % of the work, 21 % of the income', '50 % and 50 %', '10 % and 90 %', '21 % and 90 %'],
+    ['How many tonnes of raw materials does each person in Germany use per year?', '14.3 tonnes', '1.4 tonnes', '143 tonnes', '0.5 tonnes'],
+    ['In which sector are most people killed who defend their land?', 'Mining', 'Tourism', 'Software', 'Education'],
+    ['Which German company checked the dam in Brumadinho?', 'TÜV SÜD', 'BASF', 'Siemens', 'Bosch'],
+    ['Who is meant to enforce the supply-chain law in Germany?', 'BAFA', 'The police', 'The army', 'The companies themselves'],
+    ['How many fines has BAFA imposed so far?', 'None', 'Over 100', 'Exactly 13', 'Thousands'],
+    ['How many companies should the law cover in future?', 'About 150 instead of 2,900', 'All companies', 'Only 10', '29,000'],
+    ['From when does the weakened EU supply-chain directive (CSDDD) apply?', 'From 2029', 'Since 2010', 'Never', 'From 2050'],
+    ['Which company did a Paris court order to improve its climate plan in 2026?', 'TotalEnergies', 'Volkswagen', 'Apple', 'Glencore']
+  ],
+  'Small hydropower plant': [
+    ['Can a pump lift water and so make more electricity than it uses?', 'No, that never works', 'Yes, with a good turbine', 'Yes, but only at night', 'Only with salt water'],
+    ['Which two numbers decide how much power a stream gives?', 'Head (drop) and flow', 'Colour and temperature', 'Width and length', 'Fish and stones'],
+    ['What is the rule of thumb for the power?', 'Watts ≈ 5 × litres per second × metres of head', 'Watts = litres + metres', 'Watts ≈ 100 × metres', 'Watts = temperature × 2'],
+    ['When should you measure the flow?', 'In dry late summer', 'After a thunderstorm', 'During snowmelt', 'Any time'],
+    ['Who allows you to use a stream for power in Germany?', 'The local water authority', 'The mayor alone', 'Nobody, it is free', 'The power company'],
+    ['What is the fine screen at the intake for?', 'Keeping out fish, leaves and sand', 'Saving power', 'Warming the water', 'Making the stream faster'],
+    ['Which turbine does the project use?', 'A Pelton turbine', 'A steam turbine', 'A wind turbine', 'A gas turbine'],
+    ['Why does the main valve close slowly (at least 30 seconds)?', 'To avoid a dangerous water hammer', 'To save water', 'Because the motor is weak', 'To be quieter'],
+    ['Where does power go that the house and battery do not need right now?', 'Into heating elements (dump load), best in the hot-water tank', 'Back into the stream', 'It just disappears', 'Into the phone'],
+    ['Which small computer controls the plant?', 'An ESP32', 'A pocket calculator', 'A games console', 'A laptop']
+  ],
+  'Green hydrogen': [
+    ['How is green hydrogen made?', 'Green electricity splits water (electrolysis)', 'From natural gas', 'From coal', 'From oil'],
+    ['What is almost all hydrogen made from today (grey hydrogen)?', 'Natural gas', 'Green electricity', 'Wood', 'Sunlight directly'],
+    ['How much electrolyser capacity does Germany want by 2030?', 'At least 10 gigawatts', '10 megawatts', '1,000 gigawatts', '1 kilowatt'],
+    ['How much was actually running at the start of 2026?', 'Only about 181 megawatts (under 2 % of the goal)', 'Already 10 gigawatts', 'About 50 gigawatts', 'None'],
+    ['What is being finished faster than the electrolysers?', 'The pipelines (hydrogen core network)', 'The steelworks', 'The hydrogen cars', 'The filling stations'],
+    ['How long should the hydrogen core network be?', '9,040 kilometres', '90 kilometres', '904 metres', '90,000 kilometres'],
+    ['How much electricity does 1 kg of hydrogen take, and how much energy does it hold?', 'About 50 kWh in, about 33 kWh in it', '10 in, 100 in it', '33 in, 50 in it', 'The same'],
+    ['How much more expensive is green hydrogen than grey?', 'About twice as expensive', 'The same price', 'Ten times cheaper', 'A hundred times more expensive'],
+    ['Which company stopped its green-steel plans in Bremen in 2025?', 'ArcelorMittal', 'Salzgitter', 'Thyssenkrupp', 'Siemens'],
+    ['According to many experts, what is hydrogen usually not worth it for?', 'Cars and heating', 'Steel', 'Fertiliser', 'Refineries']
+  ],
+  'Phosphorus': [
+    ['Can phosphorus be replaced by something else?', 'No, only used more sparingly and reused', 'Yes, by nitrogen', 'Yes, by water', 'Yes, by plastic'],
+    ['Which country holds about two thirds of phosphate reserves?', 'Morocco', 'China', 'Finland', 'Germany'],
+    ['Which country mines the most phosphate rock?', 'China', 'Morocco', 'Brazil', 'Canada'],
+    ['In which EU country is phosphate rock mined in significant amounts?', 'Only in Finland', 'In France', 'In Germany', 'In none'],
+    ['From which disputed territory does some Moroccan phosphate come?', 'Western Sahara', 'Greenland', 'Crimea', 'Tibet'],
+    ['What happens when too much phosphorus gets into waters?', 'Algae grow strongly and fish suffocate', 'The water gets cleaner', 'Crystals form', 'Nothing'],
+    ['Which toxic heavy metal is often found in phosphate fertiliser?', 'Cadmium', 'Gold', 'Iron', 'Potassium'],
+    ['What can phosphorus be recovered from?', 'Sewage sludge', 'Air', 'Sand', 'Plastic'],
+    ['From when must very large sewage plants in Germany recover phosphorus?', 'From 2029', 'Since 1990', 'From 2050', 'Never'],
+    ['How much of the phosphorus must be recovered from the ash?', 'At least 80 %', 'At least 8 %', 'Exactly 50 %', '100 %']
+  ],
+  'Sand and gravel': [
+    ['Is sand scarce in the world?', 'Not sand as such, but good building sand in the right place', 'Yes, sand is almost used up', 'No, any sand will do', 'Sand grows back'],
+    ['Why is desert sand no good for concrete?', 'The grains are too round and smooth', 'It is too hot', 'It is too heavy', 'It is poisonous'],
+    ['According to a TV report, where did the sand for the Burj Khalifa come from?', 'Australia', 'The Sahara', 'Dubai itself', 'Germany'],
+    ['On which river in Vietnam is sand dredged on a massive scale?', 'Mekong', 'Nile', 'Rhine', 'Ganges'],
+    ['What happens when the riverbed gets deeper?', 'Salt water pushes in and fields turn salty', 'The river gets sweeter', 'There is more rice', 'Nothing'],
+    ['Which country is the world\'s largest buyer of sand?', 'Singapore', 'Germany', 'Egypt', 'Iceland'],
+    ['What is the main problem with gravel mining in Germany?', 'Space for new pits', 'There is no gravel', 'Gravel is banned', 'Too few lorries'],
+    ['How much construction waste is reused in Germany?', 'Over 90 per cent', 'About 1 per cent', 'About 25 per cent', 'None'],
+    ['How much of it becomes new concrete in North Rhine-Westphalia?', 'Only about 1 per cent', 'Over 90 per cent', 'About 50 per cent', 'All of it'],
+    ['Which raw material is used most after water?', 'Sand', 'Gold', 'Oil', 'Wood']
+  ]
+};
+
+</script>
+<script>
 (function () {
   'use strict';
-  var esc = Kit.esc, $ = Kit.$, Q = window.RESEARCH_QUIZ, papers = Object.keys(Q);
+  var esc = Kit.esc, $ = Kit.$, SRC = { de: window.RESEARCH_QUIZ, en: window.RESEARCH_QUIZ_EN || {} };
   var items = [];
-  papers.forEach(function (p) { Q[p].forEach(function (r, i) { items.push({ id: p + '#' + i, group: p, q: r[0], a: r[1], w: r.slice(2) }); }); });
-  var saved = Kit.store.get('research.settings', {});
+  // German ids stay as before (saved progress keeps working); English ids get an "en:" prefix
+  Object.keys(SRC).forEach(function (L) { Object.keys(SRC[L]).forEach(function (p) { SRC[L][p].forEach(function (r, i) { items.push({ id: (L === 'en' ? 'en:' : '') + p + '#' + i, lang: L, group: p, q: r[0], a: r[1], w: r.slice(2) }); }); }); });
+  var saved = Kit.store.get('research.settings', {}), lang = saved.lang === 'en' ? 'en' : 'de';
+  var count = items.filter(function (it) { return it.lang === 'de'; }).length;
   var wrap = Kit.el('div');
-  wrap.innerHTML = '<p class="lead">Zehn Fragen zu jedem <a href="/research/">Research Paper</a> (auf Deutsch, aus den „Einfach erklärt“-Versionen). ' + items.length + ' Fragen insgesamt.</p>' +
+  wrap.innerHTML = '<p class="lead" id="intro"></p>' +
     '<div id="stats"></div><div class="controls">' +
+    '<label>Language<div class="seg" id="lang"><button data-v="de" aria-pressed="true">Deutsch</button><button data-v="en">English</button></div></label>' +
     '<label>Mode<div class="seg" id="mode"><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button></div></label>' +
-    '<label>Paper<select id="group"><option value="">Alle</option>' + papers.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select></label>' +
+    '<label>Paper<select id="group"></select></label>' +
     '<label class="t-only">Questions<select id="count"><option>10</option><option>25</option><option>50</option><option value="0">All</option></select></label>' +
     '<button class="btn" id="reset" type="button">Reset progress</button></div>' +
     '<div class="stage" id="stage"></div>' +
@@ -970,11 +1160,19 @@ window.RESEARCH_QUIZ = {
   document.querySelector('main').appendChild(wrap);
   var stats = new Kit.Stats($('#stats'));
   var mode = Kit.seg($('#mode'), changed);
+  function papers() {
+    $('#intro').innerHTML = lang === 'en' ? 'Ten questions on each <a href="/research/en/">research paper</a> (in English, from the English summaries). ' + count + ' questions in total.'
+      : 'Zehn Fragen zu jedem <a href="/research/">Research Paper</a> (auf Deutsch, aus den „Einfach erklärt“-Versionen). ' + count + ' Fragen insgesamt.';
+    $('#group').innerHTML = '<option value="">' + (lang === 'en' ? 'All' : 'Alle') + '</option>' + Object.keys(SRC[lang]).map(function (p, i) { return '<option value="' + i + '">' + esc(p) + '</option>'; }).join('');
+  }
+  papers();
+  var langSeg = Kit.seg($('#lang'), function () { lang = langSeg.value; papers(); if (Kit.refreshList) Kit.refreshList(); changed(); });
+  if (lang === 'en') { langSeg.set('en'); papers(); }
   ['group', 'count'].forEach(function (id) { if (saved[id] != null) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
   if (saved.mode) mode.set(saved.mode);
   var quiz = new Kit.Quiz({
     stage: $('#stage'), stats: stats, key: 'research',
-    pool: function () { var g = $('#group').value; return items.filter(function (it) { return !g || it.group === g; }); },
+    pool: function () { var g = $('#group').value, name = g === '' ? null : Object.keys(SRC[lang])[+g]; return items.filter(function (it) { return it.lang === lang && (!name || it.group === name); }); },
     id: function (it) { return it.id; },
     mode: function () { return mode.value; },
     count: function () { return +$('#count').value; },
@@ -984,7 +1182,7 @@ window.RESEARCH_QUIZ = {
     }
   });
   function changed() {
-    Kit.store.set('research.settings', { group: $('#group').value, count: $('#count').value, mode: mode.value });
+    Kit.store.set('research.settings', { group: $('#group').value, count: $('#count').value, mode: mode.value, lang: lang });
     $('#count').parentNode.classList.toggle('hide', mode.value !== 'test');
     quiz.start();
   }

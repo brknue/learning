@@ -6,23 +6,27 @@
 <meta name="color-scheme" content="light dark">
 <title>Research Quizzes — Learning</title>
 <link rel="stylesheet" href="../assets/kit.css?v=d9b51fc4">
-<script src="../assets/kit.js?v=72cb121e"></script>
+<script src="../assets/kit.js?v=7d81c569"></script>
 </head>
 <body data-title="Research Quizzes">
 <main></main>
-<script src="data.js?v=309178da"></script>
+<script src="data.js?v=730b0005"></script>
+<script src="data-en.js?v=356640a5"></script>
 <script>
 (function () {
   'use strict';
-  var esc = Kit.esc, $ = Kit.$, Q = window.RESEARCH_QUIZ, papers = Object.keys(Q);
+  var esc = Kit.esc, $ = Kit.$, SRC = { de: window.RESEARCH_QUIZ, en: window.RESEARCH_QUIZ_EN || {} };
   var items = [];
-  papers.forEach(function (p) { Q[p].forEach(function (r, i) { items.push({ id: p + '#' + i, group: p, q: r[0], a: r[1], w: r.slice(2) }); }); });
-  var saved = Kit.store.get('research.settings', {});
+  // German ids stay as before (saved progress keeps working); English ids get an "en:" prefix
+  Object.keys(SRC).forEach(function (L) { Object.keys(SRC[L]).forEach(function (p) { SRC[L][p].forEach(function (r, i) { items.push({ id: (L === 'en' ? 'en:' : '') + p + '#' + i, lang: L, group: p, q: r[0], a: r[1], w: r.slice(2) }); }); }); });
+  var saved = Kit.store.get('research.settings', {}), lang = saved.lang === 'en' ? 'en' : 'de';
+  var count = items.filter(function (it) { return it.lang === 'de'; }).length;
   var wrap = Kit.el('div');
-  wrap.innerHTML = '<p class="lead">Zehn Fragen zu jedem <a href="/research/">Research Paper</a> (auf Deutsch, aus den „Einfach erklärt“-Versionen). ' + items.length + ' Fragen insgesamt.</p>' +
+  wrap.innerHTML = '<p class="lead" id="intro"></p>' +
     '<div id="stats"></div><div class="controls">' +
+    '<label>Language<div class="seg" id="lang"><button data-v="de" aria-pressed="true">Deutsch</button><button data-v="en">English</button></div></label>' +
     '<label>Mode<div class="seg" id="mode"><button data-v="learn" aria-pressed="true">Learn</button><button data-v="test">Test</button></div></label>' +
-    '<label>Paper<select id="group"><option value="">Alle</option>' + papers.map(function (p) { return '<option>' + esc(p) + '</option>'; }).join('') + '</select></label>' +
+    '<label>Paper<select id="group"></select></label>' +
     '<label class="t-only">Questions<select id="count"><option>10</option><option>25</option><option>50</option><option value="0">All</option></select></label>' +
     '<button class="btn" id="reset" type="button">Reset progress</button></div>' +
     '<div class="stage" id="stage"></div>' +
@@ -30,11 +34,19 @@
   document.querySelector('main').appendChild(wrap);
   var stats = new Kit.Stats($('#stats'));
   var mode = Kit.seg($('#mode'), changed);
+  function papers() {
+    $('#intro').innerHTML = lang === 'en' ? 'Ten questions on each <a href="/research/en/">research paper</a> (in English, from the English summaries). ' + count + ' questions in total.'
+      : 'Zehn Fragen zu jedem <a href="/research/">Research Paper</a> (auf Deutsch, aus den „Einfach erklärt“-Versionen). ' + count + ' Fragen insgesamt.';
+    $('#group').innerHTML = '<option value="">' + (lang === 'en' ? 'All' : 'Alle') + '</option>' + Object.keys(SRC[lang]).map(function (p, i) { return '<option value="' + i + '">' + esc(p) + '</option>'; }).join('');
+  }
+  papers();
+  var langSeg = Kit.seg($('#lang'), function () { lang = langSeg.value; papers(); if (Kit.refreshList) Kit.refreshList(); changed(); });
+  if (lang === 'en') { langSeg.set('en'); papers(); }
   ['group', 'count'].forEach(function (id) { if (saved[id] != null) $('#' + id).value = saved[id]; $('#' + id).addEventListener('change', changed); });
   if (saved.mode) mode.set(saved.mode);
   var quiz = new Kit.Quiz({
     stage: $('#stage'), stats: stats, key: 'research',
-    pool: function () { var g = $('#group').value; return items.filter(function (it) { return !g || it.group === g; }); },
+    pool: function () { var g = $('#group').value, name = g === '' ? null : Object.keys(SRC[lang])[+g]; return items.filter(function (it) { return it.lang === lang && (!name || it.group === name); }); },
     id: function (it) { return it.id; },
     mode: function () { return mode.value; },
     count: function () { return +$('#count').value; },
@@ -44,7 +56,7 @@
     }
   });
   function changed() {
-    Kit.store.set('research.settings', { group: $('#group').value, count: $('#count').value, mode: mode.value });
+    Kit.store.set('research.settings', { group: $('#group').value, count: $('#count').value, mode: mode.value, lang: lang });
     $('#count').parentNode.classList.toggle('hide', mode.value !== 'test');
     quiz.start();
   }
